@@ -2424,6 +2424,12 @@ function handle_chatbot_opened_event() {
 }
 
 window.onmessage = function (e) {
+    // Only accept control messages from same bot origin or whitelisted embed parents
+    if (typeof is_allowed_postmessage_origin === 'function' &&
+        !is_allowed_postmessage_origin(e.origin)) {
+        return;
+    }
+
     try {
         
         var data = JSON.parse(e.data)
@@ -19350,22 +19356,105 @@ function screenshare_with_agent(element) {
 
 window.addEventListener('message', handle_parent_message, false);
 
+/**
+ * Render postMessage chat text via textContent (no innerHTML / .html() / .append(html)).
+ * HTML rendering is not required for this path, so DOMPurify is not needed.
+ */
+function append_trusted_postmessage_text(message) {
+    var container = document.getElementById('easychat-chat-container');
+    if (!container || message === undefined || message === null || String(message).trim() === '') {
+        return;
+    }
+    var time = (typeof return_time === 'function') ? return_time() : '';
+    var bot_color = (typeof BOT_MESSAGE_COLOR !== 'undefined') ? BOT_MESSAGE_COLOR : '';
+
+    var outer = document.createElement('div');
+    outer.className = 'easychat-bot-message-div';
+
+    var bubble = document.createElement('div');
+    bubble.className = 'easychat-bot-message easychat-bot-message-line';
+    bubble.style.color = bot_color;
+    bubble.style.wordBreak = 'break-word';
+
+    var text_node = document.createElement('div');
+    text_node.className = 'easychat-show-less-text';
+    text_node.textContent = String(message);
+
+    bubble.appendChild(text_node);
+    outer.appendChild(bubble);
+
+    var time_el = document.createElement('span');
+    time_el.className = 'message-time-bot';
+    time_el.textContent = String(time);
+    outer.appendChild(time_el);
+
+    container.appendChild(outer);
+}
+
+function append_trusted_postmessage_attachment(attachment_url, message) {
+    var container = document.getElementById('easychat-chat-container');
+    if (!container || !attachment_url) {
+        return;
+    }
+
+    var wrapper = document.createElement('div');
+    wrapper.style.width = '98%';
+    wrapper.style.display = 'inline-block';
+
+    var attachment_wrap = document.createElement('div');
+    attachment_wrap.className = 'easychat-livechat-customer-attachment';
+    attachment_wrap.style.cssFloat = 'left';
+
+    var link = document.createElement('a');
+    link.href = attachment_url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+
+    var img = document.createElement('img');
+    img.src = '/static/EasyAssistApp/img/documents2.png';
+    img.style.height = '100%';
+    img.style.width = '100%';
+    img.style.borderRadius = '1em';
+    img.style.objectFit = 'contain';
+    link.appendChild(img);
+
+    var msg_el = document.createElement('div');
+    msg_el.className = 'easychat-livechat-message';
+    msg_el.textContent = (message === undefined || message === null) ? '' : String(message);
+
+    attachment_wrap.appendChild(link);
+    attachment_wrap.appendChild(msg_el);
+    wrapper.appendChild(attachment_wrap);
+    container.appendChild(wrapper);
+}
+
 function handle_parent_message(event) {
     try {
-        data = JSON.parse(event.data);
+        data = (typeof parse_trusted_postmessage === 'function')
+            ? parse_trusted_postmessage(event)
+            : null;
+        if (!data) {
+            return;
+        }
 
         if ('scope' in data) {
             return;
         }
 
-        console.log(data);
-        if (data.attachment == "None" || data.attachment == undefined) {
+        // Parent embed control messages (event_id) are handled by window.onmessage
+        if ('event_id' in data) {
+            return;
+        }
+
+        if (data.attachment == null || data.attachment == undefined) {
             if (data.message != undefined) {
-                append_bot_text_response(data.message);
+                append_trusted_postmessage_text(data.message);
             }
         } else {
-            var html = '<a href="' + data.attachment + '" target="_blank"><img src="/static/EasyAssistApp/img/documents2.png" style="height: 100%;width: 100%;border-radius: 1em;object-fit: contain;"></a>';
-            $("#easychat-chat-container").append('<div style="width:98%;display:inline-block;"><div class="easychat-livechat-customer-attachment" style="float:left;">' + html + '<div class="easychat-livechat-message">' + data.message + '</div></div></div>');
+            append_trusted_postmessage_attachment(
+                data.attachment,
+                (typeof data.message !== 'undefined' && data.message != null) ? data.message : ''
+            );
         }
         scroll_to_bottom();
         is_cobrowsing_chat = true;
