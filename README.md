@@ -2,11 +2,14 @@
 
 Public drop for Ujjivan bank security to collect and scan deliverables.
 
-## Latest: DOM XSS revalidate 17Dec
+## Packages
 
-See folder `DOM-XSS-revalidate-17Dec/`:
+### AICH-000: Fix unsupported_envelope 500s (PR #85)
+Folder: `AICH-000-fix-unsupported-envelope-500s/`
+- **frontend/** — obfuscated JS for browser
+- **server/** — clear JS + Python for server store
 
-- **frontend/** — `custom_js_theme3_obfuscated.js` (goes on frontend)
-- **server/** — `custom_js_theme3.js` (clear; store on server)
-
-Root copies of the same two JS files are also kept for convenience.
+### AICH-000 DOM XSS revalidate 17Dec
+Folder: `DOM-XSS-revalidate-17Dec/`
+- **frontend/** — `custom_js_theme3_obfuscated.js`
+- **server/** — `custom_js_theme3.js` (clear)
