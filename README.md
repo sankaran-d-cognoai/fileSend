@@ -2,6 +2,7 @@
 
 Ujjivan VAPT deliverable pack (`UjjivanVAPTDBIndex`).
 
-- `UjjivanVAPTDBIndex/` — clear + obfuscated JS / server files for security review
+- `UjjivanVAPTDBIndex.zip` — full pack
+- `UjjivanVAPTDBIndex/` — extracted tree (clear + obfuscated JS)
 
 Updated with transport encryption console endpoint fixes and IndexedDB store fix.
