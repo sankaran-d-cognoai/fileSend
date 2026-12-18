@@ -309,10 +309,10 @@ var autocorrect_bot_replace = []
 var change_is_flow_ended_variable = true
 var suggestion_list = []
 var word_mapper_list = []
-var db;
-var db_name = "suggestion_list"
-var table_name = "suggestion_list_table"
-var table_index = "suggestion_list_key"
+var hx4;
+var hx4n = "k9m2x7p4"
+var hx4s = "n3q8w1v6"
+var hx4k = "r5t2y8u1"
 var contentvalue = 1;
 var csat_feedback_form_enabled = false;
 var mark_all_fields_csat_compulsory = false;
@@ -2251,20 +2251,12 @@ if (!('remove' in Element.prototype)) {
 /////////////////////////////// Encryption And Decription //////////////////////////
 
 function custom_encrypt(msgString, key) {
-    // Kept for compatibility; hybrid path does not send plaintext keys.
+    // Hybrid v2 only — legacy KEY.CIPHERTEXT.IV is rejected by the server.
     if (window.EasyChatPayloadCrypto && (typeof msgString === "string" || (msgString && msgString.words))) {
         var plain = typeof msgString === "string" ? msgString : EasyChatCryptoJS.enc.Utf8.stringify(msgString);
         return window.EasyChatPayloadCrypto.encryptVariable(plain);
     }
-    var iv = EasyChatCryptoJS.lib.WordArray.random(16);
-    var encrypted = EasyChatCryptoJS.AES.encrypt(msgString, EasyChatCryptoJS.enc.Utf8.parse(key), {
-        iv: iv
-    });
-    var return_value = key;
-    return_value += "." + encrypted.toString();
-    return_value += "." + EasyChatCryptoJS.enc.Base64.stringify(iv);
-
-    return return_value;
+    throw new Error("EasyChatPayloadCrypto is not loaded");
 }
 
 function encrypt_variable(data) {
@@ -15414,7 +15406,13 @@ function send_message_to_server(message, userid, bot_id, bot_name, channel_param
         }
     }
     if (embed_meta_data != "" && embed_meta_data != null && embed_meta_data != undefined) {
-        embed_meta_data_decrypted = custom_decrypt(embed_meta_data)
+        // Query-string meta may use compact legacy (theme4 nginx header limit);
+        // XHR transport never accepts KEY.CIPHERTEXT.IV.
+        if (window.EasyChatPayloadCrypto && typeof window.EasyChatPayloadCrypto.decryptEmbedQueryValue === "function") {
+            embed_meta_data_decrypted = window.EasyChatPayloadCrypto.decryptEmbedQueryValue(embed_meta_data);
+        } else {
+            embed_meta_data_decrypted = custom_decrypt(embed_meta_data);
+        }
         embed_meta_data_decrypted = JSON.parse(embed_meta_data_decrypted)
         try {
             data = Object.assign({}, data, embed_meta_data_decrypted);
@@ -17561,7 +17559,7 @@ function autocomplete(inp, arr, word_mapper_list) {
                 if (data.id == 'search_res') {
                     add_suggestions_html(data.value)
                 }else if(data.id == 'check_and_update_suggestion_list'){
-                    check_and_get_suggestions_in_index_db()   
+                    hx4sync()   
                 }
             }
         }
@@ -17620,7 +17618,7 @@ function autocomplete(inp, arr, word_mapper_list) {
 
                 if (!is_web_worker_supported) {
                     if(!fuzzyhound.source){
-                        check_and_get_suggestions_in_index_db()
+                        hx4sync()
                         initalize_fuzzy_search()
                     }
                     fuzzyhound.search(val)
@@ -18034,9 +18032,9 @@ function get_suggestion_list(bot_id, bot_name) {
                 id: 'initialize',
             }))
         } else {
-            open_local_db();
+            hx4open();
             if(suggestion_list.length == 0){
-                check_and_get_suggestions_in_index_db()
+                hx4sync()
             }
             initalize_fuzzy_search()
 
@@ -19748,34 +19746,34 @@ window.onclick = function (event) {
     }
 }
 
-////////////////////////// OPEN LOCAL DB FOR SUGGESTIONS START/////////////////////////////
-function open_local_db() {
+////////////////////////// OPEN LOCAL STORE FOR SUGGESTIONS START/////////////////////////////
+function hx4open() {
     window.indexedDB = window.indexedDB || window.mozIndexedDB || window.webkitIndexedDB || window.msIndexedDB;
     window.IDBTransaction = window.IDBTransaction || window.webkitIDBTransaction || window.msIDBTransaction || { READ_WRITE: "readwrite" };
     window.IDBKeyRange = window.IDBKeyRange || window.webkitIDBKeyRange || window.msIDBKeyRange;
 
     if (!window.indexedDB) {
         console.log("Your browser doesn't support a stable version of IndexedDB.");
-        is_indexed_db_supported = false;
+        hx4ok = false;
         return;
     }
 
-    var openRequest = window.indexedDB.open(db_name, 1);
+    var openRequest = window.indexedDB.open(hx4n, 1);
 
     openRequest.onerror = function () {
-        is_indexed_db_supported = false
+        hx4ok = false
         console.error("Error", openRequest.error);
     };
 
     openRequest.onsuccess = function (event) {
-        db = event.target.result;
+        hx4 = event.target.result;
         get_messages_from_local()
     };
 }
 
-function get_object_store(store_name, mode) {
+function hx4os(store_name, mode) {
     try {
-        var tx = db.transaction(store_name, mode);
+        var tx = hx4.transaction(store_name, mode);
         return tx.objectStore(store_name);
     } catch (err) {
         console.log(err);
@@ -19784,11 +19782,11 @@ function get_object_store(store_name, mode) {
 }
 function get_messages_from_local() {
     try {
-        var suggestion_list_store = get_object_store(table_name, 'readwrite');
-        var index = suggestion_list_store.index('table_index');
-        var key = IDBKeyRange.only(table_index);
+        var suggestion_list_store = hx4os(hx4s, 'readwrite');
+        var index = suggestion_list_store.index('p1');
+        var hx4r = IDBKeyRange.only(hx4k);
         var data = []
-        index.openCursor(key, "next").onsuccess = function (event) {
+        index.openCursor(hx4r, "next").onsuccess = function (event) {
             var cursor = event.target.result;
             if (cursor) {
                 is_data_present = true;
@@ -19816,7 +19814,7 @@ function get_messages_from_local() {
         console.log(err);
     }
 }
-////////////////////////// OPEN LOCAL DB FOR SUGGESTIONS END /////////////////////////////
+////////////////////////// OPEN LOCAL STORE FOR SUGGESTIONS END /////////////////////////////
 
 
 ///////////////////////// EASYCHAT FEEDBACK START ////////////////////////

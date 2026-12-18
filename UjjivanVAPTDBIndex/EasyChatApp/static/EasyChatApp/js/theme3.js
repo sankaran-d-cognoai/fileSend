@@ -4,15 +4,6 @@ var EASYCHAT_IMG_PATH = "/static/EasyChatApp/img/";
 var url_parameters = {};
 var livechat_queue_timer = null;
 
-// ---- Shared API / page URLs (avoid hardcoding in functions) ----
-var UJJIVAN_INTEREST_RATES_URL = "https://www.ujjivansfb.bank.in/support-interest-rates";
-var UJJIVAN_CAPTCHA_ENDPOINT = "/chat/custom-app/get-captcha-image/";
-var UJJIVAN_VALIDATE_ENDPOINT = "/chat/custom-app/validate-captcha-image/";
-var EASYCHAT_GET_CAPTCHA_URL = "/chat/get_captcha/";
-var EASYCHAT_GET_CAPTCHA_VALUE_URL = "/chat/get_captcha_value/";
-var EASYCHAT_GET_CAPTCHA_IMAGE_URL = "/chat/get-captcha-image/";
-var EASYCHAT_VERIFY_CAPTCHA_IMAGE_URL = "/chat/verify-captcha-image/";
-
 ////////////////  Multilingual Template Variable(with default value) start
 var selected_language = SELECTED_LANGUAGE;
 var EASYCHAT_INPUT_QUERY_DEFAULT_PLACEHOLDER = "How may I help you?";
@@ -130,11 +121,12 @@ var LIVECHAT_FEEDBACK_HEADER = "Feedback"
 var LIVECHAT_FEEDBACK_MAIN_TEXT = "On a scale of 0-10, how likely are you to recommend LiveChat to a friend or colleague?"
 var LIVECHAT_FEEDBACK_CANCEL_TEXT = "No, Thanks"
 var LIVECHAT_ADD_COMMENT_TEXT = "Comments (optional)"
-let LIVECHAT_CSAT_FEEDBACK_MAIN_TEXT = "On a scale of 1 to 5, how would you rate the service you received from our agent today? Your feedback is essential to us as it helps us continuously improve our service."
-let LIVECHAT_CSAT_FEEDBACK_HEADER = "Feedback"
-let LIVECHAT_CSAT_FEEDBACK_CANCEL_TEXT = "No, Thanks"
-let LIVECHAT_CSAT_ADD_COMMENT_TEXT = "Comments (optional)"
-let LIVECHAT_CSAT_EMOJI_NAMES = ["Angry", "Sad", "Neutral", "Happy", "Very Happy"]
+// var (not let): livechat.js reads these across files after collectstatic packing
+var LIVECHAT_CSAT_FEEDBACK_MAIN_TEXT = "On a scale of 1 to 5, how would you rate the service you received from our agent today? Your feedback is essential to us as it helps us continuously improve our service."
+var LIVECHAT_CSAT_FEEDBACK_HEADER = "Feedback"
+var LIVECHAT_CSAT_FEEDBACK_CANCEL_TEXT = "No, Thanks"
+var LIVECHAT_CSAT_ADD_COMMENT_TEXT = "Comments (optional)"
+var LIVECHAT_CSAT_EMOJI_NAMES = ["Angry", "Sad", "Neutral", "Happy", "Very Happy"]
 
 
 //var LIVECHAT_VC_REQUEST = "Video Call Request has been sent"
@@ -149,17 +141,17 @@ var LIVECHAT_VOICECALL_START = "Voice Call Started"
 var LIVECHAT_VOICECALL_END = "Voice Call Ended"
 var LIVECHAT_VOICECALL_JOIN_ACCEPTED = "Agent has accepted the request."
 var LIVECHAT_VOICECALL_JOIN_NOW_TEXT = "Join Now"
-let LIVECHAT_MALICIOUS_FILE_TEXT = "Malicious File not accepted";
-let LIVECHAT_VALID_FILE_TEXT = "File type not supported. Please try again with supported file (.jpg, .docx, .pdf etc)";
-let LIVECHAT_EXCEED_FILE_SIZE_TEXT = "File size is large. Please try again with file size less than 5 MB"
+var LIVECHAT_MALICIOUS_FILE_TEXT = "Malicious File not accepted";
+var LIVECHAT_VALID_FILE_TEXT = "File type not supported. Please try again with supported file (.jpg, .docx, .pdf etc)";
+var LIVECHAT_EXCEED_FILE_SIZE_TEXT = "File size is large. Please try again with file size less than 5 MB"
 
 var AGENT_REJECTED_VOIP = "has rejected the voice call request"
 var AGENT_ACCEPTED_VOIP = "has accepted the voice call request"
 //var AGENT_REJECTED_VC = "has rejected the video call request"
 //var VIDEO_CALL_TEXT = "Video Call"
 
-let AGENT_CONNECTED_TEXT = "To avoid disconnecting with the agent, please don't minimize the browser during interaction";
-let WEAK_INTERNET_OR_MINIMIZE_TEXT = "Your Internet connection was weak (or you minimised the app). Chat is disconnected";
+var AGENT_CONNECTED_TEXT = "To avoid disconnecting with the agent, please don't minimize the browser during interaction";
+var WEAK_INTERNET_OR_MINIMIZE_TEXT = "Your Internet connection was weak (or you minimised the app). Chat is disconnected";
 
 var LIVECHAT_GOOD_BYE_TEXT = "Goodbye, Hope I was able to help you!"
 var LIVECHAT_CHAT_TRANSCRIPT_MAIL_TEXT = "If you want a transcript of the chat above on your mail"
@@ -272,7 +264,7 @@ var EASYCHAT_BOT_THEME = "";
 var entered_suggestion = false;
 var file_type_ext = {
     "image(ex. .jpeg, .png, .jpg)": ".jpeg, .png, .gif, .jpg",
-    "word processor(i.e. .doc,.pdf)": ".doc, .docx, .odt, .pdf, .rtf, .tex, .wks, .wkp, .xlsx",
+    "word processor(i.e. .doc,.pdf)": ".doc, .docx, .odt, .pdf, .rtf, .tex, .wks, .wkp",
     "compressed file(ex. .zip)": ".zip, .rar, .rpm, .z, .tar.gz, .pkg",
     "video file(ex. .mp4)": ".mp4",
 
@@ -309,10 +301,10 @@ var autocorrect_bot_replace = []
 var change_is_flow_ended_variable = true
 var suggestion_list = []
 var word_mapper_list = []
-var db;
-var db_name = "suggestion_list"
-var table_name = "suggestion_list_table"
-var table_index = "suggestion_list_key"
+var hx4;
+var hx4n = "k9m2x7p4"
+var hx4s = "n3q8w1v6"
+var hx4k = "r5t2y8u1"
 var contentvalue = 1;
 var csat_feedback_form_enabled = false;
 var mark_all_fields_csat_compulsory = false;
@@ -475,63 +467,22 @@ var video_file_icon_html = '<svg width="20" height="20" viewBox="0 0 20 20" fill
 
 ///////////////////////////////////  SVG'S Ends ///////////////////////////////////////////
 
-
-var STATE_CITIES = {
-    "Andhra Pradesh": ["Visakhapatnam", "Vijayawada", "Guntur", "Nellore", "Kurnool", "Tirupati", "Rajahmundry", "Kakinada", "Anantapur", "Kadapa"],
-    "Arunachal Pradesh": ["Itanagar", "Naharlagun", "Pasighat", "Tawang", "Ziro"],
-    "Assam": ["Guwahati", "Silchar", "Dibrugarh", "Jorhat", "Tezpur", "Tinsukia"],
-    "Bihar": ["Patna", "Gaya", "Bhagalpur", "Muzaffarpur", "Darbhanga", "Purnia"],
-    "Chhattisgarh": ["Raipur", "Bhilai", "Bilaspur", "Korba", "Durg"],
-    "Goa": ["Panaji", "Margao", "Vasco da Gama", "Mapusa"],
-    "Gujarat": ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Bhavnagar", "Jamnagar"],
-    "Haryana": ["Gurgaon", "Faridabad", "Panipat", "Ambala", "Karnal", "Rohtak"],
-    "Himachal Pradesh": ["Shimla", "Manali", "Dharamshala", "Solan", "Mandi"],
-    "Jharkhand": ["Ranchi", "Jamshedpur", "Dhanbad", "Bokaro", "Hazaribagh"],
-    "Karnataka": ["Bangalore", "Mysore", "Mangalore", "Hubli", "Belgaum", "Shimoga", "Tumkur"],
-    "Kerala": ["Thiruvananthapuram", "Kochi", "Kozhikode", "Thrissur", "Alappuzha"],
-    "Madhya Pradesh": ["Bhopal", "Indore", "Jabalpur", "Gwalior", "Ujjain"],
-    "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Nashik", "Aurangabad", "Solapur"],
-    "Manipur": ["Imphal", "Thoubal", "Bishnupur"],
-    "Meghalaya": ["Shillong", "Tura", "Jowai"],
-    "Mizoram": ["Aizawl", "Lunglei", "Champhai"],
-    "Nagaland": ["Kohima", "Dimapur", "Mokokchung"],
-    "Odisha": ["Bhubaneswar", "Cuttack", "Rourkela", "Sambalpur", "Berhampur"],
-    "Punjab": ["Amritsar", "Ludhiana", "Jalandhar", "Patiala", "Bathinda"],
-    "Rajasthan": ["Jaipur", "Jodhpur", "Udaipur", "Ajmer", "Bikaner"],
-    "Sikkim": ["Gangtok", "Namchi", "Gyalshing"],
-    "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem"],
-    "Telangana": ["Hyderabad", "Warangal", "Nizamabad", "Karimnagar", "Khammam"],
-    "Tripura": ["Agartala", "Udaipur", "Dharmanagar"],
-    "Uttar Pradesh": ["Lucknow", "Kanpur", "Varanasi", "Allahabad", "Agra", "Noida", "Ghaziabad"],
-    "Uttarakhand": ["Dehradun", "Haridwar", "Rishikesh", "Haldwani", "Roorkee"],
-    "West Bengal": ["Kolkata", "Howrah", "Durgapur", "Asansol", "Siliguri"],
-    "Andaman and Nicobar Islands": ["Port Blair"],
-    "Chandigarh": ["Chandigarh"],
-    "Dadra and Nagar Haveli and Daman and Diu": ["Daman", "Diu", "Silvassa"],
-    "Delhi": ["Delhi"],
-    "Jammu and Kashmir": ["Srinagar", "Jammu"],
-    "Ladakh": ["Leh", "Kargil"],
-    "Lakshadweep": ["Kavaratti"],
-    "Puducherry": ["Puducherry", "Karaikal", "Mahe", "Yanam"]
-};
-
-
-
 var is_web_worker_supported = typeof (Worker) !== "undefined";
 
 var user_input_editable = true
 
 var send_initial_message_list_to_livechat = "";
 
-let initial_livechat_bot_response = "";
+var initial_livechat_bot_response = "";
 
-let is_previous_msg_suggestion = false;
+var is_previous_msg_suggestion = false;
 
 var PREVIOUS_MESSAGE = "";
 
-let is_pdf_search_allowed = false;
+var is_pdf_search_allowed = false;
 
-let IS_STREAM_MESSAGE_APPENDED = false;
+// used by chatbot_socket.js across files
+var IS_STREAM_MESSAGE_APPENDED = false;
 
 // Client-only values: browsers ignore HttpOnly on document.cookie, so keep these
 // out of the cookie jar to clear VAPT "missing HttpOnly" findings.
@@ -632,8 +583,7 @@ function easychat_managed_storage_remove(cookiename) {
     easychat_clear_legacy_cookie(cookiename);
 }
 
-// Must run after EASYCHAT_MANAGED_STORAGE_NAMES is initialized (get_cookie is
-// hoisted, but the managed-name array is not until the assignment above).
+
 var isFeedBackDone = get_cookie("isFeedBackDone") ? get_cookie("isFeedBackDone") : "0";
 
 function set_url_parameter(parameter, parameter_value) {
@@ -763,7 +713,6 @@ function update_livechat_vc_related_language_objects(LIVECHAT_VC_NOTIFICATIONS) 
         $(".voice-call-resend-btn").html(LIVECHAT_VC_NOTIFICATIONS[19])
 
         //$("#agent_accepted_vc_meet_popup span").html(LIVECHAT_VC_NOTIFICATIONS[20])
-
 
 
     } catch (err) {
@@ -944,15 +893,7 @@ function get_language_templates_from_server(selected_language, bot_id, is_refres
         bot_id: bot_id,
         selected_language: selected_language,
     });
-    try {
-        json_string = encrypt_variable(json_string);
-    } catch (encErr) {
-        if (typeof console !== "undefined" && console.warn) {
-            console.warn("get_language_templates encrypt failed", encErr);
-        }
-        try { $('#botloader').hide(); } catch (hideErr) {}
-        return;
-    }
+    json_string = encrypt_variable(json_string);
     json_string = encodeURIComponent(json_string);
 
     var xhttp = new XMLHttpRequest();
@@ -1235,13 +1176,13 @@ function update_multilingual_csat_feedback_option(csat_required_checkboxes) {
         let csat_feedback_option = csat_required_checkboxes[i]
         if (i == csat_required_checkboxes.length - 1) {
             csat_html += '<label>\
-            <input type="checkbox" class="filled-in" id="other-choice-opt"  data-csp-click=handle_csat_choices />\
+            <input type="checkbox" class="filled-in" id="other-choice-opt" data-csp-click=handle_csat_choices />\
             <span class="feedback_demoter_checkbox_value">' + csat_feedback_option + '</span>\
         </label>'
         }
         else {
             csat_html += '<label>\
-            <input type="checkbox" class="filled-in" id="csat-choice-opt"  data-csp-click=handle_csat_choices  />\
+            <input type="checkbox" class="filled-in" id="csat-choice-opt" data-csp-click=handle_csat_choices  />\
             <span class="feedback_demoter_checkbox_value">' + csat_feedback_option + '</span>\
         </label>'
         }
@@ -1919,7 +1860,7 @@ function disable_language_for_theme_three() {
         // check if if the device is ios and browser is chrome
         if (navigator.userAgent.match('CriOS')) {
 
-            text_response = text_response.replace(/<a href="tel:(.*?)">(.*?)<\/a>/g, '<a href="tel:$1"  data-csp-click=csp_navigate data-csp-url=tel:$1>$2</a>');
+            text_response = text_response.replace(/<a href="tel:(.*?)">(.*?)<\/a>/g, '<a href="tel:$1">$2</a>');
         }
 
         try {
@@ -1955,7 +1896,7 @@ function disable_language_for_theme_three() {
             } else {
                 var html = '<div class="easychat-bot-message-div" ><div id="easychat-bot-message-' + bot_message_index + '" class="easychat-bot-message easychat-bot-message-line" style="color:' + BOT_MESSAGE_COLOR + '; word-break: break-word;" ><div class="easychat-show-less-text">' + text_response + '</div>'
             }
-            html += '<div class="view_more_wrapper" style="margin-right:5px;display:none "><div class="view-more-sub-div-wrapper"  data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + VIEW_MORE + '<i class="fa fa-chevron-down" style="color:' + BOT_THEME_COLOR + ';margin-left:5px"></i></div></div>';
+            html += '<div class="view_more_wrapper" style="margin-right:5px;display:none "><div class="view-more-sub-div-wrapper" data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + VIEW_MORE + '<i class="fa fa-chevron-down" style="color:' + BOT_THEME_COLOR + ';margin-left:5px"></i></div></div>';
 
             if (is_livechat) {
                 html += '</div><span class="message-time-bot" style="display:inline-block !important;">' + time + '</span></div>'
@@ -2130,13 +2071,10 @@ function disable_language_for_theme_three() {
 
     function validate_name(name) {
         var regex = /^[a-zA-Z ]{2,30}$/;
-        
-        if (!regex.test(name_list[i])) return false;
-        
-        // var name_list = name.trim().split("   ");
-        // for (var i = 0; i < name_list.length; i++) {
-        //     if (name_list[i] == "" || !regex.test(name_list[i])) return false;
-        // }
+        var name_list = name.trim().split(" ");
+        for (var i = 0; i < name_list.length; i++) {
+            if (name_list[i] == "" || !regex.test(name_list[i])) return false;
+        }
 
         return true;
     }
@@ -2163,8 +2101,10 @@ function disable_language_for_theme_three() {
         var result = '';
         var characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
         var charactersLength = characters.length;
+        var randomValues = new Uint8Array(length);
+        window.crypto.getRandomValues(randomValues);
         for (var i = 0; i < length; i++) {
-            result += characters.charAt(Math.floor(Math.random() * charactersLength));
+            result += characters.charAt(randomValues[i] % charactersLength);
         }
         return result;
     }
@@ -2248,23 +2188,14 @@ if (!('remove' in Element.prototype)) {
     };
 }
 
-/////////////////////////////// Encryption And Decription //////////////////////////
 
 function custom_encrypt(msgString, key) {
-    // Kept for compatibility; hybrid path does not send plaintext keys.
+    // Hybrid v2 only — legacy KEY.CIPHERTEXT.IV is rejected by the server.
     if (window.EasyChatPayloadCrypto && (typeof msgString === "string" || (msgString && msgString.words))) {
         var plain = typeof msgString === "string" ? msgString : EasyChatCryptoJS.enc.Utf8.stringify(msgString);
         return window.EasyChatPayloadCrypto.encryptVariable(plain);
     }
-    var iv = EasyChatCryptoJS.lib.WordArray.random(16);
-    var encrypted = EasyChatCryptoJS.AES.encrypt(msgString, EasyChatCryptoJS.enc.Utf8.parse(key), {
-        iv: iv
-    });
-    var return_value = key;
-    return_value += "." + encrypted.toString();
-    return_value += "." + EasyChatCryptoJS.enc.Base64.stringify(iv);
-
-    return return_value;
+    throw new Error("EasyChatPayloadCrypto is not loaded");
 }
 
 function encrypt_variable(data) {
@@ -2344,26 +2275,13 @@ function get_url_vars() {
     return vars;
 }
 
-function delete_cookie(cookiename, path) {
-    if (easychat_is_managed_storage_name(cookiename)) {
-        easychat_managed_storage_remove(cookiename);
-        return;
-    }
-
-    if (!path) {
-        path = "/"
-    }
-
-    document.cookie = cookiename + '=;path=' + path + ';expires=Thu, 01 Jan 1970 00:00:01 GMT;';
-
-}
 
 function set_cookie(cookiename, cookievalue) {
     if (easychat_is_managed_storage_name(cookiename)) {
         easychat_managed_storage_set(cookiename, cookievalue);
         return;
     }
-    document.cookie = cookiename + "=" + cookievalue + ';SameSite=Strict; Secure=True;';
+    document.cookie = cookiename + "=" + cookievalue + ';SameSite=None; Secure;';
 }
 
 function get_cookie(cookiename) {
@@ -2720,353 +2638,186 @@ window.onload = function (e) {
     function hideBotloaderFailsafe() {
         try { $('#botloader').hide(); } catch (hideErr) {}
     }
-    // Never leave theme3 stuck on skeleton if a later step throws.
     setTimeout(hideBotloaderFailsafe, 12000);
 
     function startChatbotOnLoad() {
     try {
-    
-    const prev_session_id_check = get_easychat_prev_session_id_from_cookies()
-    // Returning users used to auto-click restart AND continue onload welcome —
-    // that double-init races encrypt/welcome and intermittently sticks on loader.
-    // Keep one init path; append_welcome_message already reads prev session cookie.
-    if(prev_session_id_check != ""){
-        let url_parameters = get_url_vars();
-        let is_geolocation_enabled = url_parameters["is_geolocation_enabled"];
-        
-        bot_id = url_parameters["id"];
-    
-        if (url_parameters["channel"] != null) {
-            window.channel_name_iframe = url_parameters["channel"]
-        } else {
-            window.channel_name_iframe = "Web"
-        }
-        
-        parent.postMessage({
-            event_id: 'send_livechat_session_id',
-        }, "*")
-    
-        parent.postMessage({
-            event_id: 'send_livechat_unload_event_flag',
-        }, "*")
-    
-        // selected_language = window.localStorage['selected_language']
-        get_language_templates_from_server(selected_language, url_parameters["id"], true);
-    
-        if (is_internet_explorer && document.getElementById("easychat-mute-unmute-div")) {
-            if (EASYCHAT_BOT_THEME != "theme_3") {
-                document.getElementById("easychat-mute-unmute-div").remove();
-            }
-        }
-        handle_mute_unmute_for_internet_explorer_for_theme_three();
-        
-        setting_up_livechat()
-    
-        bot_name = url_parameters["name"];
-        form_assist_id = url_parameters["form_assist_id"];
-        do_not_disturb = url_parameters["do_not_disturb"];
-        is_lead_generation = url_parameters["is_lead_generation"];
-        lead_generation_intent_id = url_parameters["lead_generation_intent_id"];
-        is_voice_based_form_assist_enabled = url_parameters["is_voice_based_form_assist_enabled"];
-        enable_response_form_assist = url_parameters["enable_response_form_assist"]
-        embed_cookies = ""
-        embed_meta_data = url_parameters["meta_data"]
-        // window_location = window.top.location.href;
-        window_location = decodeURIComponent(url_parameters["easychat_window_location"])
-    
-        is_web_landing_allowed = url_parameters["is_web_landing_allowed"]
-        if (is_web_landing_allowed == null || is_web_landing_allowed == undefined) {
-            is_web_landing_allowed = "false";
-        }
-    
-        trigger_intent_pk_from_url = decodeURIComponent(url_parameters["trigger_intent_pk"]);
-        easychat_intent_name = decodeURIComponent(url_parameters["easychat_intent_name"]);
-    
-        if (trigger_intent_pk_from_url !== ""){
-            trigger_intent_pk = parseInt(trigger_intent_pk_from_url);
-        }
-     
-        campaign_link_query_id = url_parameters["campaign_link_query_id"]
-    
-        is_initial_trigger_intent = url_parameters["is_initial_trigger_intent"]
-    
-        external_trigger_intent_info = url_parameters["external_trigger_info"];
-    
-        if (is_initial_trigger_intent == null || is_initial_trigger_intent == undefined) {
-            is_initial_trigger_intent = false;
-        }
-    
-        if (campaign_link_query_id != 'INTENT_ID' && campaign_link_query_id != undefined && campaign_link_query_id != null && campaign_link_query_id != "") {
-    
-            is_campaign_link = true;
-            is_manually_typed_query = false;
-            setTimeout(function () {
-                send_message_to_server(campaign_link_query_id, user_id, bot_id, bot_name, "None");
-            }, 2000)
-    
-        } else {
-            is_campaign_link = false
-        }
-    
-        if (window_location == undefined) {
-            window_location = 'localhost'
-        }
-        if (embed_cookies != "" && embed_cookies != null && embed_cookies != undefined) {
-            embed_cookies_decrypted = custom_decrypt(embed_cookies)
-            embed_cookies_decrypted = JSON.parse(embed_cookies_decrypted)
-            if ("easychat_user_id" in embed_cookies_decrypted) {
-                if (embed_cookies_decrypted["easychat_user_id"] != "") {
-                    user_id = embed_cookies_decrypted["easychat_user_id"]
-                }
-            }
-            if ("easychat_prev_session_id" in embed_cookies_decrypted) {
-    
-                easychat_prev_session_id = embed_cookies_decrypted["easychat_prev_session_id"]
-            }
-        }
-    
-        if (EASYCHAT_BOT_THEME != "theme_3" && EASYCHAT_BOT_THEME != "theme_4") {
-            
-            if (check_element_exists("easychat-query-submit-div")) {
-                document.getElementById("easychat-query-submit-div").addEventListener('touchend', function (event) {
-                    event.preventDefault()
-                    if (document.getElementById("easychat-query-submit-div").style.pointerEvents == "auto") {
-                        send_message()
-                    }
-    
-                }, false);
-            }
-    
-        } else {
-            if (check_element_exists("easychat-query-send-icon")) {
-                document.getElementById("easychat-query-send-icon").addEventListener('touchend', function (event) {
-                    event.preventDefault()
-                    if (document.getElementById("easychat-query-mic-send-icon-wrapper").style.pointerEvents == "auto") {
-                        send_message()
-                    }
-                }, false);
-            }   
-    
-        }
-    
-        if (is_web_landing_allowed == 'true') {
-            handle_web_landing_intent_or_form_assist_for_theme_three();
-            web_landing_intent = true
-            is_manually_typed_query = false
-            setTimeout(function () {
-                entered_suggestion = true;
-                send_message_to_server(trigger_intent_pk, user_id, bot_id, bot_name, "None");
-            }, 200);
-    
-        }
-    
-        if (is_lead_generation == "true") {
-            // modal_lead_generation.style.display="block";
-            append_welcome_message(bot_id, bot_name);
-            setTimeout(function () {
-                entered_suggestion = true;
-                var server_text = send_message_to_server(lead_generation_intent_id, user_id, bot_id, bot_name, "None");
-            }, 2000);
-        } else if (is_lead_generation != 'true') {
-            if (form_assist_id != null && form_assist_id != undefined && form_assist_id != "" && do_not_disturb != "true") {
-                form_assist_enabled = true;
-                is_initial_form_assist_auto_popup = true;
-                form_assist_id = decodeURI(form_assist_id);
-                handle_web_landing_intent_or_form_assist_for_theme_three();
-                is_manually_typed_query = false;
-                var server_text = send_message_to_server(form_assist_id, user_id, bot_id, bot_name, "None");
-                scroll_to_bottom();
-            } else {
-                // Returning users still need welcome/channel-details; that call hides #botloader.
-                append_welcome_message(bot_id, bot_name);
-            }
-    
-            load_feedback_images();
-           
-            setTimeout(function(){
-                // loading suggestions after a bit delay such that index db is loaded properly in our bot
-                get_suggestion_list(bot_id, bot_name);
-            }, 1000);
-        }
-        
+    let url_parameters = get_url_vars();
+    let is_geolocation_enabled = url_parameters["is_geolocation_enabled"];
+
+    if (is_geolocation_enabled == "true" && client_location_city == null) {
+
+        initialize_client_location();
+    }
+    if (!IS_TEXTFIELD_INPUT_ENABLED) {
+        hide_input_field_footer() 
+
     } else {
-        let url_parameters = get_url_vars();
-        let is_geolocation_enabled = url_parameters["is_geolocation_enabled"];
-    
-        if (is_geolocation_enabled == "true" && client_location_city == null) {
-    
-            initialize_client_location();
+        remove_button_only_class()
+    }
+    query_token_id = $('input[name="csrfquerytoken"]').val();
+    changeMiddleContainer();
+    url_parameters = get_url_vars();
+    // to differentiate between refresh
+    // and tab close
+    if ("is_first_time_amp_user" in url_parameters && url_parameters["is_first_time_amp_user"] == "true"){
+        set_cookie("amp_page_history_number", "1");
+    }
+    var refresh_was_called = false;
+
+    parent.postMessage({
+        event_id: 'send_livechat_session_id',
+    }, "*")
+
+    parent.postMessage({
+        event_id: 'send_livechat_unload_event_flag',
+    }, "*")
+
+    // selected_language = window.localStorage['selected_language']
+    get_language_templates_from_server(selected_language, url_parameters["id"], true);
+
+    if (is_internet_explorer && document.getElementById("easychat-mute-unmute-div")) {
+        if (EASYCHAT_BOT_THEME != "theme_3") {
+            document.getElementById("easychat-mute-unmute-div").remove();
         }
-        if (!IS_TEXTFIELD_INPUT_ENABLED) {
-            hide_input_field_footer() 
+    }
+    handle_mute_unmute_for_internet_explorer_for_theme_three();
     
-        } else {
-            remove_button_only_class()
-        }
-        query_token_id = $('input[name="csrfquerytoken"]').val();
-        changeMiddleContainer();
-        url_parameters = get_url_vars();
-        // to differentiate between refresh
-        // and tab close
-        if ("is_first_time_amp_user" in url_parameters && url_parameters["is_first_time_amp_user"] == "true"){
-            set_cookie("amp_page_history_number", "1");
-        }
-        var refresh_was_called = false;
-        // bot_restarted = true
-        // clear_userData();
-        
-        parent.postMessage({
-            event_id: 'send_livechat_session_id',
-        }, "*")
-    
-        parent.postMessage({
-            event_id: 'send_livechat_unload_event_flag',
-        }, "*")
-    
-        // selected_language = window.localStorage['selected_language']
-        get_language_templates_from_server(selected_language, url_parameters["id"], true);
-    
-        if (is_internet_explorer && document.getElementById("easychat-mute-unmute-div")) {
-            if (EASYCHAT_BOT_THEME != "theme_3") {
-                document.getElementById("easychat-mute-unmute-div").remove();
+    setting_up_livechat()
+    bot_id = url_parameters["id"];
+
+    if (url_parameters["channel"] != null) {
+        window.channel_name_iframe = url_parameters["channel"]
+    } else {
+        window.channel_name_iframe = "Web"
+    }
+
+    bot_name = url_parameters["name"];
+    form_assist_id = url_parameters["form_assist_id"];
+    do_not_disturb = url_parameters["do_not_disturb"];
+    is_lead_generation = url_parameters["is_lead_generation"];
+    lead_generation_intent_id = url_parameters["lead_generation_intent_id"];
+    is_voice_based_form_assist_enabled = url_parameters["is_voice_based_form_assist_enabled"];
+    enable_response_form_assist = url_parameters["enable_response_form_assist"]
+    embed_cookies = ""
+    embed_meta_data = url_parameters["meta_data"]
+    // window_location = window.top.location.href;
+    window_location = decodeURIComponent(url_parameters["easychat_window_location"])
+
+    is_web_landing_allowed = url_parameters["is_web_landing_allowed"]
+    if (is_web_landing_allowed == null || is_web_landing_allowed == undefined) {
+        is_web_landing_allowed = "false";
+    }
+
+    trigger_intent_pk_from_url = decodeURIComponent(url_parameters["trigger_intent_pk"]);
+    easychat_intent_name = decodeURIComponent(url_parameters["easychat_intent_name"]);
+
+    if (trigger_intent_pk_from_url !== ""){
+        trigger_intent_pk = parseInt(trigger_intent_pk_from_url);
+    }
+ 
+    campaign_link_query_id = url_parameters["campaign_link_query_id"]
+
+    is_initial_trigger_intent = url_parameters["is_initial_trigger_intent"]
+
+    external_trigger_intent_info = url_parameters["external_trigger_info"];
+
+    if (is_initial_trigger_intent == null || is_initial_trigger_intent == undefined) {
+        is_initial_trigger_intent = false;
+    }
+
+    if (campaign_link_query_id != 'INTENT_ID' && campaign_link_query_id != undefined && campaign_link_query_id != null && campaign_link_query_id != "") {
+
+        is_campaign_link = true;
+        is_manually_typed_query = false;
+        setTimeout(function () {
+            send_message_to_server(campaign_link_query_id, user_id, bot_id, bot_name, "None");
+        }, 2000)
+
+    } else {
+        is_campaign_link = false
+    }
+
+    if (window_location == undefined) {
+        window_location = 'localhost'
+    }
+    if (embed_cookies != "" && embed_cookies != null && embed_cookies != undefined) {
+        embed_cookies_decrypted = custom_decrypt(embed_cookies)
+        embed_cookies_decrypted = JSON.parse(embed_cookies_decrypted)
+        if ("easychat_user_id" in embed_cookies_decrypted) {
+            if (embed_cookies_decrypted["easychat_user_id"] != "") {
+                user_id = embed_cookies_decrypted["easychat_user_id"]
             }
         }
-        handle_mute_unmute_for_internet_explorer_for_theme_three();
+        if ("easychat_prev_session_id" in embed_cookies_decrypted) {
+
+            easychat_prev_session_id = embed_cookies_decrypted["easychat_prev_session_id"]
+        }
+    }
+
+    if (EASYCHAT_BOT_THEME != "theme_3" && EASYCHAT_BOT_THEME != "theme_4") {
         
-        setting_up_livechat()
-        bot_id = url_parameters["id"];
-    
-        if (url_parameters["channel"] != null) {
-            window.channel_name_iframe = url_parameters["channel"]
-        } else {
-            window.channel_name_iframe = "Web"
-        }
-    
-        bot_name = url_parameters["name"];
-        form_assist_id = url_parameters["form_assist_id"];
-        do_not_disturb = url_parameters["do_not_disturb"];
-        is_lead_generation = url_parameters["is_lead_generation"];
-        lead_generation_intent_id = url_parameters["lead_generation_intent_id"];
-        is_voice_based_form_assist_enabled = url_parameters["is_voice_based_form_assist_enabled"];
-        enable_response_form_assist = url_parameters["enable_response_form_assist"]
-        embed_cookies = ""
-        embed_meta_data = url_parameters["meta_data"]
-        // window_location = window.top.location.href;
-        window_location = decodeURIComponent(url_parameters["easychat_window_location"])
-    
-        is_web_landing_allowed = url_parameters["is_web_landing_allowed"]
-        if (is_web_landing_allowed == null || is_web_landing_allowed == undefined) {
-            is_web_landing_allowed = "false";
-        }
-    
-        trigger_intent_pk_from_url = decodeURIComponent(url_parameters["trigger_intent_pk"]);
-        easychat_intent_name = decodeURIComponent(url_parameters["easychat_intent_name"]);
-    
-        if (trigger_intent_pk_from_url !== ""){
-            trigger_intent_pk = parseInt(trigger_intent_pk_from_url);
-        }
-     
-        campaign_link_query_id = url_parameters["campaign_link_query_id"]
-    
-        is_initial_trigger_intent = url_parameters["is_initial_trigger_intent"]
-    
-        external_trigger_intent_info = url_parameters["external_trigger_info"];
-    
-        if (is_initial_trigger_intent == null || is_initial_trigger_intent == undefined) {
-            is_initial_trigger_intent = false;
-        }
-    
-        if (campaign_link_query_id != 'INTENT_ID' && campaign_link_query_id != undefined && campaign_link_query_id != null && campaign_link_query_id != "") {
-    
-            is_campaign_link = true;
-            is_manually_typed_query = false;
-            setTimeout(function () {
-                send_message_to_server(campaign_link_query_id, user_id, bot_id, bot_name, "None");
-            }, 2000)
-    
-        } else {
-            is_campaign_link = false
-        }
-    
-        if (window_location == undefined) {
-            window_location = 'localhost'
-        }
-        if (embed_cookies != "" && embed_cookies != null && embed_cookies != undefined) {
-            embed_cookies_decrypted = custom_decrypt(embed_cookies)
-            embed_cookies_decrypted = JSON.parse(embed_cookies_decrypted)
-            if ("easychat_user_id" in embed_cookies_decrypted) {
-                if (embed_cookies_decrypted["easychat_user_id"] != "") {
-                    user_id = embed_cookies_decrypted["easychat_user_id"]
+        if (check_element_exists("easychat-query-submit-div")) {
+            document.getElementById("easychat-query-submit-div").addEventListener('touchend', function (event) {
+                event.preventDefault()
+                if (document.getElementById("easychat-query-submit-div").style.pointerEvents == "auto") {
+                    send_message()
                 }
-            }
-            if ("easychat_prev_session_id" in embed_cookies_decrypted) {
-    
-                easychat_prev_session_id = embed_cookies_decrypted["easychat_prev_session_id"]
-            }
+
+            }, false);
         }
-    
-        if (EASYCHAT_BOT_THEME != "theme_3" && EASYCHAT_BOT_THEME != "theme_4") {
-            
-            if (check_element_exists("easychat-query-submit-div")) {
-                document.getElementById("easychat-query-submit-div").addEventListener('touchend', function (event) {
-                    event.preventDefault()
-                    if (document.getElementById("easychat-query-submit-div").style.pointerEvents == "auto") {
-                        send_message()
-                    }
-    
-                }, false);
-            }
-    
-        } else {
-            if (check_element_exists("easychat-query-send-icon")) {
-                document.getElementById("easychat-query-send-icon").addEventListener('touchend', function (event) {
-                    event.preventDefault()
-                    if (document.getElementById("easychat-query-mic-send-icon-wrapper").style.pointerEvents == "auto") {
-                        send_message()
-                    }
-                }, false);
-            }   
-    
-        }
-    
-        if (is_web_landing_allowed == 'true') {
+
+    } else {
+        if (check_element_exists("easychat-query-send-icon")) {
+            document.getElementById("easychat-query-send-icon").addEventListener('touchend', function (event) {
+                event.preventDefault()
+                if (document.getElementById("easychat-query-mic-send-icon-wrapper").style.pointerEvents == "auto") {
+                    send_message()
+                }
+            }, false);
+        }   
+
+    }
+
+    if (is_web_landing_allowed == 'true') {
+        handle_web_landing_intent_or_form_assist_for_theme_three();
+        web_landing_intent = true
+        is_manually_typed_query = false
+        setTimeout(function () {
+            entered_suggestion = true;
+            send_message_to_server(trigger_intent_pk, user_id, bot_id, bot_name, "None");
+        }, 200);
+
+    }
+
+    if (is_lead_generation == "true") {
+        // modal_lead_generation.style.display="block";
+        append_welcome_message(bot_id, bot_name);
+        setTimeout(function () {
+            entered_suggestion = true;
+            var server_text = send_message_to_server(lead_generation_intent_id, user_id, bot_id, bot_name, "None");
+        }, 2000);
+    } else if (is_lead_generation != 'true') {
+        if (form_assist_id != null && form_assist_id != undefined && form_assist_id != "" && do_not_disturb != "true") {
+            form_assist_enabled = true;
+            is_initial_form_assist_auto_popup = true;
+            form_assist_id = decodeURI(form_assist_id);
             handle_web_landing_intent_or_form_assist_for_theme_three();
-            web_landing_intent = true
-            is_manually_typed_query = false
-            setTimeout(function () {
-                entered_suggestion = true;
-                send_message_to_server(trigger_intent_pk, user_id, bot_id, bot_name, "None");
-            }, 200);
-    
-        }
-    
-        if (is_lead_generation == "true") {
-            // modal_lead_generation.style.display="block";
+            is_manually_typed_query = false;
+            var server_text = send_message_to_server(form_assist_id, user_id, bot_id, bot_name, "None");
+            scroll_to_bottom();
+        } else {
             append_welcome_message(bot_id, bot_name);
-            setTimeout(function () {
-                entered_suggestion = true;
-                var server_text = send_message_to_server(lead_generation_intent_id, user_id, bot_id, bot_name, "None");
-            }, 2000);
-        } else if (is_lead_generation != 'true') {
-            if (form_assist_id != null && form_assist_id != undefined && form_assist_id != "" && do_not_disturb != "true") {
-                form_assist_enabled = true;
-                is_initial_form_assist_auto_popup = true;
-                form_assist_id = decodeURI(form_assist_id);
-                handle_web_landing_intent_or_form_assist_for_theme_three();
-                is_manually_typed_query = false;
-                var server_text = send_message_to_server(form_assist_id, user_id, bot_id, bot_name, "None");
-                scroll_to_bottom();
-            } else {
-                append_welcome_message(bot_id, bot_name);
-            }
-    
-            load_feedback_images();
-           
-            setTimeout(function(){
-                // loading suggestions after a bit delay such that index db is loaded properly in our bot
-                get_suggestion_list(bot_id, bot_name);
-            }, 1000);
         }
+
+        load_feedback_images();
+       
+        setTimeout(function(){
+            // loading suggestions after a bit delay such that index db is loaded properly in our bot
+            get_suggestion_list(bot_id, bot_name);
+        }, 1000);
+        
+
 
     }
 
@@ -3124,15 +2875,11 @@ window.onload = function (e) {
     }
 }
 
-function close_feedback_modal() {
-    document.getElementById("feedback_modal").style.display = "none";
-    document.getElementById("feedback_form_demoter").style.display = "none";
-}
 function restart_chatbot(el) {
     PREVIOUS_MESSAGE = ""
     pdf_search_type = "";
     is_previous_msg_suggestion = false;
-    if(livechat_queue_timer){
+    if (typeof livechat_queue_timer !== "undefined" && livechat_queue_timer) {
         clearInterval(livechat_queue_timer);
     }
     remove_queue_timer();
@@ -3436,7 +3183,11 @@ function load_initial_feedback_settings() {
     }
     document.getElementById("easychat-chat-container").style.opacity = "0.5";
     document.getElementById("easychat-chat-container").style.pointerEvents = "none";
-    //document.getElementsByClassName('bot-language-icon')[0].style.pointerEvents = "none";
+    // theme3 uses easychat-bot-language-div; bot-language-icon exists only on older themes
+    var bot_language_icon = document.getElementsByClassName('bot-language-icon')[0];
+    if (bot_language_icon) {
+        bot_language_icon.style.pointerEvents = "none";
+    }
     document.getElementById("easychat-footer").style.opacity = "0.5";
     document.getElementById('angry-emoji-div').src = EASYCHAT_IMG_PATH + 'angry-emoji.svg';
     document.getElementById('sad-emoji-div').src = EASYCHAT_IMG_PATH + 'sad-emoji.svg';
@@ -4646,7 +4397,7 @@ function get_image_html_based_on_file(file_name, attached_file_path) {
     if (is_livechat) {
         livechat_class = " livechat-user-message-image-div";
     }
-    return "<div class='easychat-user-message-image-container" + livechat_class + "'><img  data-csp-click=preview_big_image data-csp-args=WyIkdGhpcyJd src='" + attached_file_path + "'><div class='attachment-preview-action-div-wrapper'><div class='attachment-preview-container'><div class='easychat-customer-attchment-file-name-icon-div'>" + image_file_icon_html + "</div><div class='easychat-customer-attchment-file-name-div'>" + file_name + "</div></div><a href='" + attached_file_path + "' target='_blank'>" + download_button_html + "</a></div></div>"
+    return "<div class='easychat-user-message-image-container" + livechat_class + "'><img data-csp-click=preview_big_image data-csp-args=WyIkdGhpcyJd src='" + attached_file_path + "'><div class='attachment-preview-action-div-wrapper'><div class='attachment-preview-container'><div class='easychat-customer-attchment-file-name-icon-div'>" + image_file_icon_html + "</div><div class='easychat-customer-attchment-file-name-div'>" + file_name + "</div></div><a href='" + attached_file_path + "' target='_blank'>" + download_button_html + "</a></div></div>"
 }
 function get_vedio_preview_html(file_name, attached_file_path, thumbnail_url) {
     return "<div class='easychat-user-message-video-container' ><video style='width:100%;height: 100%;' controls><source src='" + attached_file_path + "' type='video/mp4'></video><div class='attachment-preview-action-div-wrapper'><div class='attachment-preview-container'><div class='easychat-customer-attchment-file-name-icon-div'>" + video_file_icon_html + "</div><div class='easychat-customer-attchment-file-name-div'>" + file_name + "</div></div><a href='" + attached_file_path + "' target='_blank'>" + download_button_html + "</a></div></div>"
@@ -4870,7 +4621,7 @@ function add_theme_one_bot_response(text_response, time, other_info) {
                         <div id="easychat-bot-message-' + bot_message_index + '" class="easychat-bot-message easychat-bot-message-line easychat-livechat-text-message" style="color:; word-break: break-word;">\
                         <div class="easychat-bot-message-text-div"><div class="easychat-show-less-text">'+ text_response + '</div>\
                             <div class="view_more_wrapper" style="display:none ">\
-                                <div  class="read-more-wrapper"style="color:' + BOT_THEME_COLOR + '; "  data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + READ_MORE + '</div>\
+                                <div  class="read-more-wrapper"style="color:' + BOT_THEME_COLOR + '; " data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + READ_MORE + '</div>\
                             </div></div>\
                         </div>\
                     <div class="message-time-bot">' + time + '</div>\
@@ -4894,7 +4645,7 @@ function add_theme_one_bot_response(text_response, time, other_info) {
             html += '<div class="easychat-show-less-text ' + external_search_div_class + '">' + text_response + '</div>';
         }
 
-        html += '<div class=view_more_wrapper style="margin-right:5px;display:none "><div class="emoji-filtered-text-response-div"style="color:' + BOT_THEME_COLOR + ';"  data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + READ_MORE + '</div></div>';
+        html += '<div class=view_more_wrapper style="margin-right:5px;display:none "><div class="emoji-filtered-text-response-div"style="color:' + BOT_THEME_COLOR + ';" data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + READ_MORE + '</div></div>';
 
         if (pdf_search_type == "2"){
             html += '<div class="generated-response-text">Generated response</div>'
@@ -4914,12 +4665,12 @@ function add_theme_one_bot_response(text_response, time, other_info) {
         } catch (err) { }
         if (!is_speech_muted) {
             html += '<div class="mic-icon mic-icon-wrapper">\
-                <div class="mic-icon-on" style="cursor: pointer;"  data-csp-click=handleMicIconOn data-csp-args=WyIkdGhpcyJd>\
+                <div class="mic-icon-on" style="cursor: pointer;" data-csp-click=handleMicIconOn data-csp-args=WyIkdGhpcyJd>\
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <path d="M5.92608 10.6668H3.33341C3.1566 10.6668 2.98703 10.5965 2.86201 10.4715C2.73699 10.3465 2.66675 10.1769 2.66675 10.0001V6.0001C2.66675 5.82329 2.73699 5.65372 2.86201 5.52869C2.98703 5.40367 3.1566 5.33343 3.33341 5.33343H5.92608L9.45541 2.44543C9.50425 2.40539 9.56345 2.38005 9.62613 2.37236C9.6888 2.36466 9.75238 2.37493 9.80944 2.40196C9.86651 2.42899 9.91473 2.47168 9.94848 2.52505C9.98223 2.57842 10.0001 2.64028 10.0001 2.70343V13.2968C10.0001 13.3599 9.98223 13.4218 9.94848 13.4751C9.91473 13.5285 9.86651 13.5712 9.80944 13.5982C9.75238 13.6253 9.6888 13.6355 9.62613 13.6278C9.56345 13.6201 9.50425 13.5948 9.45541 13.5548L5.92608 10.6668ZM12.5754 11.0608L11.6274 10.1128C11.9511 9.8639 12.2131 9.54392 12.3934 9.17758C12.5736 8.81125 12.6671 8.40836 12.6667 8.0001C12.6667 7.04676 12.1667 6.2101 11.4134 5.73876L12.3727 4.77943C12.8777 5.15089 13.2882 5.636 13.5709 6.19551C13.8536 6.75502 14.0006 7.37322 14.0001 8.0001C14.0001 9.2281 13.4467 10.3268 12.5754 11.0608Z" fill="'+ BOT_THEME_COLOR + '"/>\
                     </svg>\
                 </div>\
-                <div class="mic-icon-off" style="cursor: pointer;display: none;"  data-csp-click=handleMicIconOff data-csp-args=WyIkdGhpcyJd>\
+                <div class="mic-icon-off" style="cursor: pointer;display: none;" data-csp-click=handleMicIconOff data-csp-args=WyIkdGhpcyJd>\
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <path d="M2.7682 2.13181C2.59247 1.95607 2.30754 1.95606 2.13181 2.1318C1.95607 2.30753 1.95606 2.59246 2.1318 2.76819L4.6627 5.29915H3.35C2.60442 5.29915 2 5.90356 2 6.64914V9.34788C2 10.0935 2.60442 10.6979 3.35 10.6979H5.55773C5.66797 10.6979 5.77437 10.7383 5.85675 10.8116L8.55163 13.2078C9.03528 13.6379 9.79999 13.2945 9.79999 12.6474V10.4365L13.2317 13.8683C13.4074 14.044 13.6923 14.044 13.8681 13.8683C14.0438 13.6925 14.0438 13.4076 13.8681 13.2319L2.7682 2.13181Z" fill="#CBCACA"/>\
                         <path d="M11.0846 9.17554L11.7674 9.85837C12.0445 9.29768 12.2 8.66643 12.2 7.99999C12.2 7.27808 12.0175 6.59746 11.6957 6.0031C11.5774 5.78454 11.3043 5.70327 11.0858 5.82159C10.8672 5.9399 10.7859 6.21299 10.9043 6.43155C11.1566 6.89761 11.3 7.43138 11.3 7.99999C11.3 8.41462 11.2237 8.81071 11.0846 9.17554Z" fill="#CBCACA"/>\
@@ -4930,12 +4681,12 @@ function add_theme_one_bot_response(text_response, time, other_info) {
             </div>';
         } else {
             html += '<div class="mic-icon mic-icon-wrapper">\
-                <div class="mic-icon-on" style="cursor: pointer; display: none;"  data-csp-click=handleMicIconOn data-csp-args=WyIkdGhpcyJd>\
+                <div class="mic-icon-on" style="cursor: pointer; display: none;" data-csp-click=handleMicIconOn data-csp-args=WyIkdGhpcyJd>\
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <path d="M5.92608 10.6668H3.33341C3.1566 10.6668 2.98703 10.5965 2.86201 10.4715C2.73699 10.3465 2.66675 10.1769 2.66675 10.0001V6.0001C2.66675 5.82329 2.73699 5.65372 2.86201 5.52869C2.98703 5.40367 3.1566 5.33343 3.33341 5.33343H5.92608L9.45541 2.44543C9.50425 2.40539 9.56345 2.38005 9.62613 2.37236C9.6888 2.36466 9.75238 2.37493 9.80944 2.40196C9.86651 2.42899 9.91473 2.47168 9.94848 2.52505C9.98223 2.57842 10.0001 2.64028 10.0001 2.70343V13.2968C10.0001 13.3599 9.98223 13.4218 9.94848 13.4751C9.91473 13.5285 9.86651 13.5712 9.80944 13.5982C9.75238 13.6253 9.6888 13.6355 9.62613 13.6278C9.56345 13.6201 9.50425 13.5948 9.45541 13.5548L5.92608 10.6668ZM12.5754 11.0608L11.6274 10.1128C11.9511 9.8639 12.2131 9.54392 12.3934 9.17758C12.5736 8.81125 12.6671 8.40836 12.6667 8.0001C12.6667 7.04676 12.1667 6.2101 11.4134 5.73876L12.3727 4.77943C12.8777 5.15089 13.2882 5.636 13.5709 6.19551C13.8536 6.75502 14.0006 7.37322 14.0001 8.0001C14.0001 9.2281 13.4467 10.3268 12.5754 11.0608Z" fill="'+ BOT_THEME_COLOR + '"/>\
                     </svg>\
                 </div>\
-                <div class="mic-icon-off" style="cursor: pointer;display: block;"  data-csp-click=handleMicIconOff data-csp-args=WyIkdGhpcyJd>\
+                <div class="mic-icon-off" style="cursor: pointer;display: block;" data-csp-click=handleMicIconOff data-csp-args=WyIkdGhpcyJd>\
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <path d="M2.7682 2.13181C2.59247 1.95607 2.30754 1.95606 2.13181 2.1318C1.95607 2.30753 1.95606 2.59246 2.1318 2.76819L4.6627 5.29915H3.35C2.60442 5.29915 2 5.90356 2 6.64914V9.34788C2 10.0935 2.60442 10.6979 3.35 10.6979H5.55773C5.66797 10.6979 5.77437 10.7383 5.85675 10.8116L8.55163 13.2078C9.03528 13.6379 9.79999 13.2945 9.79999 12.6474V10.4365L13.2317 13.8683C13.4074 14.044 13.6923 14.044 13.8681 13.8683C14.0438 13.6925 14.0438 13.4076 13.8681 13.2319L2.7682 2.13181Z" fill="#CBCACA"/>\
                         <path d="M11.0846 9.17554L11.7674 9.85837C12.0445 9.29768 12.2 8.66643 12.2 7.99999C12.2 7.27808 12.0175 6.59746 11.6957 6.0031C11.5774 5.78454 11.3043 5.70327 11.0858 5.82159C10.8672 5.9399 10.7859 6.21299 10.9043 6.43155C11.1566 6.89761 11.3 7.43138 11.3 7.99999C11.3 8.41462 11.2237 8.81071 11.0846 9.17554Z" fill="#CBCACA"/>\
@@ -4975,7 +4726,7 @@ function add_theme_two_bot_response(text_response, time, other_info) {
                         <div id="easychat-bot-message-' + bot_message_index + '" class="easychat-bot-message easychat-bot-message-line" style="color:; word-break: break-word;">\
                         <div class="easychat-bot-message-text-div"><div class="easychat-show-less-text">'+ text_response + '</div>\
                             <div class="view_more_wrapper" style="display:none ">\
-                                <div class="view-more-sub-div-wrapper" style="color:' + BOT_THEME_COLOR + '; "  data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + READ_MORE + '</div>\
+                                <div class="view-more-sub-div-wrapper" style="color:' + BOT_THEME_COLOR + '; " data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + READ_MORE + '</div>\
                             </div></div>\
                         </div>\
                     <div class="message-time-bot" style=" margin-top: -5px;">' + time + '</div>\
@@ -4999,7 +4750,7 @@ function add_theme_two_bot_response(text_response, time, other_info) {
             html += '<div class="easychat-show-less-text ' + external_search_div_class + '">' + text_response + '</div>'
         }
 
-        html += '<div class=view_more_wrapper style="display:none "><div class="view-more-sub-div-wrapper" style="color:' + BOT_THEME_COLOR + '; "  data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + READ_MORE + '</div></div>';
+        html += '<div class=view_more_wrapper style="display:none "><div class="view-more-sub-div-wrapper" style="color:' + BOT_THEME_COLOR + '; " data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + READ_MORE + '</div></div>';
 
         if (pdf_search_type == "2"){
             html += '<div class="generated-response-text">Generated response</div>'
@@ -5018,12 +4769,12 @@ function add_theme_two_bot_response(text_response, time, other_info) {
         } catch (err) { }
         if (!is_speech_muted) {
             html += '<div class="mic-icon mic-icon-wrapper" style="top: 10px;">\
-                <div class="mic-icon-on" style="cursor: pointer;"  data-csp-click=handleMicIconOn data-csp-args=WyIkdGhpcyJd>\
+                <div class="mic-icon-on" style="cursor: pointer;" data-csp-click=handleMicIconOn data-csp-args=WyIkdGhpcyJd>\
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <path d="M5.92608 10.6668H3.33341C3.1566 10.6668 2.98703 10.5965 2.86201 10.4715C2.73699 10.3465 2.66675 10.1769 2.66675 10.0001V6.0001C2.66675 5.82329 2.73699 5.65372 2.86201 5.52869C2.98703 5.40367 3.1566 5.33343 3.33341 5.33343H5.92608L9.45541 2.44543C9.50425 2.40539 9.56345 2.38005 9.62613 2.37236C9.6888 2.36466 9.75238 2.37493 9.80944 2.40196C9.86651 2.42899 9.91473 2.47168 9.94848 2.52505C9.98223 2.57842 10.0001 2.64028 10.0001 2.70343V13.2968C10.0001 13.3599 9.98223 13.4218 9.94848 13.4751C9.91473 13.5285 9.86651 13.5712 9.80944 13.5982C9.75238 13.6253 9.6888 13.6355 9.62613 13.6278C9.56345 13.6201 9.50425 13.5948 9.45541 13.5548L5.92608 10.6668ZM12.5754 11.0608L11.6274 10.1128C11.9511 9.8639 12.2131 9.54392 12.3934 9.17758C12.5736 8.81125 12.6671 8.40836 12.6667 8.0001C12.6667 7.04676 12.1667 6.2101 11.4134 5.73876L12.3727 4.77943C12.8777 5.15089 13.2882 5.636 13.5709 6.19551C13.8536 6.75502 14.0006 7.37322 14.0001 8.0001C14.0001 9.2281 13.4467 10.3268 12.5754 11.0608Z" fill="'+ BOT_THEME_COLOR + '"/>\
                     </svg>\
                 </div>\
-                <div class="mic-icon-off" style="cursor: pointer;display: none;"  data-csp-click=handleMicIconOff data-csp-args=WyIkdGhpcyJd>\
+                <div class="mic-icon-off" style="cursor: pointer;display: none;" data-csp-click=handleMicIconOff data-csp-args=WyIkdGhpcyJd>\
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <path d="M2.7682 2.13181C2.59247 1.95607 2.30754 1.95606 2.13181 2.1318C1.95607 2.30753 1.95606 2.59246 2.1318 2.76819L4.6627 5.29915H3.35C2.60442 5.29915 2 5.90356 2 6.64914V9.34788C2 10.0935 2.60442 10.6979 3.35 10.6979H5.55773C5.66797 10.6979 5.77437 10.7383 5.85675 10.8116L8.55163 13.2078C9.03528 13.6379 9.79999 13.2945 9.79999 12.6474V10.4365L13.2317 13.8683C13.4074 14.044 13.6923 14.044 13.8681 13.8683C14.0438 13.6925 14.0438 13.4076 13.8681 13.2319L2.7682 2.13181Z" fill="#CBCACA"/>\
                         <path d="M11.0846 9.17554L11.7674 9.85837C12.0445 9.29768 12.2 8.66643 12.2 7.99999C12.2 7.27808 12.0175 6.59746 11.6957 6.0031C11.5774 5.78454 11.3043 5.70327 11.0858 5.82159C10.8672 5.9399 10.7859 6.21299 10.9043 6.43155C11.1566 6.89761 11.3 7.43138 11.3 7.99999C11.3 8.41462 11.2237 8.81071 11.0846 9.17554Z" fill="#CBCACA"/>\
@@ -5034,12 +4785,12 @@ function add_theme_two_bot_response(text_response, time, other_info) {
             </div>';
         } else {
             html += '<div class="mic-icon mic-icon-wrapper" style="top: 10px;">\
-                <div class="mic-icon-on" style="cursor: pointer; display: none;"  data-csp-click=handleMicIconOn data-csp-args=WyIkdGhpcyJd>\
+                <div class="mic-icon-on" style="cursor: pointer; display: none;" data-csp-click=handleMicIconOn data-csp-args=WyIkdGhpcyJd>\
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <path d="M5.92608 10.6668H3.33341C3.1566 10.6668 2.98703 10.5965 2.86201 10.4715C2.73699 10.3465 2.66675 10.1769 2.66675 10.0001V6.0001C2.66675 5.82329 2.73699 5.65372 2.86201 5.52869C2.98703 5.40367 3.1566 5.33343 3.33341 5.33343H5.92608L9.45541 2.44543C9.50425 2.40539 9.56345 2.38005 9.62613 2.37236C9.6888 2.36466 9.75238 2.37493 9.80944 2.40196C9.86651 2.42899 9.91473 2.47168 9.94848 2.52505C9.98223 2.57842 10.0001 2.64028 10.0001 2.70343V13.2968C10.0001 13.3599 9.98223 13.4218 9.94848 13.4751C9.91473 13.5285 9.86651 13.5712 9.80944 13.5982C9.75238 13.6253 9.6888 13.6355 9.62613 13.6278C9.56345 13.6201 9.50425 13.5948 9.45541 13.5548L5.92608 10.6668ZM12.5754 11.0608L11.6274 10.1128C11.9511 9.8639 12.2131 9.54392 12.3934 9.17758C12.5736 8.81125 12.6671 8.40836 12.6667 8.0001C12.6667 7.04676 12.1667 6.2101 11.4134 5.73876L12.3727 4.77943C12.8777 5.15089 13.2882 5.636 13.5709 6.19551C13.8536 6.75502 14.0006 7.37322 14.0001 8.0001C14.0001 9.2281 13.4467 10.3268 12.5754 11.0608Z" fill="'+ BOT_THEME_COLOR + '"/>\
                     </svg>\
                 </div>\
-                <div class="mic-icon-off" style="cursor: pointer;display: block;"  data-csp-click=handleMicIconOff data-csp-args=WyIkdGhpcyJd>\
+                <div class="mic-icon-off" style="cursor: pointer;display: block;" data-csp-click=handleMicIconOff data-csp-args=WyIkdGhpcyJd>\
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <path d="M2.7682 2.13181C2.59247 1.95607 2.30754 1.95606 2.13181 2.1318C1.95607 2.30753 1.95606 2.59246 2.1318 2.76819L4.6627 5.29915H3.35C2.60442 5.29915 2 5.90356 2 6.64914V9.34788C2 10.0935 2.60442 10.6979 3.35 10.6979H5.55773C5.66797 10.6979 5.77437 10.7383 5.85675 10.8116L8.55163 13.2078C9.03528 13.6379 9.79999 13.2945 9.79999 12.6474V10.4365L13.2317 13.8683C13.4074 14.044 13.6923 14.044 13.8681 13.8683C14.0438 13.6925 14.0438 13.4076 13.8681 13.2319L2.7682 2.13181Z" fill="#CBCACA"/>\
                         <path d="M11.0846 9.17554L11.7674 9.85837C12.0445 9.29768 12.2 8.66643 12.2 7.99999C12.2 7.27808 12.0175 6.59746 11.6957 6.0031C11.5774 5.78454 11.3043 5.70327 11.0858 5.82159C10.8672 5.9399 10.7859 6.21299 10.9043 6.43155C11.1566 6.89761 11.3 7.43138 11.3 7.99999C11.3 8.41462 11.2237 8.81071 11.0846 9.17554Z" fill="#CBCACA"/>\
@@ -5083,7 +4834,7 @@ function add_theme_three_and_four_bot_response(text_response, time, other_info) 
                             <div id="easychat-bot-message-' + bot_message_index + '" class="easychat-bot-message easychat-bot-message-line" style="color:; word-break: break-word;">\
                             <div class="easychat-bot-message-text-div"><div class="easychat-show-less-text">'+ text_response + '</div>\
                                 <div class="view_more_wrapper" style="display:none ">\
-                                    <div class="read-more-less-btn read-more-wrapper-btn" style="color:' + BOT_THEME_COLOR + '; "  data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + READ_MORE + '</div>\
+                                    <div class="read-more-less-btn read-more-wrapper-btn" style="color:' + BOT_THEME_COLOR + '; " data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + READ_MORE + '</div>\
                                 </div></div>\
                             </div>\
                         <div class="message-time-bot" style=" margin-top: -5px;">' + time + '</div>\
@@ -5114,7 +4865,7 @@ function add_theme_three_and_four_bot_response(text_response, time, other_info) 
             html += '<div class="easychat-show-less-text ' + external_search_div_class + '">'+ text_response + '</div>';
         }
 
-        html += '<div class=view_more_wrapper style="display:none "><div class="view-more-sub-div-wrapper"style="color:' + BOT_THEME_COLOR + '; "  data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + READ_MORE + '</div></div>';
+        html += '<div class=view_more_wrapper style="display:none "><div class="view-more-sub-div-wrapper"style="color:' + BOT_THEME_COLOR + '; " data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + READ_MORE + '</div></div>';
 
         if (pdf_search_type == "2"){
             html += '<div class="generated-response-text">Generated response</div>'
@@ -5294,7 +5045,7 @@ function append_captcha(url) {
 function create_captcha() {
     var xhttp = new XMLHttpRequest();
     var params = '';
-    xhttp.open("POST", EASYCHAT_GET_CAPTCHA_URL, true);
+    xhttp.open("POST", "/chat/get_captcha/", true);
     xhttp.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
     xhttp.onreadystatechange = function () {
         if (this.readyState == 4 && this.status == 200) {
@@ -5339,7 +5090,7 @@ function get_quotes_suggestions(query_code) {
 function verify_captcha(user_input) {
     var xhttp = new XMLHttpRequest();
     var params = 'random=' + captcha_id;
-    xhttp.open("POST", EASYCHAT_GET_CAPTCHA_VALUE_URL, true);
+    xhttp.open("POST", "/chat/get_captcha_value/", true);
     xhttp.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
     xhttp.onreadystatechange = function () {
         if (this.readyState == 4 && this.status == 200) {
@@ -5485,94 +5236,6 @@ function append_bot_recommendations_based_on_theme(recommendations) {
     }
 }
 
-function append_prev_session_response(response) {
-    var server_reply = response.response.text_response.text;
-    if (is_doubletick) {
-        easychat_doubletick_list = document.getElementsByClassName("doubletick_easychat");
-        easychat_doubletick_list[easychat_doubletick_list.length - 1].src = EASYCHAT_IMG_PATH + 'doubletick_blue.svg';
-    }
-    var recommendations = response.response.recommendations;
-    var choices = response.response.choices;
-    var cards = response.response.cards;
-    var videos = response.response.videos;
-    var images = response.response.images;
-    var tables = response.response.tables;
-    var pdfs = response.response.pdfs;
-
-    var easy_search_results = response.response.easy_search_results;
-
-    var google_search_results = response.response.google_search_results;
-    var pdf_search_results = response.response.pdf_search_results;
-
-    var modes = response.response.text_response.modes;
-    var modes_param = response.response.text_response.modes_param;
-    if ("is_recommendation_menu" in modes && modes["is_recommendation_menu"] == "true") {
-        set_cookie("is_recommendation_menu", "true")
-    } else {
-        set_cookie("is_recommendation_menu", "false")
-    }
-    is_tms_intent = false
-    if (("raise_service_request" in modes && modes["raise_service_request"] == "true") || ("schedule_meeting" in modes && modes["schedule_meeting"] == "true") || ("check_meeting_status" in modes && modes["check_meeting_status"] == "true") || ("check_ticket_status" in modes && modes["check_ticket_status"] == "true")) {
-        is_tms_intent = true
-    }
-
-    if (is_tms_intent == false) {
-        message_list = get_message_list(server_reply, RESPONSE_SENTENCE_SEPARATOR);
-        for (var i = 0; i < message_list.length; i++) {
-            append_bot_text_response(message_list[i]);
-        }
-        reset_size_of_text_field(message_list.length);
-    }
-
-    if (cards.length > 0) {
-        append_bot_slider_cards(cards);
-    }
-
-    if (easy_search_results != null && easy_search_results != undefined && easy_search_results.length > 0) {
-
-        append_bot_slider_cards(easy_search_results);
-    }
-    if (google_search_results != null && google_search_results != undefined && google_search_results.length > 0) {
-
-        // append_google_search_result(google_search_results);
-        append_bot_slider_cards(google_search_results);
-    }
-
-    if (pdf_search_results != null && pdf_search_results != undefined && pdf_search_results.length > 0) {
-
-        append_pdf_search_bot_slider_cards(pdf_search_results);
-    }
-
-    if (pdfs.length > 0) {
-        append_bot_response_slider_pdfs(pdfs)
-    }
-
-    if (tables != undefined && tables != null && tables.length > 0) {
-        append_bot_tables(tables);
-    }
-
-    if (images.length > 0) {
-        append_bot_slider_images(images);
-    }
-
-    if (videos.length > 0) {
-        append_bot_slider_videos(videos);
-    }
-
-    if (choices.length > 0) {
-        append_bot_choices(choices);
-    }
-
-    if (recommendations.length > 0) {
-
-        append_bot_recommendations_based_on_theme(recommendations);
-        // append_bot_recommendation(recommendations);
-    }
-    enable_user_input();
-    setTimeout(function (e) {
-        scroll_to_bottom();
-    }, 500);
-}
 function disable_previous_attahments() {
     try {
         // var attachment_selector = document.querySelectorAll(".easychat-dragdropContainer__XPS")
@@ -5697,7 +5360,7 @@ function append_bot_response(response, message="") {
 
     if ("check_ticket_status" in modes && modes["check_ticket_status"] == "true") {
         is_bot_response_message_showed = true;
-        html = '<center><button  data-csp-click=check_ticket_status data-csp-args=WyIkdGhpcyJd class="status-btns"style="background-color:' + BOT_THEME_COLOR + ';">Check Status</button></center>'
+        html = '<center><button data-csp-click=check_ticket_status data-csp-args=WyIkdGhpcyJd class="status-btns"style="background-color:' + BOT_THEME_COLOR + ';">Check Status</button></center>'
         document.getElementById("check_ticket_status_submit_button").innerHTML = html;
         modal_check_ticket_status.style.display = "block";
         disable_user_input();
@@ -5706,7 +5369,7 @@ function append_bot_response(response, message="") {
 
     if ("check_meeting_status" in modes && modes["check_meeting_status"] == "true") {
         is_bot_response_message_showed = true;
-        html = '<center><button  data-csp-click=check_meeting_status data-csp-args=WyIkdGhpcyJd class="status-btns" style="background-color:' + BOT_THEME_COLOR + ';">Check Status</button></center>'
+        html = '<center><button data-csp-click=check_meeting_status data-csp-args=WyIkdGhpcyJd class="status-btns" style="background-color:' + BOT_THEME_COLOR + ';">Check Status</button></center>'
         document.getElementById("check_meeting_status_submit_button").innerHTML = html;
         modal_check_meeting_status.style.display = "block";
         disable_user_input();
@@ -5715,7 +5378,7 @@ function append_bot_response(response, message="") {
 
     if ("raise_service_request" in modes && modes["raise_service_request"] == "true") {
         is_bot_response_message_showed = true;
-        html = '<center><button  data-csp-click=create_issue data-csp-args=WyIkdGhpcyJd class="status-btns" style="background-color:' + BOT_THEME_COLOR + ';">Submit</button></center>'
+        html = '<center><button data-csp-click=create_issue data-csp-args=WyIkdGhpcyJd class="status-btns" style="background-color:' + BOT_THEME_COLOR + ';">Submit</button></center>'
         document.getElementById("create_issue_submit_button").innerHTML = html;
         modal_create_issue.style.display = "block";
         disable_user_input();
@@ -5724,7 +5387,7 @@ function append_bot_response(response, message="") {
 
     if ("schedule_meeting" in modes && modes["schedule_meeting"] == "true") {
         is_bot_response_message_showed = true;
-        html = '<center><button  data-csp-click=schedule_meeting data-csp-args=WyIkdGhpcyJd class="status-btns" style="background-color:' + BOT_THEME_COLOR + ';">Submit</button></center>'
+        html = '<center><button data-csp-click=schedule_meeting data-csp-args=WyIkdGhpcyJd class="status-btns" style="background-color:' + BOT_THEME_COLOR + ';">Submit</button></center>'
         document.getElementById("schedule_meeting_submit_button").innerHTML = html;
         $(".easychat-modal-content").css('margin', '');
         $(".easychat-modal-content").css('height', '');
@@ -5783,14 +5446,8 @@ function append_bot_response(response, message="") {
 
     if (google_search_results != null && google_search_results != undefined && google_search_results.length > 0) {
 
-        // append_google_search_result(google_search_results);
         append_bot_slider_cards(google_search_results)
     }
-
-    // if (pdf_search_results != null && pdf_search_results != undefined && pdf_search_results.length > 0) {
-
-    //     append_pdf_search_bot_slider_cards(pdf_search_results)
-    // }
 
     if ("is_recaptcha" in modes && modes["is_recaptcha"] == "true") {
         append_recaptcha();
@@ -5966,35 +5623,8 @@ function append_bot_response(response, message="") {
         if (element == "form" && "is_create_form_allowed" in modes && modes["is_create_form_allowed"] == "true") {
             is_widgets = true;
             disable_user_input();
-            
-            // custom code for login form
-            if("custom_login_form" in modes && modes["custom_login_form"] == "true"){
-                append_custom_create_login_form();
-            }
-            else if ("custom_fd_form" in modes && modes["custom_fd_form"] == "true"){
-                var fd_data = modes['custom_fd_form_data'];
-                append_custom_fd_form(fd_data);
-                add_event_listener_custom_fd();
-                add_event_listener_fd_maturity();
-            }
-            else if ("custom_rd_form" in modes && modes["custom_rd_form"] == "true"){
-                var rd_data = modes['custom_rd_form_data'];
-                append_custom_rd_form(rd_data);
-            }
-            else if ("custom_nominee_form" in modes && modes["custom_nominee_form"] == "true"){
-                append_custom_nominee_form();
-            }
-            else if ("custom_taxsaver_fd_form" in modes && modes["custom_taxsaver_fd_form"] == "true"){
-                var taxsaver_fd_data = modes['custom_taxsaver_fd_form_data'];
-                append_custom_taxsaver_fd_form(taxsaver_fd_data);
-                eventListenerTaxSaverFDBankOfficerCode();
-                // add_event_listener_custom_fd();
-                // add_event_listener_fd_maturity();
-            }
-            else{
-                append_create_form_modal(modes_param["form_name"], modes_param["form_fields_list"]);
-            }
-            
+            append_create_form_modal(modes_param["form_name"], modes_param["form_fields_list"]);
+
             if (EASYCHAT_BOT_THEME == "theme_1") {
                 disable_footer_widget_response_theme_1()
             }
@@ -6170,1954 +5800,6 @@ function append_bot_response(response, message="") {
         reset_bot_response_delay_timer();
     }
     is_initial_form_assist_auto_popup = false;
-    
-}
-
-// Custom code for create tax saver FD
-function append_custom_taxsaver_fd_form(taxsaver_fd_data){
-    let html = '<div class="easychat-form-container" id="easychat-form-container-taxsaver-fd">';
-    html += '<h4 style="text-align:center; color:#003d62; font-size: 20px;" id="formtitle" >Open Tax Saver Fixed Deposit</h4>\
-    <div class="login-form-custom">\
-          <div id="loginMobileNumber">\
-            <br><p style="text-align: right; padding-right: 19px;"><a href="' + UJJIVAN_INTEREST_RATES_URL + '" target="_blank">Check Interest Rates</a></p>\
-            <p style="padding-right: 205px; font-size:16px;font-weight:bold; padding-top:5px;">Amount(INR)</p>\
-                <input\
-                type="number" max="8"\
-                id="deposit_amount" autocomplete="off" data-csp-keypress=_csp_return_isNumberKey\
-                placeholder="Enter Deposit Amount" style="border: 1px solid #555;border-radius: 7px; padding: 12px 20px;margin: 7px 20px; height: 36px; width: 300px"\
-          />\
-          <p style="color:red; padding: 0px 0px; margin: 2px 28px; text-align: left;" id="TaxSaverFDAmountFormErrorText"></p>';
-    
-    // Tenor readonly
-    html += '<p style="padding-right: 245px; font-size:16px; font-weight:bold;">Tenor</p>\
-             <input Value="5 Years" style="border: 1px solid #555;border-radius: 7px; padding: 12px 20px;margin: 7px 20px; height: 36px; width: 300px" readonly/>';
-    
-    
-    // Interest apyout selection 
-    html += '<p style="padding-right: 101px; padding-top:8px; font-size:16px;font-weight:bold;">Interest Payout Instructions</p>\
-            <select\
-                style="border: 1px solid #555;border-radius: 7px; padding: 2px 20px;margin: 7px 20px; height: 36px; width:300px;"\
-                id="interest_payout" class="easychat-form-select-input" data-type="dropdown_list" > \
-                    <option selected>Select</option> \
-                    <option>Monthly</option> \
-                    <option>Quartely</option> \
-                    <option>Cumulative</option> \
-            </select>';
-    
-    html += '<p style="color:red; padding: 0px 0px; margin: 2px 28px; text-align: left;" id="TaxsaverFDInterestPayOutFormErrorText"></p>';
-    
-    //Account Selection
-    html += '<p style="padding-right: 177px; font-size:16px;font-weight:bold;">Account Number</p>\
-            <select\
-            style="border: 1px solid #555;border-radius: 7px; padding: 2px 20px;margin: 7px 20px; height: 36px; width:300px;"\
-            id="account_number" class="easychat-form-select-input" data-type="dropdown_list" ><option selected>Select</option>';
-    
-    let options3 = taxsaver_fd_data; //"1234$$$5678$$$9012$$$3456";
-    options3 = options3.split('$$$');
-    for (let j = 0; j < options3.length; ++j) {
-        let option3 = options3[j].trim();
-        html += '<option style="height: 36px; width:300px;" value="' + option3 + '">XXXXXXXX' + option3 + '</option>';
-    }
-    
-    html += '</select><p style="color:red; padding: 0px 0px; margin: 2px 28px; text-align: left;" id="TaxsaverFDAccountNumberFormErrorText"></p>';
-    
-    //Bank Officer Code
-    html += '<p style="padding-right: 175px; font-size:16px;font-weight:bold;">Bank Officer Code</p>\
-                <input type="text" max="8" id="bank_officer_code_input"\
-                placeholder="UJJXXXXX" style="border: 1px solid #555;border-radius: 7px; padding: 12px 20px;margin: 7px 20px; height: 36px; width: 300px"/>\
-          <p style="color:red; padding: 0px 0px; margin: 2px 28px; text-align: left;" id="TaxSaverBankOfficerCodeFormErrorText"></p>';
-    
-    
-    html += '</div></div>';
-
-    html += '<div id="taxsaver-fd-form-btn-wrapper"><div class="easychat-form-submit-cancel-btn-wrapper" id="taxsaver-fd-validate-btn"><input class="livechat-modal-submit-btn" style="background-color:#ff4a02 ; float: right; padding: 0px;height:30px;"  data-csp-click=custom_taxsaver_fd_validate_user type="button" value="' + SUBMIT_TEXT + '">';
-    html += '<input type = "button" value = "Cancel" class = "easychat-customer-modal-cancel-btn" data-csp-click=send_user_input data-csp-args=WyJNYWluIE1lbnUiXS style = "float: right; height:30px;"></div></div>';
-    html += '</div>';
-    $("#easychat-chat-container").append(html);
-}
-
-function custom_taxsaver_fd_validate_user(){
-    resetAlertMessagesTaxSaverFD();
-    let deposit_amount = document.getElementById("deposit_amount").value;
-    let interest_payout = $("#interest_payout").val();
-    let account_number = $("#account_number").val();
-    let bank_officer_code = $("#bank_officer_code_input").val();
-    
-    if (!deposit_amount || deposit_amount == ''){
-        document.getElementById("TaxSaverFDAmountFormErrorText").innerHTML="Please fill amount. Note: Min Rs. 1,000 and Max Rs. 1,50,000";
-    }
-    else if (parseInt(deposit_amount) < 1000) {
-        document.getElementById("TaxSaverFDAmountFormErrorText").innerHTML="Invalid Amount, please enter minimum amount Rs. 1,000.";
-    }
-    else if (parseInt(deposit_amount) > 150000) {
-        document.getElementById("TaxSaverFDAmountFormErrorText").innerHTML="Invalid Amount, maximum amount allowed is Rs. 1,50,000. Please enter valid amount.";
-    }
-    else if(!interest_payout || interest_payout == "Select"){
-        document.getElementById("TaxsaverFDInterestPayOutFormErrorText").innerHTML="Please select interest payout instructions.";
-    }
-    else if(!account_number || account_number == "Select"){
-        document.getElementById("TaxsaverFDAccountNumberFormErrorText").innerHTML="Please select the account number you would like to transfer the funds from";
-    }
-    else if (bank_officer_code.length > 3 && bank_officer_code.length < 8) {
-        document.getElementById("TaxSaverBankOfficerCodeFormErrorText").innerHTML="Invalid Bank officer code only 6 digit numeric allowed.";
-    }
-    else{
-        var form_data;
-        form_data = deposit_amount + "$" + account_number + "$" + interest_payout + "$" + bank_officer_code;
-        send_message_to_server(form_data, user_id, bot_id, bot_name);
-        enable_user_input();
-        remove_widgets();
-        enable_footer_widget_response_theme3_and_theme4();
-    }
-}
-
-function resetAlertMessagesTaxSaverFD(){
-    document.getElementById("TaxSaverFDAmountFormErrorText").innerHTML="";
-    document.getElementById("TaxsaverFDAccountNumberFormErrorText").innerHTML="";
-    document.getElementById("TaxsaverFDInterestPayOutFormErrorText").innerHTML="";
-    document.getElementById("TaxSaverBankOfficerCodeFormErrorText").innerHTML="";
-}
-
-function eventListenerTaxSaverFDBankOfficerCode(){
-    const inputField = document.getElementById('bank_officer_code_input');
-    
-    inputField.addEventListener('input', (e) => {
-       const currentValue = inputField.value;
-       const digitsOnly = currentValue.replace(/[^0-9]/g, '');
-       
-       if(!currentValue.startsWith('UJJ')){
-           inputField.value = 'UJJ' + digitsOnly;
-       }else{
-           if(digitsOnly.length > 5){
-               inputField.value = 'UJJ' + digitsOnly.slice(0,5);
-           }else{
-               inputField.value = 'UJJ' + digitsOnly;
-           }
-       }
-    });
-}
-
-//========Custom Tax saver fd end =============================================================
-
-
-// Custom code for create RD form
-function append_custom_rd_form(rd_data){
-    let html = '<div class="easychat-form-container" id="easychat-form-container-rd">';
-    html += '<h4 style="text-align:center; color:#003d62; font-size: 20px;" id="formtitle" >Open Recurring Deposit</h4>\
-    <div class="login-form-custom">\
-          <div id="loginMobileNumber">\
-            <br><p style="text-align: right; padding-right: 19px;"><a href="' + UJJIVAN_INTEREST_RATES_URL + '" target="_blank">Check Interest Rates</a></p>\
-            <p style="padding-right: 205px; font-size:16px;font-weight:bold; padding-top:24px;">Amount(INR)</p>\
-                <input\
-                type="number" max="8"\
-                id="deposit_amount" autocomplete="off" data-csp-keypress=_csp_return_isNumberKeyRD\
-                placeholder="Enter Deposit Amount" style="border: 1px solid #555;border-radius: 7px; padding: 12px 20px;margin: 7px 20px; height: 36px; width: 300px"\
-          />\
-          <p style="color:red; padding: 0px 0px; margin: 2px 28px; text-align: left;" id="RDAmountFormErrorText"></p>\
-          <p style="padding-right: 170px; padding-top:6px; padding-bottom: 6px; font-size:16px;font-weight:bold;">Tenure(in months)</p>\
-          <input\
-            style="border: 1px solid #555;border-radius: 7px; height: 36px; width:300px;"\
-            type="number"\
-            placeholder="Months" data-csp-keypress=_csp_return_isNumberKey id="mm"\
-            maxlength="4"\
-          />\
-          <p style="color:red; padding: 0px 0px; margin: 2px 28px; text-align: left;" id="RDTenorFormErrorText"></p>';
-    
-    html += '<p style="padding-right: 177px; padding-top:6px; font-size:16px;font-weight:bold;">Account Number</p>\
-            <select\
-            style="border: 1px solid #555;border-radius: 7px; padding: 2px 20px;margin: 7px 20px; height: 36px; width:300px;"\
-            id="account_number" class="easychat-form-select-input" data-type="dropdown_list" ><option selected>Select</option>';
-    
-    let options3 = rd_data; //"1234$$$5678$$$9012$$$3456";
-    options3 = options3.split('$$$');
-    for (let j = 0; j < options3.length; ++j) {
-        let option3 = options3[j].trim();
-
-        html += '<option style="height: 36px; width:300px;" value="' + option3 + '">XXXXXXXX' + option3 + '</option>';
-    }
-    
-    html += '</select><p style="color:red; padding: 0px 0px; margin: 2px 28px; text-align: left;" id="RDAccountNumberFormErrorText"></p>';
-    
-    html += '</div></div>';
-
-    html += '<div id="rd-form-btn-wrapper"><div class="easychat-form-submit-cancel-btn-wrapper" id="rd-validate-btn"><input class="livechat-modal-submit-btn" style="background-color:#ff4a02 ; float: right; padding: 0px;height:30px;"  data-csp-click=custom_rd_validate_user type="button" value="' + SUBMIT_TEXT + '">'
-    html += '<input type = "button" value = "Cancel" class = "easychat-customer-modal-cancel-btn" data-csp-click=send_user_input data-csp-args=WyJNYWluIE1lbnUiXS style = "float: right; height:30px;"></div></div>';
-    html += '</div>';
-    $("#easychat-chat-container").append(html);
-}
-
-function custom_rd_validate_user(){
-    resetAlertMessagesRD();
-    let deposit_amount = document.getElementById("deposit_amount").value;
-    let mm = $("#mm").val();
-    let account_number = $("#account_number").val();
-    
-    if (!deposit_amount || deposit_amount == ''){
-        document.getElementById("RDAmountFormErrorText").innerHTML="Please fill amount. Note: Min Rs. 100 and in multiples of Rs. 100 thereafter";
-    }
-    else if (parseInt(deposit_amount) < 100) {
-        error_text = "Please enter minimum amount 100 and in multiples of 100";
-        document.getElementById("RDAmountFormErrorText").innerHTML=error_text;
-    }
-    else if (parseInt(deposit_amount) >= 100 & (parseFloat(deposit_amount) % 100 != 0)){
-        document.getElementById("RDAmountFormErrorText").innerHTML="Please enter amount in multiples of 100";
-    }
-    else if (parseInt(deposit_amount) > 29999900) {
-        document.getElementById("RDAmountFormErrorText").innerHTML="Invalid Amount, maximum amount allowed is Rs.2,99,99,900. Please enter valid amount.";
-    }
-    else if (!mm){
-        document.getElementById("RDTenorFormErrorText").innerHTML="Please enter tenure";
-    }
-    else if(parseInt(mm) % 3 != 0){
-        document.getElementById("RDTenorFormErrorText").innerHTML="Tenure must be in multiples of 3, please enter valid tenure";
-    }
-    else if (parseInt(mm) < 6){
-        document.getElementById("RDTenorFormErrorText").innerHTML="Minmum tenure is 6 months, please enter valid tenure";
-    }
-    else if(parseInt(mm) > 120){
-        document.getElementById("RDTenorFormErrorText").innerHTML="Maximum tenure is 10 years, please enter valid tenure";
-    }
-    else if(!account_number || account_number == "Select"){
-        document.getElementById("RDAccountNumberFormErrorText").innerHTML="Please select the account number you would like to transfer the funds from";
-    }
-    else{
-        var form_data;
-        
-        form_data = deposit_amount + "$" + mm + "$" + account_number;
-        send_message_to_server(form_data, user_id, bot_id, bot_name);
-        enable_user_input();
-        remove_widgets();
-        enable_footer_widget_response_theme3_and_theme4();
-    }
-}
-
-function resetAlertMessagesRD(){
-    document.getElementById("RDAmountFormErrorText").innerHTML="";
-    document.getElementById("RDTenorFormErrorText").innerHTML="";
-    // document.getElementById("RDFrequencyFormErrorText").innerHTML="";
-    document.getElementById("RDAccountNumberFormErrorText").innerHTML="";
-}
-
-
-// ============================================================
-// Custom Nominee Form for Web Chatbot
-// ============================================================
-
-var NOMINEE_FORM_NAME = "Nominee Details";
-
-var NOMINEE_RELATIONS = [
-    {id: "001", title: "FATHER"},
-    {id: "004", title: "MOTHER"},
-    {id: "005", title: "SON"},
-    {id: "006", title: "DAUGHTER"},
-    {id: "017", title: "WIFE"},
-    {id: "018", title: "HUSBAND"},
-    {id: "007", title: "BROTHER"},
-    {id: "008", title: "SISTER"},
-    {id: "014", title: "NO RELATION"},
-    {id: "999", title: "OTHERS"},
-    {id: "002", title: "GRAND FATHER"},
-    {id: "003", title: "GRAND MOTHER"},
-    {id: "031", title: "GRAND SON"},
-    {id: "034", title: "GRAND DAUGHTER"},
-    {id: "032", title: "SON-IN-LAW"},
-    {id: "038", title: "DAUGHTER-IN-LAW"},
-    {id: "033", title: "FATHER-IN-LAW"},
-    {id: "035", title: "MOTHER-IN-LAW"},
-    {id: "037", title: "BROTHER-IN-LAW"},
-    {id: "036", title: "CO-SISTER"},
-    {id: "026", title: "AUNT"},
-    {id: "027", title: "NIECE"},
-    {id: "028", title: "UNCLE"},
-    {id: "029", title: "FRIEND"},
-    {id: "030", title: "NEPHEW"}
-];
-
-var GUARDIAN_RELATIONS = [
-    {id: "1", title: "MOTHER"},
-    {id: "2", title: "FATHER"},
-    {id: "4", title: "COURT APPOINTED"},
-    {id: "5", title: "De Facto Guardian"},
-    {id: "3", title: "OTHERS"}
-];
-
-var INDIA_STATES = [
-    "Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat",
-    "Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra",
-    "Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim",
-    "Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal",
-    "Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu",
-    "Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"
-];
-
-function _nom_options_html(list, valueKey, labelKey) {
-    var html = '<option value="">Select</option>';
-    for (var i = 0; i < list.length; i++) {
-        var v = typeof list[i] === "string" ? list[i] : list[i][valueKey];
-        var t = typeof list[i] === "string" ? list[i] : list[i][labelKey];
-        html += '<option value="' + v + '">' + t + '</option>';
-    }
-    return html;
-}
-
-function _nom_field_style() {
-    return 'border: 1px solid #555;border-radius: 7px; padding: 8px 12px;margin: 4px 0 2px 0; height: 36px; width: 100%; max-width: 320px; box-sizing: border-box;';
-}
-
-function _nom_label(text, required) {
-    return '<p style="margin:10px 0 2px 0; font-size:14px;font-weight:bold;text-align:left;">' +
-        text + (required ? ' <span style="color:red;">*</span>' : '') + '</p>';
-}
-
-function _nom_err(id) {
-    return '<p style="color:red; margin:0 0 4px 0; text-align:left; font-size:12px; min-height:14px;" id="' + id + '"></p>';
-}
-
-function nominee_form_on_state_change(n, kind) {
-  var state = $("#" + kind + "_" + n + "_state").val();
-  $("#" + kind + "_" + n + "_city").html(_nom_options_html(STATE_CITIES[state] || []));
-}
-
-
-function append_custom_nominee_form() {
-    $(".easychat-form-container:not(.easychat-widget-disabled)").remove();
-    disable_user_input();
-
-    var relOpts = _nom_options_html(NOMINEE_RELATIONS, "id", "title");
-    var guaOpts = _nom_options_html(GUARDIAN_RELATIONS, "id", "title");
-    var stateOpts = _nom_options_html(INDIA_STATES);
-
-    var html = '';
-    html += '<div class="easychat-form-container" id="easychat-form-container-nominee">';
-    html += '<h4 style="text-align:center; color:#003d62; font-size: 18px;" id="formtitle">Nominee Details</h4>';
-    html += '<div class="login-form-custom" style="padding: 8px 16px 16px 16px; text-align:left;">';
-
-    // ---- setup ----
-    html += '<div id="nominee-setup-block">';
-    html += _nom_label("Number of nominees", true);
-    html += '<select id="nom_number_of_nominees" style="' + _nom_field_style() + '"  data-csp-change=nominee_form_on_count_change>';
-    html += '<option value="">Select</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>';
-    html += '</select>' + _nom_err("err_nom_count");
-
-    html += '<div id="nominee-type-wrap" style="display:none;">';
-    html += _nom_label("Nomination type", true);
-    html += '<select id="nom_nominee_type" style="' + _nom_field_style() + '"  data-csp-change=nominee_form_on_type_change>';
-    html += '<option value="">Select</option>';
-    html += '<option value="simultaneous">Simultaneous</option>';
-    html += '<option value="successive">Successive</option>';
-    html += '</select>' + _nom_err("err_nom_type");
-    html += '<p id="nom_type_desc" style="display:none;max-width:100%;width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;word-break:break-word;color:#555;font-size:12px;line-height:1.35;margin:6px 0 0 0;"></p>';
-    html += '</div>';
-
-    html += '<p id="nominee-pct-helper" style="display:none;color:#003d62;font-size:12px;margin:6px 0;">For simultaneous nomination, percentages of all nominees must add up to 100.</p>';
-    html += '</div>';
-
-    // ---- nominee sections ----
-    for (var n = 1; n <= 4; n++) {
-        html += '<div id="nominee-section-' + n + '" class="nominee-section" style="display:none; border-top:1px solid #ddd; margin-top:12px; padding-top:8px;">';
-        html += '<h5 style="color:#003d62; margin:6px 0;">Nominee ' + n + '</h5>';
-
-        html += _nom_label("Nominee Name", true);
-        html += '<input type="text" id="nom_' + n + '_name" maxlength="30" autocomplete="off" placeholder="Enter nominee name" style="' + _nom_field_style() + '"/>';
-        html += _nom_err("err_nom_" + n + "_name");
-
-        html += _nom_label("Relationship", true);
-        html += '<select id="nom_' + n + '_relation" style="' + _nom_field_style() + '">' + relOpts + '</select>';
-        html += _nom_err("err_nom_" + n + "_relation");
-
-        html += _nom_label("Date of Birth", true);
-        html += '<input type="date" id="nom_' + n + '_dob" max="' + (function(){ var d=new Date(); d.setDate(d.getDate()-1); return d.toISOString().slice(0,10); })() + '" style="' + _nom_field_style() + '" data-csp-change=nominee_form_toggle_guardian data-csp-args="' + btoa(JSON.stringify([n])) + '"/>';
-        html += _nom_err("err_nom_" + n + "_dob");
-
-        html += '<div id="nom_' + n + '_pct_wrap" style="display:none;">';
-        html += _nom_label("Percentage", true);
-        html += '<input type="number" id="nom_' + n + '_percentage" min="1" max="100" step="1" inputmode="numeric" placeholder="e.g. 50" style="' + _nom_field_style() + '" data-csp-wheel=_csp_prevent_default data-csp-keydown=_csp_block_invalid_number_keys/>';
-        html += _nom_err("err_nom_" + n + "_percentage");
-        html += '</div>';
-
-        html += '<label style="display:flex; align-items:center; gap:8px; margin:8px 0; font-size:14px; color:#003d62; font-weight:600;"><input type="checkbox" id="nom_' + n + '_permanent" style="appearance:auto !important; -webkit-appearance:checkbox !important; opacity:1 !important; visibility:visible !important; position:relative !important; width:18px !important; height:18px !important; min-width:18px !important; margin:0 !important; padding:0 !important; border:2px solid #003d62 !important; background:#ffffff !important; accent-color:#003d62 !important; flex-shrink:0; cursor:pointer;" data-csp-change=nominee_form_toggle_address data-csp-args="' + btoa(JSON.stringify([n, 'nom'])) + '"/> Nominee address is same as my address</label>';
-
-        html += '<div id="nom_' + n + '_addr_wrap">';
-        html += _nom_label("Address Line 1", true);
-        html += '<input type="text" id="nom_' + n + '_addr1" maxlength="40" autocomplete="off" style="' + _nom_field_style() + '"/>' + _nom_err("err_nom_" + n + "_addr1");
-        html += _nom_label("Address Line 2", false);
-        html += '<input type="text" id="nom_' + n + '_addr2" maxlength="40" autocomplete="off" style="' + _nom_field_style() + '"/>' + _nom_err("err_nom_" + n + "_addr2");
-        html += _nom_label("Address Line 3", false);
-        html += '<input type="text" id="nom_' + n + '_addr3" maxlength="40" autocomplete="off" style="' + _nom_field_style() + '"/>' + _nom_err("err_nom_" + n + "_addr3");
-        html += _nom_label("State", true);
-        html += '<select id="nom_' + n + '_state" style="' + _nom_field_style() + '" data-csp-change=nominee_form_on_state_change data-csp-args="' + btoa(JSON.stringify([n, 'nom'])) + '">' + stateOpts + '</select>' + _nom_err("err_nom_" + n + "_state");
-        html += _nom_label("City", true);
-        html += '<select id="nom_' + n + '_city" style="' + _nom_field_style() + '"><option value="">Select</option></select>' + _nom_err("err_nom_" + n + "_city");
-        html += _nom_label("Pincode", true);
-        html += '<input type="text" id="nom_' + n + '_pincode" maxlength="6" autocomplete="off" data-csp-keypress=_csp_return_isNumberKey style="' + _nom_field_style() + '"/>' + _nom_err("err_nom_" + n + "_pincode");
-        html += '</div>';
-
-        // guardian
-        html += '<div id="gua_section_' + n + '" style="display:none; background:#f7f9fb; padding:10px; border-radius:8px; margin-top:10px;">';
-        html += '<h5 style="color:#003d62; margin:4px 0;">Guardian for Nominee ' + n + ' (age below 18)</h5>';
-        html += _nom_label("Guardian Name", true);
-        html += '<input type="text" id="gua_' + n + '_name" maxlength="30" autocomplete="off" style="' + _nom_field_style() + '"/>' + _nom_err("err_gua_" + n + "_name");
-        html += _nom_label("Guardian Relation", true);
-        html += '<select id="gua_' + n + '_relation" style="' + _nom_field_style() + '">' + guaOpts + '</select>' + _nom_err("err_gua_" + n + "_relation");
-        html += '<label style="display:flex; align-items:center; gap:8px; margin:8px 0; font-size:14px; color:#003d62; font-weight:600;"><input type="checkbox" id="gua_' + n + '_permanent" style="appearance:auto !important; -webkit-appearance:checkbox !important; opacity:1 !important; visibility:visible !important; position:relative !important; width:18px !important; height:18px !important; min-width:18px !important; margin:0 !important; padding:0 !important; border:2px solid #003d62 !important; background:#ffffff !important; accent-color:#003d62 !important; flex-shrink:0; cursor:pointer;" data-csp-change=nominee_form_toggle_address data-csp-args="' + btoa(JSON.stringify([n, 'gua'])) + '"/> Guardian address is same as my address</label>';
-        html += '<div id="gua_' + n + '_addr_wrap">';
-        html += _nom_label("Address Line 1", true);
-        html += '<input type="text" id="gua_' + n + '_addr1" maxlength="40" autocomplete="off" style="' + _nom_field_style() + '"/>' + _nom_err("err_gua_" + n + "_addr1");
-        html += _nom_label("Address Line 2", false);
-        html += '<input type="text" id="gua_' + n + '_addr2" maxlength="40" autocomplete="off" style="' + _nom_field_style() + '"/>' + _nom_err("err_gua_" + n + "_addr2");
-        html += _nom_label("Address Line 3", false);
-        html += '<input type="text" id="gua_' + n + '_addr3" maxlength="40" autocomplete="off" style="' + _nom_field_style() + '"/>' + _nom_err("err_gua_" + n + "_addr3");
-        html += _nom_label("State", true);
-        html += '<select id="gua_' + n + '_state" style="' + _nom_field_style() + '" data-csp-change=nominee_form_on_state_change data-csp-args="' + btoa(JSON.stringify([n, 'gua'])) + '">' + stateOpts + '</select>' + _nom_err("err_gua_" + n + "_state");
-        html += _nom_label("City", true);
-        html += '<select id="gua_' + n + '_city" style="' + _nom_field_style() + '"><option value="">Select</option></select>' + _nom_err("err_gua_" + n + "_city");
-        html += _nom_label("Pincode", true);
-        html += '<input type="text" id="gua_' + n + '_pincode" maxlength="6" autocomplete="off" data-csp-keypress=_csp_return_isNumberKey style="' + _nom_field_style() + '"/>' + _nom_err("err_gua_" + n + "_pincode");
-        html += '</div></div>';
-
-        html += '</div>';
-    }
-
-    html += '<div id="nominee-live-summary" style="display:none; border-top:1px solid #ddd; margin-top:16px; padding-top:12px; text-align:left;">';
-    html += '<h5 style="color:#003d62; margin:0 0 8px 0;">Summary</h5>';
-    html += '<pre id="nominee-live-summary-body" style="white-space:pre-wrap; word-break:break-word; font-family:inherit; font-size:13px; line-height:1.45; color:#2d2d2d; background:#f7f9fb; padding:12px; border-radius:8px; margin:0;"></pre>';
-    html += '</div>';
-
-    html += '<p style="color:red; margin:8px 0; text-align:left; font-size:13px;" id="err_nominee_form_global"></p>';
-    html += '</div>';
-
-    html += '<div id="nominee-form-btn-wrapper"><div class="easychat-form-submit-cancel-btn-wrapper" id="validate-nominee-btn">';
-    html += '<input class="livechat-modal-submit-btn" style="background-color:#ff4a02; float:right; padding:0px;height:30px;"  data-csp-click=custom_nominee_validate_and_submit type="button" value="' + (typeof SUBMIT_TEXT !== "undefined" ? SUBMIT_TEXT : "Submit") + '">';
-    html += '<input type="button" value="Cancel" class="easychat-customer-modal-cancel-btn"  data-csp-click=send_user_input data-csp-args=WyJNYWluIE1lbnUiXQ== style="float:right; height:30px;">';
-    html += '</div></div></div>';
-
-    $("#easychat-chat-container").append(html);
-    $("#easychat-form-container-nominee").on(
-        "input change",
-        "input, select, textarea",
-        function () { nominee_form_refresh_summary(); }
-    );
-    nominee_form_refresh_summary();
-    scroll_to_bottom();
-}
-
-function nominee_form_on_count_change() {
-    var count = parseInt($("#nom_number_of_nominees").val() || "0", 10);
-    $("#nominee-type-wrap").toggle(count > 1);
-    if (count <= 1) {
-        $("#nom_nominee_type").val("");
-    }
-    for (var i = 1; i <= 4; i++) {
-        $("#nominee-section-" + i).toggle(i <= count);
-    }
-    nominee_form_on_type_change();
-    nominee_form_refresh_summary();
-}
-
-function nominee_form_on_type_change() {
-    var count = parseInt($("#nom_number_of_nominees").val() || "0", 10);
-    var type = ($("#nom_nominee_type").val() || "").toLowerCase();
-    var showPct = (count > 1 && type === "simultaneous");
-    $("#nominee-pct-helper").toggle(showPct);
-    var $desc = $("#nom_type_desc");
-    if (type === "simultaneous") {
-        $desc.text("Simultaneous — Fill the percentages for each of the nominee(s)").show();
-    } else if (type === "successive") {
-        $desc.text("Successive — The order you fill the nominee is the order for nomination.").show();
-    } else {
-        $desc.text("").hide();
-    }
-    for (var i = 1; i <= 4; i++) {
-        $("#nom_" + i + "_pct_wrap").toggle(showPct && i <= count);
-    }
-    nominee_form_refresh_summary();
-}
-
-function nominee_form_is_under_18(dateStr) {
-    if (!dateStr) return false;
-    var parts = String(dateStr).substring(0, 10).split("-");
-    if (parts.length !== 3) return false;
-    var birth = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-    if (isNaN(birth.getTime())) return false;
-    var today = new Date();
-    var age = today.getFullYear() - birth.getFullYear();
-    var m = today.getMonth() - birth.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-    return age < 18;
-}
-
-function nominee_form_toggle_guardian(n) {
-    var dob = $("#nom_" + n + "_dob").val();
-    $("#gua_section_" + n).toggle(nominee_form_is_under_18(dob));
-    nominee_form_refresh_summary();
-}
-
-function nominee_form_toggle_address(n, kind) {
-    var checked = $("#" + kind + "_" + n + "_permanent").is(":checked");
-    $("#" + kind + "_" + n + "_addr_wrap").toggle(!checked);
-    nominee_form_refresh_summary();
-}
-
-
-function nominee_form_sel_text(sel) {
-    var $s = $(sel);
-    if (!$s.length) return "";
-    var v = $s.val();
-    if (!v) return "";
-    return ($s.find("option:selected").text() || v || "").trim();
-}
-
-function nominee_form_refresh_summary() {
-    var $box = $("#nominee-live-summary");
-    var $body = $("#nominee-live-summary-body");
-    if (!$box.length || !$body.length) return;
-
-    var count = parseInt($("#nom_number_of_nominees").val() || "0", 10);
-    if (!count || count < 1) {
-        $box.hide();
-        $body.text("");
-        return;
-    }
-
-    var type = ($("#nom_nominee_type").val() || "").toLowerCase();
-    // if (count <= 1) type = "simultaneous";
-
-    var lines = [];
-    lines.push("Summary");
-    lines.push("Number of nominees: " + count);
-    lines.push("Nomination type: " + (type || "-"));
-    lines.push("");
-
-    for (var n = 1; n <= count; n++) {
-        var name = ($("#nom_" + n + "_name").val() || "").trim();
-        var rel = nominee_form_sel_text("#nom_" + n + "_relation");
-        var dob = ($("#nom_" + n + "_dob").val() || "").trim();
-        var pct = ($("#nom_" + n + "_percentage").val() || "").trim();
-        var perm = $("#nom_" + n + "_permanent").is(":checked");
-
-        lines.push("Nominee " + n + " Details");
-        lines.push("");
-        lines.push("1. Nominee Name: " + name + " ");
-        lines.push("2. Nominee DOB: " + dob + " ");
-        lines.push("3. Nominee Relation: " + rel + " ");
-        if (count > 1 && type === "simultaneous") {
-            lines.push("Percentage: " + pct + " ");
-        }
-        if (!perm) {
-            lines.push("4. Nominee Address 1: " + ($("#nom_" + n + "_addr1").val() || "").trim() + "  ");
-            lines.push("5. Nominee Address 2: " + ($("#nom_" + n + "_addr2").val() || "").trim());
-            lines.push("6. Nominee Address 3: " + ($("#nom_" + n + "_addr3").val() || "").trim() + " ");
-            lines.push("7. Nominee State: " + nominee_form_sel_text("#nom_" + n + "_state") + " ");
-            lines.push("8. Nominee City: " + ($("#nom_" + n + "_city").val() || "").trim() + " ");
-            lines.push("9. Nominee Pincode: " + ($("#nom_" + n + "_pincode").val() || "").trim() + " ");
-            lines.push("10. Nominee address same as Applicant address: false ");
-        } else {
-            lines.push("4. Nominee address same as Applicant address: true ");
-        }
-        lines.push("");
-
-        if (nominee_form_is_under_18(dob)) {
-            var gName = ($("#gua_" + n + "_name").val() || "").trim();
-            var gRel = nominee_form_sel_text("#gua_" + n + "_relation");
-            var gPerm = $("#gua_" + n + "_permanent").is(":checked");
-            lines.push("Guardian Details");
-            lines.push("");
-            lines.push("1. Guardian Name: " + gName + " ");
-            lines.push("2. Guardian Relation: " + gRel + " ");
-            if (!gPerm) {
-                lines.push("3. Guardian Address 1: " + ($("#gua_" + n + "_addr1").val() || "").trim() + " ");
-                lines.push("4. Guardian Address 2: " + ($("#gua_" + n + "_addr2").val() || "").trim() + "  ");
-                lines.push("5. Guardian Address 3: " + ($("#gua_" + n + "_addr3").val() || "").trim() + " ");
-                lines.push("6. Guardian State: " + nominee_form_sel_text("#gua_" + n + "_state") + " ");
-                lines.push("7. Guardian City: " + ($("#gua_" + n + "_city").val() || "").trim() + " ");
-                lines.push("8. Guardian Pincode: " + ($("#gua_" + n + "_pincode").val() || "").trim() + " ");
-                lines.push("9. Guardian address same as Applicant address: false ");
-            } else {
-                lines.push("3. Guardian address same as Applicant address: true ");
-            }
-            lines.push("");
-        }
-    }
-
-    $body.text(lines.join("\n"));
-    $box.show();
-}
-
-function nominee_form_clear_errors() {
-    $("#easychat-form-container-nominee [id^=err_]").text("");
-}
-
-function nominee_form_set_err(id, msg) {
-    var el = document.getElementById(id);
-    if (el) el.innerHTML = msg;
-}
-
-function nominee_form_valid_alpha_name(name) {
-    return /^[a-zA-Z][a-zA-Z ]*$/.test(String(name || "").trim());
-}
-
-function nominee_form_valid_alnum_address(val) {
-    return /^[a-zA-Z0-9][a-zA-Z0-9 \/\-\.,]*$/.test(String(val || "").trim());
-}
-
-function nominee_form_dob_future(dateStr) {
-    if (!dateStr) return true;
-    var d = new Date(String(dateStr).substring(0, 10));
-    var today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return d >= today;
-}
-
-function nominee_form_collect_address(prefix, n) {
-    return {
-        address_one: ($("#" + prefix + "_" + n + "_addr1").val() || "").trim(),
-        address_two: ($("#" + prefix + "_" + n + "_addr2").val() || "").trim(),
-        address_three: ($("#" + prefix + "_" + n + "_addr3").val() || "").trim(),
-        state: ($("#" + prefix + "_" + n + "_state").val() || "").trim(),
-        city: ($("#" + prefix + "_" + n + "_city").val() || "").trim(),
-        pincode: ($("#" + prefix + "_" + n + "_pincode").val() || "").trim()
-    };
-}
-
-function nominee_form_validate_address(prefix, n, label) {
-    var permanent = $("#" + prefix + "_" + n + "_permanent").is(":checked");
-    if (permanent) return true;
-    var a = nominee_form_collect_address(prefix, n);
-    var ok = true;
-    if (!a.address_one) {
-        nominee_form_set_err("err_" + prefix + "_" + n + "_addr1", label + ": Address Line 1 is required.");
-        ok = false;
-    } else if (!nominee_form_valid_alnum_address(a.address_one)) {
-        nominee_form_set_err("err_" + prefix + "_" + n + "_addr1", "Invalid Address Line 1 (alphanumeric only).");
-        ok = false;
-    }
-    if (a.address_two && !nominee_form_valid_alnum_address(a.address_two)) {
-        nominee_form_set_err("err_" + prefix + "_" + n + "_addr2", "Invalid Address Line 2 (alphanumeric only).");
-        ok = false;
-    }
-    if (a.address_three && !nominee_form_valid_alnum_address(a.address_three)) {
-        nominee_form_set_err("err_" + prefix + "_" + n + "_addr3", "Invalid Address Line 3 (alphanumeric only).");
-        ok = false;
-    }
-    if (!a.state) {
-        nominee_form_set_err("err_" + prefix + "_" + n + "_state", label + ": State is required.");
-        ok = false;
-    }
-    if (!a.city) {
-        nominee_form_set_err("err_" + prefix + "_" + n + "_city", label + ": City is required.");
-        ok = false;
-    }
-    if (!a.pincode || !/^\d{6}$/.test(a.pincode)) {
-        nominee_form_set_err("err_" + prefix + "_" + n + "_pincode", label + ": enter a valid 6-digit pincode.");
-        ok = false;
-    }
-    return ok;
-}
-
-function custom_nominee_validate_and_submit() {
-    nominee_form_clear_errors();
-    var count = parseInt($("#nom_number_of_nominees").val() || "0", 10);
-    if (!count || count < 1 || count > 4) {
-        nominee_form_set_err("err_nom_count", "Please select number of nominees.");
-        return;
-    }
-    var nomineeType = "";
-    if (count > 1) {
-        nomineeType = ($("#nom_nominee_type").val() || "").toLowerCase();
-        if (nomineeType !== "successive" && nomineeType !== "simultaneous") {
-            nominee_form_set_err("err_nom_type", "Please select nomination type.");
-            return;
-        }
-    } else {
-        nomineeType = "simultaneous";
-    }
-    var requirePct = (count > 1 && nomineeType === "simultaneous");
-    var entries = [];
-    var pctTotal = 0;
-    var ok = true;
-
-    for (var n = 1; n <= count; n++) {
-        var label = "Nominee " + n;
-        var name = ($("#nom_" + n + "_name").val() || "").trim();
-        var relation = ($("#nom_" + n + "_relation").val() || "").trim();
-        var dob = ($("#nom_" + n + "_dob").val() || "").trim();
-        var permanent = $("#nom_" + n + "_permanent").is(":checked");
-        var percentage = ($("#nom_" + n + "_percentage").val() || "").trim();
-
-        if (!name) {
-            nominee_form_set_err("err_nom_" + n + "_name", label + ": name is required.");
-            ok = false;
-        } else if (!nominee_form_valid_alpha_name(name)) {
-            nominee_form_set_err("err_nom_" + n + "_name", "Invalid nominee name. Enter only alphabets.");
-            ok = false;
-        }
-        if (!relation) {
-            nominee_form_set_err("err_nom_" + n + "_relation", label + ": relationship is required.");
-            ok = false;
-        }
-        if (!dob) {
-            nominee_form_set_err("err_nom_" + n + "_dob", label + ": date of birth is required.");
-            ok = false;
-        } else if (nominee_form_dob_future(dob)) {
-            nominee_form_set_err("err_nom_" + n + "_dob", "DOB should be before today's date (yesterday or earlier).");
-            ok = false;
-        }
-        if (requirePct) {
-            if (!percentage) {
-                nominee_form_set_err("err_nom_" + n + "_percentage", label + ": percentage is required for simultaneous nomination.");
-                ok = false;
-            } else if (!/^[1-9][0-9]?$|^100$/.test(percentage)) {
-                nominee_form_set_err("err_nom_" + n + "_percentage", label + ": percentage must be a whole number from 1 to 100 (no decimals).");
-                ok = false;
-            } else {
-                var pctVal = parseInt(percentage, 10);
-                if (isNaN(pctVal) || pctVal < 1 || pctVal > 100) {
-                    nominee_form_set_err("err_nom_" + n + "_percentage", label + ": percentage must be a whole number from 1 to 100.");
-                    ok = false;
-                } else {
-                    pctTotal += pctVal;
-                }
-            }
-        }
-        if (!nominee_form_validate_address("nom", n, label)) ok = false;
-
-        var addr = nominee_form_collect_address("nom", n);
-        var nd = {
-            nominee_name: name,
-            nominee_relation: relation,
-            nominee_dob: dob,
-            permanent_address: permanent,
-            percentage: requirePct ? percentage : (count === 1 ? "100" : ""),
-            nominee_type: nomineeType,
-            number_of_nominees: String(count),
-            nominee_address_one: permanent ? "" : addr.address_one,
-            nominee_address_two: permanent ? "" : addr.address_two,
-            nominee_address_three: permanent ? "" : addr.address_three,
-            nominee_state: permanent ? "" : addr.state,
-            nominee_city: permanent ? "" : addr.city,
-            nominee_pincode: permanent ? "" : addr.pincode
-        };
-
-        var entry = { nominee_details: nd };
-        var under18 = nominee_form_is_under_18(dob);
-        if (under18) {
-            $("#gua_section_" + n).show();
-            var gLabel = "Guardian for Nominee " + n;
-            var gName = ($("#gua_" + n + "_name").val() || "").trim();
-            var gRel = ($("#gua_" + n + "_relation").val() || "").trim();
-            var gPerm = $("#gua_" + n + "_permanent").is(":checked");
-            if (!gName) {
-                nominee_form_set_err("err_gua_" + n + "_name", gLabel + ": name is required.");
-                ok = false;
-            } else if (!nominee_form_valid_alpha_name(gName)) {
-                nominee_form_set_err("err_gua_" + n + "_name", "Invalid guardian name. Enter only alphabets.");
-                ok = false;
-            }
-            if (!gRel) {
-                nominee_form_set_err("err_gua_" + n + "_relation", gLabel + ": relation is required.");
-                ok = false;
-            }
-            if (!nominee_form_validate_address("gua", n, gLabel)) ok = false;
-            var gAddr = nominee_form_collect_address("gua", n);
-            entry.guardian_details = {
-                guardian_name: gName,
-                guardian_relation: gRel,
-                guardian_permanent_address: gPerm,
-                guardian_address_one: gPerm ? "" : gAddr.address_one,
-                guardian_address_two: gPerm ? "" : gAddr.address_two,
-                guardian_address_three: gPerm ? "" : gAddr.address_three,
-                guardian_state: gPerm ? "" : gAddr.state,
-                guardian_city: gPerm ? "" : gAddr.city,
-                guardian_pincode: gPerm ? "" : gAddr.pincode
-            };
-        }
-        entries.push(entry);
-    }
-
-    if (requirePct && ok && Math.abs(pctTotal - 100) > 0.01) {
-        nominee_form_set_err("err_nominee_form_global", "Total percentage of all nominees must be equal to 100. Current total: " + pctTotal);
-        ok = false;
-    }
-    if (!ok) {
-        var firstErr = $("#easychat-form-container-nominee [id^=err_]").filter(function () { return $(this).text(); }).first();
-        if (firstErr.length) {
-            try { firstErr[0].scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
-        }
-        return;
-    }
-
-    var payload = {
-        number_of_nominees: String(count),
-        nominee_type: nomineeType,
-        nominee_guardian_details: entries
-    };
-
-    submit_custom_nominee_form_widget(payload);
-}
-
-/**
- * Same transport as submit_form_widget:
- * POST /chat/save-form-data/ then advance flow with empty message.
- * form_name = "Nominee Details" → processor reads {/Nominee Details/}
- */
-function submit_custom_nominee_form_widget(payload) {
-    widget_form_name = NOMINEE_FORM_NAME;
-    is_widget_data = true;
-
-    // Compatible with generic form widget shape: label -> [type, value]
-    // Also stores structured JSON under "nominee_payload" for easy backend parsing.
-    var form_data = {
-        "Number of nominees": ["dropdown_list", payload.number_of_nominees],
-        "Nomination type": ["dropdown_list", payload.nominee_type],
-        "nominee_payload": ["text_field", JSON.stringify(payload)]
-    };
-
-    form_data_misdashboard = JSON.stringify([NOMINEE_FORM_NAME, form_data]);
-
-    // Show submitted summary in chat (same idea as get_theme_four_submitted_form_html)
-    var summaryHtml = '<div class="easychat-bot-form-submit-data-wrapper"><div class="bot-form-submit-data-header">' + NOMINEE_FORM_NAME + '</div>';
-    summaryHtml += '<div class="bot-form-widget-data-container">';
-    summaryHtml += '<div class="bot-form-widget-data-item-div"><div class="bot-form-widget-label-div">Nominees</div>';
-    summaryHtml += '<div class="bot-form-widget-label-value-div">' + payload.number_of_nominees + ' (' + payload.nominee_type + ')</div></div>';
-    for (var i = 0; i < payload.nominee_guardian_details.length; i++) {
-        var nd = payload.nominee_guardian_details[i].nominee_details || {};
-        summaryHtml += '<div class="bot-form-widget-data-item-div"><div class="bot-form-widget-label-div">Nominee ' + (i + 1) + '</div>';
-        summaryHtml += '<div class="bot-form-widget-label-value-div">' + (nd.nominee_name || "") + '</div></div>';
-    }
-    summaryHtml += '</div></div>';
-    $("#easychat-chat-container").append(summaryHtml);
-
-    $(".easychat-form-container:not(.easychat-widget-disabled)").remove();
-
-    var json_string = JSON.stringify({
-        user_id: user_id,
-        form_name: NOMINEE_FORM_NAME,
-        form_data: form_data,
-        bot_id: bot_id
-    });
-    json_string = encrypt_variable(json_string);
-    json_string = encodeURIComponent(json_string);
-
-    var xhttp = new XMLHttpRequest();
-    xhttp.open("POST", "/chat/save-form-data/", true);
-    xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
-    xhttp.onreadystatechange = function () {
-        if (this.readyState == 4 && this.status == 200) {
-            try {
-                var response = JSON.parse(this.responseText);
-                response = custom_decrypt(response);
-                response = JSON.parse(response);
-                if (response.status == 200) {
-                    form_data_misdashboard = "";
-                }
-            } catch (e) {}
-        }
-    };
-    xhttp.send("json_string=" + json_string);
-
-    send_message_to_server("", user_id, bot_id, bot_name, "");
-    change_is_flow_ended_variable = false;
-    enable_user_input();
-    if (typeof enable_footer_widget_response_theme3_and_theme4 === "function") {
-        enable_footer_widget_response_theme3_and_theme4();
-    }
-    if (typeof enable_sticky_div === "function") {
-        enable_sticky_div();
-    }
-    scroll_to_bottom();
-}
-
-// Custom Code for Create FD Form
-
-function append_custom_fd_form(fd_data){
-    let html = '<div class="easychat-form-container" id="easychat-form-container-fd">';
-    html += '<h5 style="text-align:center; color:#003d62;" id="formtitle" >Open Fixed Deposit</h5>\
-    <div class="login-form-custom">\
-          <div id="loginMobileNumber">\
-            <br><p style="text-align: right; padding-right: 19px;"><a href="' + UJJIVAN_INTEREST_RATES_URL + '" target="_blank">Check Interest Rates</a></p>\
-            <p style="padding-right: 150px; font-size:16px; font-weight:bold;">Deposit Amount(INR)</p>\
-                <input\
-                type="number" min="1000" max="9999999999999"\
-                id="deposit_amount" autocomplete="off" data-csp-keypress=_csp_return_isNumberKey\
-                placeholder="Enter Deposit Amount" style="border: 1px solid #555;border-radius: 7px; padding: 12px 20px;margin: 7px 20px; height: 36px; width: 300px"\
-          />\
-          <p style="color:red; padding: 0px 0px; margin: 2px 28px; text-align: left;" id="FDAmountFormErrorText"></p>\
-          <p style="padding-right: 260px; padding-top:2px; font-size:16px;font-weight:bold;">Tenure</p>\
-          <input\
-            style="border: 1px solid #555;border-radius: 7px; height: 36px; width:98px;"\
-            type="number"\
-            placeholder="Years" id="yyyy"\
-            maxlength="2"\
-            autocomplete="off" data-csp-keypress=_csp_return_isNumberKey data-csp-keyup=movetoNext data-csp-args="' + btoa(JSON.stringify(['$this', 'mm'])) + '"\
-          />\
-          <input\
-            style="border: 1px solid #555;border-radius: 7px; height: 36px; width:98px;"\
-            type="number" id="mm"\
-            placeholder="Months"\
-            maxlength="3"\
-            autocomplete="off" data-csp-keydown=movetoPrev data-csp-args="' + btoa(JSON.stringify(['$this', 'dd'])) + '" data-csp-keypress=_csp_return_isNumberKey data-csp-keyup=movetoNext data-csp-args="' + btoa(JSON.stringify(['$this', 'yyyy'])) + '"\
-          />\
-          <input\
-            style="border: 1px solid #555;border-radius: 7px; height: 36px; width:98px;"\
-            type="number"\
-            placeholder="Days" data-csp-keypress=_csp_return_isNumberKey id="dd"\
-            maxlength="4"\
-            autocomplete="off" data-csp-keydown=movetoPrev data-csp-args="' + btoa(JSON.stringify(['$this', 'mm'])) + '"\
-          />\
-          <p style="color:red; padding: 0px 0px; margin: 2px 28px; text-align: left;" id="FDTenorFormErrorText"></p>';
-    
-    // Interest apyout selection
-    html += '<p style="padding-right: 101px; padding-top:8px; font-size:16px;font-weight:bold;">Interest Payout Instructions</p>\
-            <select\
-            style="border: 1px solid #555;border-radius: 7px; padding: 2px 20px;margin: 7px 20px; height: 36px; width:300px;"\
-            id="interest_payout" class="easychat-form-select-input" data-type="dropdown_list" ><option selected>Select</option>';
-    
-    html += '</select><p style="color:red; padding: 0px 0px; margin: 2px 28px; text-align: left;" id="FDInterestPayOutFormErrorText"></p>';
-    
-    //Maturity instruction selection
-    html += '<p style="padding-right: 150px; padding-top:6px; font-size:16px;font-weight:bold;">Maturity Instructions</p>\
-            <select\
-            style="border: 1px solid #555;border-radius: 7px; padding: 2px 20px;margin: 7px 20px; height: 36px; width:300px;"\
-            id="maturity" class="easychat-form-select-input" data-type="dropdown_list" ><option selected>Select</option>';
-    
-    html += '</select><p style="color:red; padding: 0px 0px; margin: 2px 28px; text-align: left;" id="FDMaturityFormErrorText"></p>';
-    
-    //Account selection
-    html += '<p style="padding-right: 175px; padding-top:6px; font-size:16px;font-weight:bold;">Account Number</p>\
-            <select\
-            style="border: 1px solid #555;border-radius: 7px; padding: 2px 20px;margin: 7px 20px; height: 36px; width:300px;"\
-            id="account_number" class="easychat-form-select-input" data-type="dropdown_list" ><option selected>Select</option>';
-    
-    let options3 = fd_data; //"1234$$$5678$$$9012$$$3456";
-    options3 = options3.split('$$$');
-    for (let j = 0; j < options3.length; ++j) {
-        let option3 = options3[j].trim();
-
-        html += '<option style="height: 36px; width:300px;" value="' + option3 + '">XXXXXXXX' + option3 + '</option>';
-    }
-    
-    html += '</select><p style="color:red; padding: 0px 0px; margin: 2px 28px; text-align: left;" id="FDAccountNumberFormErrorText"></p>';
-    
-    html += '</div><hr style="margin:20px;">\
-    <div id="inputFieldOTPLogin" style="margin:20px;"></div>\
-    <div id="signup" style="margin:20px;" ></div>\
-    </div>';
-
-    html += '<div id="fd-form-btn-wrapper"><div class="easychat-form-submit-cancel-btn-wrapper" id="fd-validate-btn"><input class="livechat-modal-submit-btn" style="background-color:#ff4a02 ; float: right; padding: 0px;height:30px;"  data-csp-click=custom_fd_validate_user type="button" value="' + SUBMIT_TEXT + '">'
-    html += '<input type = "button" value = "Cancel" class = "easychat-customer-modal-cancel-btn" data-csp-click=send_user_input data-csp-args=WyJNYWluIE1lbnUiXS style = "float: right; height:30px;"></div></div>';
-    html += '</div>';
-    $("#easychat-chat-container").append(html);
-}
-
-function custom_fd_validate_user(){
-    document.getElementById("signup").innerHTML = "";
-    // resetAlertMessages(false, false);
-    resetAlertMessagesFD();
-    let deposit_amount = document.getElementById("deposit_amount").value;
-    let dd = $("#dd").val();  
-    let mm = $("#mm").val();
-    let yyyy = $("#yyyy").val();
-    let interest_payout = $("#interest_payout").val();
-    let maturity = $("#maturity").val();
-    let account_number = $("#account_number").val();
-    
-    var total_days = 0;
-    if(dd){ total_days += parseInt(dd)}
-    if(mm){ total_days += parseInt(mm) * 30}
-    if(yyyy){ total_days += parseInt(yyyy) * 365}
-    
-    if (!deposit_amount || deposit_amount == ''){
-        document.getElementById("FDAmountFormErrorText").innerHTML="Please fill deposit amount. Note: Min Rs. 1000 and in multiples of Rs. 100 thereafter.";
-        // resetAlertMessages(true, false, "Please fill deposit amount. Note: Min Rs. 1000 and in multiples of Rs. 100 thereafter");
-    }else if (parseInt(deposit_amount) < 1000) {
-        document.getElementById("FDAmountFormErrorText").innerHTML="Please enter minimum amount 1000 and in multiples of 100.";
-        // error_text = "Please enter minimum amount 1000 and in multiples of 100";
-        // resetAlertMessages(true, false,error_text);
-    }else if (parseInt(deposit_amount) > 29999900) {
-        document.getElementById("FDAmountFormErrorText").innerHTML="Invalid Amount, maximum amount allowed is Rs.2,99,99,900. Please enter valid amount.";
-    }else if (parseInt(deposit_amount) >= 1000 & (parseFloat(deposit_amount) % 100 != 0)){
-        document.getElementById("FDAmountFormErrorText").innerHTML="Please enter amount in multiples of 100";
-        // resetAlertMessages(true, false, "Please enter amount in multiples of 100");
-    }else if (!dd & !mm & !yyyy){
-        document.getElementById("FDTenorFormErrorText").innerHTML="Please enter tenure";
-        // resetAlertMessages(true, false,"Please enter tenure.");
-    }else if (total_days < 7){
-        document.getElementById("FDTenorFormErrorText").innerHTML="Minmum tenure is 7 days, please enter valid tenure.";
-        // resetAlertMessages(true, false,"Minmum tenure is 7 days, please enter valid tenure.");
-    }else if(total_days > 3650 || parseInt(mm) > 120 ){
-        document.getElementById("FDTenorFormErrorText").innerHTML="Maximum tenure is 10 years, please enter valid tenure.";
-        // resetAlertMessages(true, false,"Maximum tenure is 10 years, please enter valid tenure.");
-    }
-    else if(!interest_payout || interest_payout == "Select"){
-        document.getElementById("FDInterestPayOutFormErrorText").innerHTML="Please select interest payout instructions.";
-        // resetAlertMessages(true, false,"Please select interest payout instructions.");
-    }else if(!maturity || maturity == "Select"){
-        document.getElementById("FDMaturityFormErrorText").innerHTML="Please select maturity instructions.";
-        // resetAlertMessages(true, false,"Please select maturity instructions.");
-    }else if(!account_number || account_number == "Select"){
-        document.getElementById("FDAccountNumberFormErrorText").innerHTML="Please select the account number you would like to transfer the funds from.";
-        // resetAlertMessages(true, false,"Please select the account number you would like to transfer the funds from.");
-    }else{
-        var form_data;
-        
-        if (!dd){ dd = '0'; }
-        if (!mm){ mm = '0'; }
-        if (!yyyy){ yyyy = '0'; }
-        
-        form_data = deposit_amount + "$" + dd + "$" + mm + "$" + yyyy + "$" + interest_payout + "$" + maturity + "$" + account_number;
-        send_message_to_server(form_data, user_id, bot_id, bot_name);
-        enable_user_input();
-        remove_widgets();
-        enable_footer_widget_response_theme3_and_theme4();
-    }
-}
-
-function resetAlertMessagesFD(){
-    document.getElementById("FDAmountFormErrorText").innerHTML="";
-    document.getElementById("FDTenorFormErrorText").innerHTML="";
-    document.getElementById("FDInterestPayOutFormErrorText").innerHTML="";
-    document.getElementById("FDMaturityFormErrorText").innerHTML="";
-    document.getElementById("FDAccountNumberFormErrorText").innerHTML="";
-}
-
-function add_event_listener_custom_fd() {
-    const dayInput = document.getElementById('dd');
-    const monthInput = document.getElementById('mm');
-    const yearInput = document.getElementById('yyyy');
-    
-    let options = [];
-    
-    dayInput.addEventListener('input', () => {
-        var days = parseInt(dayInput.value);
-        var months = parseInt(monthInput.value);
-        var years = parseInt(yearInput.value);
-        
-        if (isNaN(days)){
-            days = 0;
-        }
-        if(!isNaN(months)){
-            days = days + parseInt(months * 30);
-        }
-        if (!isNaN(years)){
-            days = days + parseInt(years * 365);
-        }
-        
-        if(days <= 89){
-            options = ["Select","At Maturity"];
-        } else if (days >= 90 && days <= 179){
-            options = ["Select","Monthly","At Maturity"];
-        } else if (days > 179){
-            options = ["Select","Monthly","Quarterly","At Maturity"];
-        }else{
-            options = ["Select"];
-        }
-        updateOptions(options);
-    });
-    
-    monthInput.addEventListener('input', () => {
-        var days = parseInt(dayInput.value);
-        var months = parseInt(monthInput.value);
-        var years = parseInt(yearInput.value);
-        
-        if((!isNaN(years)) && (years > 0)){
-            console.log("skip2");
-            // options = ["-","Monthly","Quarterly","At Maturity"]
-            // updateOptions(options);
-        }else if((!isNaN(months)) && (months > 0)){
-            if (isNaN(days)){
-                months = months;
-            }else{
-                months = months + parseInt(days/30);
-            }
-            
-            if (months >= 6){
-                options = ["Select","Monthly","Quarterly","At Maturity"];
-            }else if (months < 6 && months >= 3){
-                options = ["Select","Monthly","At Maturity"];
-            }
-            else{
-                options = ["Select","At Maturity"];
-            }
-            updateOptions(options);
-        }else if (!isNaN(days)){
-            if(days < 89){
-                options = ["Select","At Maturity"];
-            } else if (days >= 90 && days <= 179){
-                options = ["Select","Monthly","At Maturity"];
-            } else if (days > 179){
-                options = ["Select","Monthly","Quarterly","At Maturity"];
-            }
-            updateOptions(options);
-        }else{
-            updateOptions(["Select"]);
-        }
-    });
-    
-    yearInput.addEventListener('input', () => {
-        const days = parseInt(dayInput.value);
-        const months = parseInt(monthInput.value);
-        const years = parseInt(yearInput.value);
-        
-        if((!isNaN(years)) &&(years > 0)){
-            options = ["Select","Monthly","Quarterly","At Maturity"];
-            updateOptions(options);
-        }
-        else if(!(isNaN(months))){
-            if (!isNaN(days)){
-                months = months + parseInt(dats / 30);
-            }
-            
-            if (months >= 6){
-                options = ["Select","Monthly","Quarterly","At Maturity"];
-            }else if (months < 6 && months >= 3){
-                options = ["Select","Monthly","At Maturity"];
-            }
-            else{
-                options = ["Select","At Maturity"];
-            }
-            updateOptions(options);
-        }else if (!isNaN(days)){
-            if(days < 89){
-                options = ["Select","At Maturity"];
-            } else if (days >= 90 && days <= 179){
-                options = ["Select","Monthly","At Maturity"];
-            } else if (days > 179){
-                options = ["Select","Monthly","Quarterly","At Maturity"];
-            }
-            updateOptions(options);
-        }else{
-            updateOptions(["Select"]);
-        }
-    });
-}
-
-function updateOptions(opt) {
-    let options = opt;
-    var optionSelect = document.getElementById('interest_payout');
-    // if (days>7){
-    //     options = ["","At Maturity","Monthly"];
-    // }else{
-    //     options = ["","At Maturity","Monthly","Quarterly"];
-    // }
-    
-    optionSelect.innerHTML = '';
-
-    options.forEach(option=>{
-        const optionElement = document.createElement('option');
-        optionElement.text = option;
-        optionSelect.add(optionElement);
-    });
-}
-
-function add_event_listener_fd_maturity(){
-    const interest_payout = document.getElementById('interest_payout'); //maturity
-    var maturity_option = document.getElementById('maturity');
-    
-    let mat_options = [];
-    
-    interest_payout.addEventListener('change', () => {
-        
-        maturity_option.innerHTML = '';
-        
-        if (interest_payout.value == "At Maturity"){
-            mat_options = ["Select","Renew Principal & Interest","Renew Principal Only","Credit Back to my Account"];
-        }else if(interest_payout.value == "Monthly"){
-            mat_options = ["Select","Renew Principal Only","Credit Back to my Account"];
-        }else if (interest_payout.value == "Quarterly"){
-            mat_options = ["Select","Renew Principal Only","Credit Back to my Account"];
-        }else{
-            mat_options = ["Select"]
-        }
-        
-        mat_options.forEach(option=>{
-            const optionElement = document.createElement('option');
-            optionElement.text = option;
-            maturity_option.add(optionElement);
-        });
-    });
-}
-
-function append_custom_fd_form2(){
-    let html = '<div class="easychat-form-container" id="easychat-form-container-login">'
-    html += '<p style="color:red;" id="loginFormErrorText"></p><p style="color:green;" id="loginformsuccessresponse"></p>\
-        <div class="login-form-custom">\
-          <div id="loginMobileNumber">\
-              <p style="padding-right: 190px; font-size:16px;font-weight:bold;">Deposit Amount</p>\
-                <input\
-                type="number" min="1000" max="9999999999999"\
-                id="inputfieldmobilenumber" autocomplete="off" data-csp-keypress=_csp_return_isNumberKey\
-                placeholder="Enter Deposit Amount" style="border: 1px solid #555;border-radius: 7px; padding: 12px 20px;margin: 7px 20px; height: 36px; width: 300px"\
-              />\
-              <p style="padding-right: 207px; font-size:16px; font-weight:bold;">Date of Birth</p>\
-              <input\
-                type="date" id="date_of_birth" name="DateOfBirth" max="2024-01-01" min="1960-01-01" style="border: 1px solid #555;padding: 12px 20px;margin: 7px 20px; height: 36px; width: 300px"\
-              />\
-              <p style="padding-right: 235px; font-size:16px;font-weight:bold; margin-top:7px;">Captcha</p>\
-                <div class="refresh_captcha" style="display: flex; justify-content: space-between;">\
-                    <div class="refresh_captch_img_left">\
-                        <img id="captchaimage" src="https://' + captchat_img_ulr + '" style="display: block; margin-left: 25px; margin-right: auto;margin-top:7px;height:45px;width:230px;">\
-                    </div>\
-                    <div class="refresh_captch_icon_right">\
-                         <a  data-csp-click=refresh_captcha style="  color: white; cursor: pointer;  border-radius: 10px; height: 15px; padding: 10px; width: 15px; margin: 2px 0;  margin-top: 0px; position: relative; left: -34px; bottom: -16px;" >\
-                            <svg width="30"  height="30" viewBox="0 0 24 24"  fill="none" xmlns="http://www.w3.org/2000/svg" >\
-                              <path\
-                                fill-rule="evenodd"\
-                                clip-rule="evenodd"\
-                                d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47717 17.5228 2 12 2C6.47718 2 2 6.47717 2 12C2 17.5228 6.47718 22 12 22ZM8.72948 10.7499C9.23256 9.43439 10.5076 8.50001 11.9999 8.50001C13.093 8.50001 14.0367 8.96364 14.6732 9.72938C14.9379 10.0479 15.4108 10.0916 15.7294 9.82686C16.0479 9.56201 16.0916 9.08914 15.8268 8.77065C14.904 7.66036 13.5368 7 11.9999 7C10.364 7 8.91209 7.78531 8.00002 8.99956V8.25006C8.00002 7.83578 7.66423 7.49999 7.25002 7.49999C6.83579 7.49999 6.5 7.83578 6.5 8.25006V11.5C6.5 11.9142 6.83579 12.25 7.25002 12.25H10C10.4142 12.25 10.75 11.9142 10.75 11.5C10.75 11.0858 10.4142 10.7499 10 10.7499H8.72948ZM16 15.75V15.0001C15.0881 16.2142 13.6362 17 11.9999 17C10.4748 17 9.0959 16.316 8.17854 15.237C7.9103 14.9214 7.94863 14.4481 8.26423 14.1798C8.57976 13.9115 9.05313 13.9498 9.32136 14.2655C9.96322 15.0205 10.9293 15.5 11.9999 15.5C13.3953 15.5 14.6014 14.6829 15.1633 13.5H14C13.5858 13.5 13.25 13.1642 13.25 12.75C13.25 12.3358 13.5858 12 14 12H16.75C17.1642 12 17.5 12.3358 17.5 12.75V15.75C17.5 16.1642 17.1642 16.5 16.75 16.5C16.3358 16.5 16 16.1642 16 15.75Z"\
-                                fill="#A1A1A1"\
-                              />\
-                            </svg>\
-                        </a>\
-                    </div>\
-                </div>\
-                <input style="border: 1px solid #555;border-radius: 7px;padding: 12px 20px;margin: 7px 20px; height: 36px; width: 300px" class="form-fields"\
-                type="text"\
-                id="inputfieldcaptcha"\
-                placeholder="Enter Captcha"/>\
-          </div>\
-        </div>';
-
-        html += '<div id="login-form-btn-wrapper"><div class="easychat-form-submit-cancel-btn-wrapper" id="validate-user-btn"><input class="livechat-modal-submit-btn" style="background-color:#ff4a02 ; float: right; padding: 0px;height:30px;" data-csp-click=custom_validate_captcha type="submit" value="' + SUBMIT_TEXT + '">'
-        // html += '<input type = "button" value = "Refresh" class = "easychat-customer-modal-cancel-btn" onclick="';
-        // html += "send_message_to_server('main menu','"+user_id+"','"+bot_id+"','" + bot_name + "','None');";
-        // html += 'refresh_captcha()';
-        // html += '" style = "float: right; height:30px;"></div></div>';
-    html += '</div>';
-    $("#easychat-chat-container").append(html);
-    scroll_to_bottom();
-    
-}
-
-
-
-// Custom code Form for captcha
-var UJJIVAN_CAPTCHA_GREEN = "#006B3F";
-var UJJIVAN_CAPTCHA_GREEN_DARK = "#005533";
-var UJJIVAN_CAPTCHA_ORANGE = "#E87722";
-var UJJIVAN_CAPTCHA_ORANGE_DARK = "#C45F12";
-var _ujjivan_captcha_inflight = null;
-var _ujjivan_captcha_timer = null;
-
-function _ujjivan_bot_theme_green() {
-    try {
-        if (typeof BOT_THEME_COLOR !== "undefined" && BOT_THEME_COLOR) {
-            var raw = String(BOT_THEME_COLOR).replace(/^#/, "");
-            if (/^[0-9a-fA-F]{6}$/.test(raw)) {
-                return "#" + raw;
-            }
-        }
-        var header = document.getElementById("header") || document.querySelector(".easychat-header");
-        if (header) {
-            var bg = window.getComputedStyle(header).backgroundColor;
-            if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
-                return bg;
-            }
-        }
-    } catch (e) {}
-    return UJJIVAN_CAPTCHA_GREEN;
-}
-
-function _captcha_image_src(url) {
-    if (!url) {
-        return "";
-    }
-    var cleaned = String(url).trim();
-    if (/^https?:\/\//i.test(cleaned)) {
-        return cleaned;
-    }
-    if (cleaned.indexOf("//") === 0) {
-        return "https:" + cleaned;
-    }
-    // API may return host/path without scheme, or a path under current origin.
-    if (cleaned.charAt(0) === "/") {
-        return window.location.origin + cleaned;
-    }
-    return "https://" + cleaned.replace(/^\/+/, "");
-}
-
-function _login_form_styles() {
-    var existing = document.getElementById("ujjivan-login-form-styles");
-    if (existing) {
-        existing.remove();
-    }
-    var green = _ujjivan_bot_theme_green();
-    // Scope ALL rules to .ujjivan-login-card so create_fd / create_rd / taxsaver
-    // forms that reuse legacy login markup IDs are not restyled or broken.
-    var root = "#easychat-form-container-login.ujjivan-login-card";
-    var style = document.createElement("style");
-    style.id = "ujjivan-login-form-styles";
-    style.textContent = [
-        root + ",",
-        root + " *{",
-        "box-sizing:border-box;text-align:left !important;",
-        "}",
-        root + "{",
-        "display:block;width:100%;max-width:100%;",
-        "margin:8px 0 12px;padding:14px 14px 12px;",
-        "border-radius:12px;background:#ffffff;",
-        "border:1px solid rgba(0,107,63,0.18);",
-        "border-top:3px solid " + green + ";",
-        "box-shadow:0 2px 10px rgba(0,60,40,0.06);",
-        "font-family:inherit;",
-        "}",
-        root + " .ujjivan-login-title{",
-        "margin:0 0 2px;font-size:15px;font-weight:700;color:" + green + ";",
-        "line-height:1.3;",
-        "}",
-        root + " .ujjivan-login-subtitle{",
-        "margin:0 0 12px;font-size:12px;line-height:1.4;color:#5c6b63;",
-        "}",
-        root + " .login-form-custom,",
-        root + " #loginMobileNumber{",
-        "display:block;width:100%;",
-        "}",
-        root + " .ujjivan-login-field{",
-        "display:block;width:100%;margin:0 0 12px;",
-        "}",
-        root + " .ujjivan-login-label{",
-        "display:block;width:100%;margin:0 0 6px;",
-        "font-size:12px;font-weight:600;color:#24352c;",
-        "}",
-        root + " .ujjivan-login-input{",
-        "display:block;width:100% !important;height:40px;",
-        "margin:0 !important;padding:8px 12px !important;",
-        "border:1px solid #c9d5ce !important;border-radius:8px !important;",
-        "background:#fff !important;font-size:14px;color:#1a2420;",
-        "outline:none;",
-        "}",
-        root + " .ujjivan-login-input:focus{",
-        "border-color:" + green + " !important;",
-        "box-shadow:0 0 0 3px rgba(0,107,63,0.15);",
-        "}",
-        root + " .ujjivan-captcha-row{",
-        "display:flex !important;align-items:center;justify-content:flex-start;",
-        "gap:10px;width:100%;margin:0 0 8px;",
-        "}",
-        root + " #captchaimage{",
-        "display:block;flex:1 1 auto;height:46px;width:auto;max-width:220px;",
-        "margin:0 !important;border-radius:6px;border:1px solid #d5ddd8;",
-        "background:#f3f6f4;object-fit:contain;",
-        "}",
-        root + " .ujjivan-refresh-btn{",
-        "flex:0 0 40px;height:40px;width:40px;margin:0;",
-        "border:1px solid #c9d5ce;border-radius:8px;background:#fff;",
-        "cursor:pointer;display:inline-flex;align-items:center;justify-content:center;",
-        "padding:0;",
-        "}",
-        root + " .ujjivan-refresh-btn:hover{",
-        "background:#eef7f2;border-color:" + green + ";",
-        "}",
-        root + " .ujjivan-refresh-btn:active{transform:rotate(-35deg);}",
-        root + " .ujjivan-refresh-btn svg{display:block;}",
-        root + " #loginFormErrorText{",
-        "margin:0 0 10px;padding:8px 10px;border-radius:8px;",
-        "font-size:12px;line-height:1.35;color:#8a1f1f;background:#fdeceb;",
-        "border:1px solid #f0b7b5;display:none;",
-        "}",
-        root + " #loginFormErrorText.is-visible{display:block;}",
-        root + " #loginformsuccessresponse{",
-        "margin:0 0 10px;padding:8px 10px;border-radius:8px;",
-        "font-size:12px;line-height:1.35;color:#0f5132;background:#e8f6ee;",
-        "border:1px solid #b7e4c7;display:none;",
-        "}",
-        root + " #loginformsuccessresponse.is-visible{display:block;}",
-        root + " #login-form-btn-wrapper,",
-        root + " #validate-user-btn{",
-        "display:block;width:100%;margin:4px 0 0;float:none !important;",
-        "}",
-        root + " .ujjivan-login-submit{",
-        "appearance:none;display:flex !important;align-items:center;justify-content:center;",
-        "text-align:center !important;width:100% !important;",
-        "float:none !important;margin:0 !important;",
-        "border:0;border-radius:8px;cursor:pointer;",
-        "background:" + green + " !important;",
-        "background-image:linear-gradient(180deg," + green + " 0%," + UJJIVAN_CAPTCHA_GREEN_DARK + " 100%) !important;",
-        "color:#fff !important;font-size:14px;font-weight:650;",
-        "padding:11px 16px;height:42px;line-height:1;",
-        "box-shadow:0 4px 10px rgba(0,107,63,0.28);",
-        "}",
-        root + " .ujjivan-login-submit:hover{filter:brightness(1.03);}",
-        root + " .ujjivan-login-submit.livechat-modal-submit-btn,",
-        root + " .livechat-modal-submit-btn{",
-        "background:" + green + " !important;",
-        "background-color:" + green + " !important;",
-        "background-image:linear-gradient(180deg," + green + " 0%," + UJJIVAN_CAPTCHA_GREEN_DARK + " 100%) !important;",
-        "border-color:" + green + " !important;",
-        "color:#fff !important;",
-        "}",
-        root + " .ujjivan-login-submit:disabled{",
-        "opacity:.65;cursor:wait;filter:none;",
-        "}"
-    ].join("");
-    document.head.appendChild(style);
-}
-
-function _refresh_icon_svg() {
-    var green = _ujjivan_bot_theme_green();
-    return (
-        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-        '<path fill-rule="evenodd" clip-rule="evenodd" d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47717 17.5228 2 12 2C6.47718 2 2 6.47717 2 12C2 17.5228 6.47718 22 12 22ZM8.72948 10.7499C9.23256 9.43439 10.5076 8.50001 11.9999 8.50001C13.093 8.50001 14.0367 8.96364 14.6732 9.72938C14.9379 10.0479 15.4108 10.0916 15.7294 9.82686C16.0479 9.56201 16.0916 9.08914 15.8268 8.77065C14.904 7.66036 13.5368 7 11.9999 7C10.364 7 8.91209 7.78531 8.00002 8.99956V8.25006C8.00002 7.83578 7.66423 7.49999 7.25002 7.49999C6.83579 7.49999 6.5 7.83578 6.5 8.25006V11.5C6.5 11.9142 6.83579 12.25 7.25002 12.25H10C10.4142 12.25 10.75 11.9142 10.75 11.5C10.75 11.0858 10.4142 10.7499 10 10.7499H8.72948ZM16 15.75V15.0001C15.0881 16.2142 13.6362 17 11.9999 17C10.4748 17 9.0959 16.316 8.17854 15.237C7.9103 14.9214 7.94863 14.4481 8.26423 14.1798C8.57976 13.9115 9.05313 13.9498 9.32136 14.2655C9.96322 15.0205 10.9293 15.5 11.9999 15.5C13.3953 15.5 14.6014 14.6829 15.1633 13.5H14C13.5858 13.5 13.25 13.1642 13.25 12.75C13.25 12.3358 13.5858 12 14 12H16.75C17.1642 12 17.5 12.3358 17.5 12.75V15.75C17.5 16.1642 17.1642 16.5 16.75 16.5C16.3358 16.5 16 16.1642 16 15.75Z" fill="' +
-        green +
-        '"/>' +
-        "</svg>"
-    );
-}
-
-function _max_dob_date() {
-    var d = new Date();
-    d.setFullYear(d.getFullYear() - 18);
-    return d.toISOString().slice(0, 10);
-}
-
-function _current_login_mobile() {
-    var el = document.getElementById("inputfieldmobilenumber");
-    return (el && el.value ? String(el.value).trim() : "") || "";
-}
-
-/**
- * Single mint helper for custom-app captcha (POST + hybrid AES+RSA body).
- * Uses same-origin relative URL + cookies (session), no Basic Auth.
- */
-function _request_captcha_image(mobile_number) {
-    if (_ujjivan_captcha_inflight) {
-        return _ujjivan_captcha_inflight;
-    }
-    var mobile = mobile_number || _current_login_mobile() || "";
-    // Prefer storage, then in-memory session user_id (set from query response).
-    var profileUserId = "";
-    try {
-        if (typeof get_easychat_user_id === "function") {
-            profileUserId = get_easychat_user_id() || "";
-        }
-    } catch (e) {}
-    if (!profileUserId && typeof user_id !== "undefined" && user_id) {
-        profileUserId = String(user_id);
-    }
-
-    function postEncryptedCaptchaRequest() {
-        var json_string = JSON.stringify({
-            mobile: mobile,
-            mobile_number: mobile,
-            user_id: profileUserId
-        });
-        json_string = encrypt_variable(json_string);
-        json_string = encodeURIComponent(json_string);
-        return fetch(UJJIVAN_CAPTCHA_ENDPOINT, {
-            method: "POST",
-            credentials: "same-origin",
-            headers: {
-                "Accept": "application/json",
-                "Content-Type": "application/x-www-form-urlencoded"
-            },
-            body: "json_string=" + json_string
-        }).then(function (response) {
-            return response.json().then(function (data) {
-                return { ok: response.ok, status: response.status, data: data || {} };
-            }).catch(function () {
-                return { ok: response.ok, status: response.status, data: {} };
-            });
-        });
-    }
-
-    var ready = (window.EasyChatPayloadCrypto && window.EasyChatPayloadCrypto.ensurePayloadEncryptionReady)
-        ? window.EasyChatPayloadCrypto.ensurePayloadEncryptionReady()
-        : Promise.resolve();
-
-    _ujjivan_captcha_inflight = ready.then(postEncryptedCaptchaRequest).then(function (result) {
-        _ujjivan_captcha_inflight = null;
-        if (!result.ok) {
-            resetAlertMessages(
-                true,
-                false,
-                (result.data && result.data.detail)
-                    || (result.data && result.data.status_message)
-                    || "Unable to load captcha. Please refresh."
-            );
-            return "";
-        }
-        if (result.data.status == 301) {
-            resetAlertMessages(
-                true,
-                false,
-                result.data.status_message
-                    || "max limit for captcha request reached try after 30min"
-            );
-            return "";
-        }
-        return result.data.captcha_image || "";
-    }).catch(function (error) {
-        _ujjivan_captcha_inflight = null;
-        console.log(error);
-        resetAlertMessages(true, false, "Unable to load captcha. Please refresh.");
-        return "";
-    });
-    return _ujjivan_captcha_inflight;
-}
-
-function _wire_login_form_interactions() {
-    var mobileInput = document.getElementById("inputfieldmobilenumber");
-    if (mobileInput && !mobileInput._ujjivanMobileBound) {
-        mobileInput._ujjivanMobileBound = true;
-        mobileInput.addEventListener("blur", function () {
-            var mobile = (mobileInput.value || "").trim();
-            if (mobile.length !== 10) {
-                return;
-            }
-            if (typeof validate_phone_number === "function" && !validate_phone_number(mobile)) {
-                return;
-            }
-            refresh_captcha();
-        });
-    }
-}
-
-async function append_custom_create_login_form() {
-    _login_form_styles();
-
-    var captcha_img_url = await fetch_captcha();
-    var captcha_src = _captcha_image_src(captcha_img_url);
-    var submit_label = typeof SUBMIT_TEXT !== "undefined" ? SUBMIT_TEXT : "Submit";
-    var max_dob = _max_dob_date();
-
-    var existing = document.getElementById("easychat-form-container-login");
-    if (existing) {
-        existing.remove();
-    }
-
-    var html = "" +
-        '<div class="easychat-form-container ujjivan-login-card" id="easychat-form-container-login">' +
-        '<p class="ujjivan-login-title">Account verification</p>' +
-        '<p class="ujjivan-login-subtitle">Use your registered mobile number and date of birth.</p>' +
-        '<p id="loginFormErrorText" role="alert"></p>' +
-        '<p id="loginformsuccessresponse" role="status"></p>' +
-        '<div class="login-form-custom" id="loginMobileNumber">' +
-        '<div class="ujjivan-login-field">' +
-        '<label class="ujjivan-login-label" for="inputfieldmobilenumber">Mobile number</label>' +
-        '<input class="ujjivan-login-input" type="tel" inputmode="numeric" maxlength="10" ' +
-        'id="inputfieldmobilenumber" autocomplete="tel" data-csp-keypress=_csp_return_isNumberKey ' +
-        'placeholder="10-digit mobile number" />' +
-        "</div>" +
-        '<div class="ujjivan-login-field">' +
-        '<label class="ujjivan-login-label" for="date_of_birth">Date of birth</label>' +
-        '<input class="ujjivan-login-input" type="date" id="date_of_birth" name="DateOfBirth" ' +
-        'max="' + max_dob + '" min="1960-01-01" />' +
-        "</div>" +
-        '<div class="ujjivan-login-field">' +
-        '<label class="ujjivan-login-label" for="inputfieldcaptcha">Captcha</label>' +
-        '<div class="ujjivan-captcha-row refresh_captcha">' +
-        '<img id="captchaimage" src="' + captcha_src + '" alt="Captcha image" />' +
-        '<button type="button" class="ujjivan-refresh-btn"  data-csp-click=refresh_captcha ' +
-        'title="Refresh captcha" aria-label="Refresh captcha">' +
-        _refresh_icon_svg() +
-        "</button>" +
-        "</div>" +
-        '<input class="ujjivan-login-input form-fields" type="text" id="inputfieldcaptcha" ' +
-        'autocomplete="off" placeholder="Enter the text shown above" />' +
-        "</div>" +
-        "</div>" +
-        '<div id="login-form-btn-wrapper">' +
-        '<div class="easychat-form-submit-cancel-btn-wrapper" id="validate-user-btn">' +
-        '<button type="button" class="ujjivan-login-submit livechat-modal-submit-btn" ' +
-        ' data-csp-click=custom_validate_captcha>' + submit_label + "</button>" +
-        "</div></div></div>";
-
-    $("#easychat-chat-container").append(html);
-    _wire_login_form_interactions();
-    if (captcha_src) {
-        refreshCaptchaTimer();
-    }
-    scroll_to_bottom();
-}
-
-async function custom_validate_captcha() {
-    var mobile_number = document.getElementById("inputfieldmobilenumber").value;
-    var dob = document.getElementById("date_of_birth").value;
-    var captcha = document.getElementById("inputfieldcaptcha").value;
-    var captcha_image = document.getElementById("captchaimage").src;
-    var submitBtn = document.querySelector("#easychat-form-container-login .ujjivan-login-submit");
-
-    if (!mobile_number) {
-        resetAlertMessages(true, false, "Please enter your mobile number");
-        return;
-    }
-    if (typeof validate_phone_number === "function" && !validate_phone_number(mobile_number)) {
-        resetAlertMessages(true, false, "Invalid mobile number. Please enter a valid 10-digit number.");
-        return;
-    }
-    if (!dob) {
-        resetAlertMessages(true, false, "Please select your date of birth");
-        return;
-    }
-    if (!captcha) {
-        resetAlertMessages(true, false, "Please enter the captcha");
-        return;
-    }
-
-    if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Verifying…";
-    }
-    validate_captcha(captcha_image, captcha, mobile_number, dob);
-}
-
-async function fetch_captcha(mobile_number) {
-    return _request_captcha_image(mobile_number);
-}
-
-async function validate_captcha(captcha_image, captcha, mobile_number, dob) {
-    var submitBtn = document.querySelector("#easychat-form-container-login .ujjivan-login-submit");
-    var submit_label = typeof SUBMIT_TEXT !== "undefined" ? SUBMIT_TEXT : "Submit";
-
-    function restoreSubmit() {
-        if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = submit_label;
-        }
-    }
-
-    function sendValidateRequest() {
-        try {
-            var validateUserId = "";
-            try {
-                if (typeof get_easychat_user_id === "function") {
-                    validateUserId = get_easychat_user_id() || "";
-                }
-            } catch (e) {}
-            if (!validateUserId && typeof user_id !== "undefined" && user_id) {
-                validateUserId = String(user_id);
-            }
-            var json_string = JSON.stringify({
-                captcha_image: captcha_image,
-                captcha_value: captcha,
-                user_id: validateUserId,
-                mobile: mobile_number,
-                mobile_number: mobile_number
-            });
-            json_string = encrypt_variable(json_string);
-            json_string = encodeURIComponent(json_string);
-
-            var xhttp = new XMLHttpRequest();
-            var params = "json_string=" + json_string;
-            xhttp.open("POST", UJJIVAN_VALIDATE_ENDPOINT, true);
-            xhttp.withCredentials = true;
-            xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
-            xhttp.onreadystatechange = function () {
-                if (this.readyState == 4) {
-                    restoreSubmit();
-                    var response = {};
-                    try {
-                        response = JSON.parse(this.responseText || "{}") || {};
-                    } catch (parseErr) {
-                        response = {};
-                    }
-                    var message =
-                        response.status_message
-                        || response.detail
-                        || "Sorry for the inconvenience! Please try again.";
-
-                    function resetCaptchaField() {
-                        refresh_captcha();
-                        var captchaInput = document.getElementById("inputfieldcaptcha");
-                        if (captchaInput) {
-                            captchaInput.value = "";
-                            captchaInput.focus();
-                        }
-                    }
-
-                    // HTTP 403/400 from ownership or binding checks
-                    if (this.status == 403 || this.status == 400) {
-                        resetAlertMessages(true, false, message);
-                        resetCaptchaField();
-                        return;
-                    }
-                    if (this.status != 200) {
-                        resetAlertMessages(true, false, message);
-                        if (this.status == 301 || response.status == 301) {
-                            resetCaptchaField();
-                        }
-                        return;
-                    }
-                    if (response.status == 200) {
-                        send_message_to_server(mobile_number + "," + dob, user_id, bot_id, bot_name);
-                        enable_user_input();
-                        remove_widgets();
-                        enable_footer_widget_response_theme3_and_theme4();
-                    } else if (response.status == 301) {
-                        resetAlertMessages(
-                            true,
-                            false,
-                            response.status_message || "Invalid captcha. Please try again."
-                        );
-                        resetCaptchaField();
-                    } else {
-                        resetAlertMessages(
-                            true,
-                            false,
-                            response.status_message || "Sorry for the inconvenience! Please try again."
-                        );
-                    }
-                }
-            };
-            xhttp.send(params);
-        } catch (error) {
-            restoreSubmit();
-            resetAlertMessages(true, false, "Sorry for the inconvenience! Please try again.");
-            console.log(error);
-        }
-    }
-
-    var ready = (window.EasyChatPayloadCrypto && window.EasyChatPayloadCrypto.ensurePayloadEncryptionReady)
-        ? window.EasyChatPayloadCrypto.ensurePayloadEncryptionReady()
-        : Promise.resolve();
-    ready.then(sendValidateRequest).catch(function (error) {
-        restoreSubmit();
-        resetAlertMessages(true, false, "Sorry for the inconvenience! Please try again.");
-        console.log(error);
-    });
-}
-
-function refresh_captcha() {
-    var img = document.getElementById("captchaimage");
-    fetch_captcha(_current_login_mobile()).then(function (captchaImage) {
-        if (!captchaImage) {
-            return;
-        }
-        if (typeof entered_suggestion !== "undefined") {
-            entered_suggestion = false;
-        }
-        if (img) {
-            img.src = _captcha_image_src(captchaImage);
-        }
-    });
-}
-
-function refreshCaptchaTimer() {
-    if (_ujjivan_captcha_timer) {
-        clearTimeout(_ujjivan_captcha_timer);
-    }
-    _ujjivan_captcha_timer = setTimeout(function () {
-        refresh_captcha();
-    }, 180000);
-}
-
-function resetAlertMessages(errorText, successText, message) {
-    message = message || "";
-    var err = document.getElementById("loginFormErrorText");
-    var ok = document.getElementById("loginformsuccessresponse");
-    if (err) {
-        err.innerHTML = "";
-        err.classList.remove("is-visible");
-        if (errorText && message) {
-            err.innerHTML = message;
-            err.classList.add("is-visible");
-        }
-    }
-    if (ok) {
-        ok.innerHTML = "";
-        ok.classList.remove("is-visible");
-        if (successText && message) {
-            ok.innerHTML = message;
-            ok.classList.add("is-visible");
-        }
-    }
-}
-
-function refreshCaptchaImage() {
-    captcha_image = document.getElementById("captcha_image").src;
-    encrypted_captcha_image = encrypt_variable(captcha_image)
-    $.ajax({
-        url: EASYCHAT_GET_CAPTCHA_IMAGE_URL,
-        type: 'POST',
-        async: false,
-        data: {
-            captcha_image: encrypted_captcha_image,
-        },
-        success: function (response) {
-
-            response = custom_decrypt(response)
-            response = JSON.parse(response);
-            if (response['status'] == 200) {
-                host_name = window.location.host;
-                host_name = host_name.toString();
-                new_captcha_image = response["captcha_image"];
-                old_captch_image = document.getElementById("captcha_image");
-                old_captch_image.src = new_captcha_image;
-            } else {
-                M.toast({
-                    'html': 'Unable to connect to server. Please try again later.'
-                }, 2000);
-            }
-        },
-        error: function (error) {
-            M.toast({
-                'html': 'Unable to connect to server. Please try again later.'
-            }, 2000);
-        }
-    });
-}
-
-function fetchCaptchaImage() {
-    $.ajax({
-        url: EASYCHAT_GET_CAPTCHA_IMAGE_URL,
-        type: 'GET',
-        async: false,
-        success: function (response) {
-
-            response = custom_decrypt(response)
-            response = JSON.parse(response);
-            if (response['status'] == 200) {
-                host_name = window.location.host;
-                host_name = host_name.toString();
-                captcha_image = response["captcha_image"];
-
-            } else {
-                M.toast({
-                    'html': 'Unable to connect to server. Please try again later.'
-                }, 2000);
-            }
-        },
-        error: function (error) {
-            M.toast({
-                'html': 'Unable to connect to server. Please try again later.'
-            }, 2000);
-        }
-    });
-}
-
-function verifyCaptchaImage() {
-    $.ajax({
-        url: EASYCHAT_VERIFY_CAPTCHA_IMAGE_URL,
-        type: 'POST',
-        async: false,
-        success: function (response) {
-
-            response = custom_decrypt(response)
-            response = JSON.parse(response);
-            if (response['status'] == 200) {
-                host_name = window.location.host;
-                host_name = host_name.toString();
-                captcha_image = response["captcha_image"];
-                
-            } else {
-                M.toast({
-                    'html': 'Unable to connect to server. Please try again later.'
-                }, 2000);
-            }
-        },
-        error: function (error) {
-            M.toast({
-                'html': 'Unable to connect to server. Please try again later.'
-            }, 2000);
-        }
-    });
-}
-
-
-
-
-
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-function append_custom_create_login_form2(){
-    let html = '\
-                    <div class="easychat-form-container" id="easychat-form-container-login">\
-                    <h4 style="text-align:center; font-size:1.3rem; color:#003d62; font-weight:unset;">Experience <b style="font-size:1.3rem;">Markets</b> on the go...</h4>'
-    html += '<h5 style="text-align:center; color:#003d62;" id="formtitle" >Sign In</h5> <p style="color:red;" id="loginFormErrorText"></p><p style="color:green;" id="loginformsuccessresponse"></p>\
-    <div class="login-form-custom">\
-          <div id="loginMobileNumber">\
-            <p>+91</p>\
-            <input\
-            type="tel"\
-            id="inputfieldmobilenumber" data-csp-keypress=_csp_return_isNumberKey\
-            placeholder="Enter Mobile Number"\
-          />\
-          </div>\
-          <div id="logindob">\
-          <input\
-            type="tel"\
-            placeholder="DD" id="dd"\
-            maxlength="2"\
-            autocomplete="off" data-csp-keypress=_csp_return_isNumberKey data-csp-keyup=movetoNext data-csp-args="' + btoa(JSON.stringify(['$this', 'mm'])) + '"\
-          />\
-          <input\
-            type="tel" id="mm"\
-            placeholder="MM"\
-            maxlength="2"\
-            autocomplete="off" data-csp-keydown=movetoPrev data-csp-args="' + btoa(JSON.stringify(['$this', 'dd'])) + '" data-csp-keypress=_csp_return_isNumberKey data-csp-keyup=movetoNext data-csp-args="' + btoa(JSON.stringify(['$this', 'yyyy'])) + '"\
-          />\
-          <input\
-            type="tel"\
-            placeholder="YYYY" data-csp-keypress=_csp_return_isNumberKey id="yyyy"\
-            maxlength="4"\
-            autocomplete="off" data-csp-keydown=movetoPrev data-csp-args="' + btoa(JSON.stringify(['$this', 'mm'])) + '"\
-          />\
-        </div><hr style="margin:20px;">\
-        <div id="inputFieldOTPLogin" style="margin:20px;"></div>\
-        <div id="signup" style="margin:20px;" ></div>\
-        </div>';
-
-        html += '<div id="login-form-btn-wrapper"><div class="easychat-form-submit-cancel-btn-wrapper" id="validate-user-btn"><input class="livechat-modal-submit-btn" style="background-color:#ff4a02 ; float: right; padding: 0px;height:30px;" data-csp-click=custom_validate_user type="submit" value="' + SUBMIT_TEXT + '">'
-        html += '<input type = "button" value = "Refresh" class = "easychat-customer-modal-cancel-btn" data-csp-click=send_user_input data-csp-args=WyJCYWNrIl0 style = "float: right; height:30px;"></div></div>';
-    html += '</div>';''
-    $("#easychat-chat-container").append(html);
-}
-
-
-function isNumberKey(a) {
-    a = a.which ? a.which : event.keyCode;
-    return 31 < a && (48 > a || 57 < a) ? !1 : !0
-}
-
-
-function movetoPrev(el, prev){
-    // console.log();
-    el.focus();
-    if (event.keyCode === 8 && !el.value){
-        document.getElementById(prev).focus();
-    }
-}
-
-function movetoNext(el, nextFieldID) {  
-    if (el.value.length >= el.maxLength) {  
-        document.getElementById(nextFieldID).focus();  
-    }
-}
-
-
-function custom_validate_user(){
-    document.getElementById("signup").innerHTML = "";
-    resetAlertMessages(false, false);
-    let mobile_number = document.getElementById("inputfieldmobilenumber").value;
-    let dd = $("#dd").val();  
-    let mm = $("#mm").val();
-    let yyyy = $("#yyyy").val();
-    let dob =  dd + "/" + mm + "/" + yyyy;
-    if (!mobile_number || mobile_number == ''){
-        resetAlertMessages(true, false, "Please fill deposit amount. Note: Min Rs. 1000 and in multiples of Rs. 100 thereafter");
-    }else if (parseInt(mobile_number) < 1000) {
-        error_text = "Please enter amount in 1000 and in multiples of 100";
-        resetAlertMessages(true, false,error_text);
-    }else if (parseInt(mobile_number) >= 1000){
-        var remainder = parseInt(mobile_number) % 100;
-        if (remainder != 0){
-            resetAlertMessages(true, false, "Please enter amount in multiples of 100");
-        }
-    }
-    else if (!dd || !mm || !yyyy){
-        if (!dd) {
-            setTimeout(function () {
-              $("#dd").focus();
-            }, 700);
-            resetAlertMessages(true, false,"Enter date");
-          } else if (!mm) {
-            $("#mm").focus();
-            resetAlertMessages(true, false,"Enter month");
-          } else {
-            $("#yyyy").focus();
-            resetAlertMessages(true, false,"Enter year too");
-          }
-    }
 }
 
 function start_custom_complete() {
@@ -8177,7 +5859,7 @@ function append_bot_slider_videos(video_url_list, append_in_faq=false) {
                     </div>';
                 } else {
                     video_html += '<video height="174" style="width:100%;" controls>\
-                      <source  data-csp-error=handle_video_unload data-csp-args=WyIkdGhpcyJd src="' + video_url_list[i] + '" type="video/mp4">\
+                      <source data-csp-error=handle_video_unload data-csp-args=WyIkdGhpcyJd src="' + video_url_list[i] + '" type="video/mp4">\
                     </video>\
                     <div style="display: none; padding-bottom:4px; width: 100%;"><div class="easychat-unable-to-load-content-wrapper" >\
                     <svg width="52" height="53" viewBox="0 0 52 53" fill="none" xmlns="http://www.w3.org/2000/svg">\
@@ -8194,7 +5876,7 @@ function append_bot_slider_videos(video_url_list, append_in_faq=false) {
                     </div>';
                 } else {
                     video_html += '<video  height="170" style="width:100%;" controls>\
-                      <source  data-csp-error=handle_video_unload data-csp-args=WyIkdGhpcyJd src="' + video_url_list[i] + '" type="video/mp4">\
+                      <source data-csp-error=handle_video_unload data-csp-args=WyIkdGhpcyJd src="' + video_url_list[i] + '" type="video/mp4">\
                     </video>\
                    <div style="display: none; padding-bottom:4px; width: 100%;"><div class="easychat-unable-to-load-content-wrapper" >\
                     <svg width="52" height="53" viewBox="0 0 52 53" fill="none" xmlns="http://www.w3.org/2000/svg">\
@@ -8212,8 +5894,8 @@ function append_bot_slider_videos(video_url_list, append_in_faq=false) {
 
         }
         if (video_url_list.length != 1) {
-                    video_html += '<div class="prev-image-video prev-image-video-btn"  data-csp-click=plusImageSlides data-csp-args=Wy0xLCIkdGhpcyJd><a class="video-slider-left">&#10094;</a></div>\
-                <div class="next-image-video next-image-video-btn"  data-csp-click=plusImageSlides data-csp-args=WzEsIiR0aGlzIl0= ><a class="video-slider-right">&#10095;</a></div>\
+                    video_html += '<div class="prev-image-video prev-image-video-btn" data-csp-click=plusImageSlides data-csp-args=Wy0xLCIkdGhpcyJd><a class="video-slider-left">&#10094;</a></div>\
+                <div class="next-image-video next-image-video-btn" data-csp-click=plusImageSlides data-csp-args=WzEsIiR0aGlzIl0= ><a class="video-slider-right">&#10095;</a></div>\
                 </div><script>showSlides(1,this);</script><br><div style="text-align:center"></div>';
                 
         }
@@ -8272,7 +5954,7 @@ function append_bot_slider_images(image_url_list, compressed_img_url_list, appen
         if (image_url_list.length != 1) {
 
             image_slidershow_html += '<div class="pageno-co">' + current_image_no + ' / ' + total_images + '</div>\
-                    <img src="' + image_url_list[i] + '" class="easychat-image-el"  data-csp-error=handle_image_unload data-csp-args=WyIkdGhpcyJd data-csp-click=open_link_image data-csp-args=WyIkdGhpcyJd style = "cursor:pointer;">\
+                    <img src="' + image_url_list[i] + '" class="easychat-image-el" data-csp-error=handle_image_unload data-csp-args=WyIkdGhpcyJd data-csp-click=open_link_image data-csp-args=WyIkdGhpcyJd style = "cursor:pointer;">\
                     <div style="display: none; padding-bottom:4px; width: 100%;"><div class="easychat-unable-to-load-content-wrapper" >\
                     <svg width="52" height="53" viewBox="0 0 52 53" fill="none" xmlns="http://www.w3.org/2000/svg">\
                     <path fill-rule="evenodd" clip-rule="evenodd" d="M50.3928 0.0548387C50.2099 0.110774 48.9261 1.326 46.7228 3.52873C44.8589 5.39206 43.3175 6.89711 43.2975 6.87341C43.2775 6.84961 43.0868 6.57012 42.8736 6.25233C41.6225 4.38645 39.6289 2.99279 37.2852 2.34574L36.3582 2.08986H24.0334C12.3622 2.08986 11.6784 2.09905 11.1398 2.26326C9.71253 2.69851 8.44602 3.74413 7.82997 4.99615C7.17011 6.3369 7.20879 5.09456 7.2069 25.0335L7.20529 43.0472L3.73869 46.5071C1.83204 48.4101 0.210849 50.0823 0.136047 50.2231C0.0612447 50.3639 0 50.6569 0 50.8742C0 51.2067 0.0583063 51.3276 0.368039 51.6374C0.677866 51.9471 0.798744 52.0054 1.13123 52.0054C1.34853 52.0054 1.64148 51.9442 1.78236 51.8694C1.92315 51.7946 13.2643 40.4995 26.9849 26.7694C47.1745 6.56576 51.9419 1.74884 51.9856 1.50841C52.0152 1.34506 51.9977 1.05979 51.9465 0.874535C51.856 0.54641 51.3876 0.0528478 51.1644 0.0501932C51.1033 0.0495296 50.9679 0.0308527 50.8636 0.00885763C50.7593 -0.0132323 50.5474 0.0074355 50.3928 0.0548387ZM33.7527 6.23764C33.7547 8.14761 33.8801 8.88947 34.3691 9.88342C34.9289 11.0208 36.024 12.0438 37.1149 12.4481C37.3505 12.5354 37.5433 12.6297 37.5433 12.6576C37.5433 12.6856 31.2714 18.9798 23.6057 26.6448L9.66817 40.5812L9.69291 23.7057L9.71766 6.83018L9.9632 6.30874C10.3121 5.56802 10.637 5.22387 11.3009 4.89214L11.881 4.60223H22.8161H33.7511L33.7527 6.23764ZM36.9808 4.84986C38.7019 5.36096 40.4164 6.74409 41.2114 8.26242L41.4772 8.7701L40.6717 9.58639L39.8661 10.4027L39.1262 10.3553C38.2055 10.2962 37.5151 9.98154 36.985 9.37933C36.3831 8.69549 36.2865 8.30707 36.239 6.37985C36.1923 4.4823 36.1357 4.599 36.9808 4.84986ZM42.6415 18.0229C42.4994 18.1 42.3288 18.2583 42.2623 18.3747C42.1666 18.5423 42.1316 21.3716 42.094 32.0013L42.0466 45.4164L41.8011 45.9378C41.4453 46.6932 41.1206 47.0294 40.4074 47.3806L39.7754 47.6917L26.3583 47.7391C15.702 47.7768 12.8974 47.8115 12.7287 47.9079C12.2354 48.1897 12.08 49.0562 12.4221 49.6172C12.8061 50.2471 11.8966 50.2112 26.7139 50.1822C39.4461 50.1573 40.1778 50.1467 40.6719 49.9822C42.1016 49.506 43.3309 48.4767 43.9343 47.2504C44.5848 45.9286 44.5555 46.6419 44.5574 32.0693C44.5591 17.7767 44.5866 18.5135 44.0362 18.0807C43.725 17.8359 43.0387 17.8074 42.6415 18.0229Z" fill="#7B7A7B"/>\
@@ -8286,7 +5968,7 @@ function append_bot_slider_images(image_url_list, compressed_img_url_list, appen
 
                 if (compressed_img_url_list && compressed_img_url_list[i]) img = compressed_img_url_list[i];
 
-                image_slidershow_html += '<img src="' + img + '"   data-csp-error=handle_image_unload data-csp-args=WyIkdGhpcyJd class="easychat-image-el" data-csp-click=open_link_image data-csp-args="' + btoa(JSON.stringify(['$this', image_url_list[i]])) + '" style = "cursor:pointer;" >\
+                image_slidershow_html += '<img src="' + img + '"  data-csp-error=handle_image_unload data-csp-args=WyIkdGhpcyJd class="easychat-image-el" data-csp-click=open_link_image data-csp-args="' + btoa(JSON.stringify(['$this', image_url_list[i]])) + '" style = "cursor:pointer;" >\
                 <div style="display: none; padding-bottom:4px; width: 100%;"><div class="easychat-unable-to-load-content-wrapper" >\
                 <svg width="52" height="53" viewBox="0 0 52 53" fill="none" xmlns="http://www.w3.org/2000/svg">\
                 <path fill-rule="evenodd" clip-rule="evenodd" d="M50.3928 0.0548387C50.2099 0.110774 48.9261 1.326 46.7228 3.52873C44.8589 5.39206 43.3175 6.89711 43.2975 6.87341C43.2775 6.84961 43.0868 6.57012 42.8736 6.25233C41.6225 4.38645 39.6289 2.99279 37.2852 2.34574L36.3582 2.08986H24.0334C12.3622 2.08986 11.6784 2.09905 11.1398 2.26326C9.71253 2.69851 8.44602 3.74413 7.82997 4.99615C7.17011 6.3369 7.20879 5.09456 7.2069 25.0335L7.20529 43.0472L3.73869 46.5071C1.83204 48.4101 0.210849 50.0823 0.136047 50.2231C0.0612447 50.3639 0 50.6569 0 50.8742C0 51.2067 0.0583063 51.3276 0.368039 51.6374C0.677866 51.9471 0.798744 52.0054 1.13123 52.0054C1.34853 52.0054 1.64148 51.9442 1.78236 51.8694C1.92315 51.7946 13.2643 40.4995 26.9849 26.7694C47.1745 6.56576 51.9419 1.74884 51.9856 1.50841C52.0152 1.34506 51.9977 1.05979 51.9465 0.874535C51.856 0.54641 51.3876 0.0528478 51.1644 0.0501932C51.1033 0.0495296 50.9679 0.0308527 50.8636 0.00885763C50.7593 -0.0132323 50.5474 0.0074355 50.3928 0.0548387ZM33.7527 6.23764C33.7547 8.14761 33.8801 8.88947 34.3691 9.88342C34.9289 11.0208 36.024 12.0438 37.1149 12.4481C37.3505 12.5354 37.5433 12.6297 37.5433 12.6576C37.5433 12.6856 31.2714 18.9798 23.6057 26.6448L9.66817 40.5812L9.69291 23.7057L9.71766 6.83018L9.9632 6.30874C10.3121 5.56802 10.637 5.22387 11.3009 4.89214L11.881 4.60223H22.8161H33.7511L33.7527 6.23764ZM36.9808 4.84986C38.7019 5.36096 40.4164 6.74409 41.2114 8.26242L41.4772 8.7701L40.6717 9.58639L39.8661 10.4027L39.1262 10.3553C38.2055 10.2962 37.5151 9.98154 36.985 9.37933C36.3831 8.69549 36.2865 8.30707 36.239 6.37985C36.1923 4.4823 36.1357 4.599 36.9808 4.84986ZM42.6415 18.0229C42.4994 18.1 42.3288 18.2583 42.2623 18.3747C42.1666 18.5423 42.1316 21.3716 42.094 32.0013L42.0466 45.4164L41.8011 45.9378C41.4453 46.6932 41.1206 47.0294 40.4074 47.3806L39.7754 47.6917L26.3583 47.7391C15.702 47.7768 12.8974 47.8115 12.7287 47.9079C12.2354 48.1897 12.08 49.0562 12.4221 49.6172C12.8061 50.2471 11.8966 50.2112 26.7139 50.1822C39.4461 50.1573 40.1778 50.1467 40.6719 49.9822C42.1016 49.506 43.3309 48.4767 43.9343 47.2504C44.5848 45.9286 44.5555 46.6419 44.5574 32.0693C44.5591 17.7767 44.5866 18.5135 44.0362 18.0807C43.725 17.8359 43.0387 17.8074 42.6415 18.0229Z" fill="#7B7A7B"/>\
@@ -8301,8 +5983,8 @@ function append_bot_slider_images(image_url_list, compressed_img_url_list, appen
     }
     if (image_url_list.length != 1) {
     
-            image_slidershow_html += '<div class="prev-image-video prev-image-video-btn"  data-csp-click=plusImageSlides data-csp-args=Wy0xLCIkdGhpcyJd><a class="video-slider-left">&#10094;</a></div>\
-                <div class="next-image-video next-image-video-btn"  data-csp-click=plusImageSlides data-csp-args=WzEsIiR0aGlzIl0= ><a class="video-slider-right">&#10095;</a></div>\
+            image_slidershow_html += '<div class="prev-image-video prev-image-video-btn" data-csp-click=plusImageSlides data-csp-args=Wy0xLCIkdGhpcyJd><a class="video-slider-left">&#10094;</a></div>\
+                <div class="next-image-video next-image-video-btn" data-csp-click=plusImageSlides data-csp-args=WzEsIiR0aGlzIl0= ><a class="video-slider-right">&#10095;</a></div>\
                 </div><script>showSlides(1,this);</script><br><div style="text-align:center"></div>';
     
     }
@@ -8402,17 +6084,16 @@ function append_bot_slider_cards(cards, append_in_faq=false) {
         if(total_images == 1) {
             first_card_style = 'easychat-slider-first-card'
         }
-        cards_html = '<div id ="easychat-card-slides-wrapper" style="color:' + BOT_THEME_COLOR + ';" class="easychat-slides-wrapper '+first_card_style+'" ><div id="easychat-card-left-button-div" class="prev-image-video-card card-action-btns"  data-csp-click=card_move_backward data-csp-args=WyIkdGhpcyJd><a id="easychat-card-left-button"  >&#10094;</a></div>\
-            <div id= "easychat-card-right-button-div" class="next-image-video-card card-action-btns"  data-csp-click=card_move_forward data-csp-args=WyIkdGhpcyJd><a id="easychat-card-right-button"  >&#10095;</a></div><div id="easychat-cards-slideshow-container" class="slideshow-container"  value=1 >';
+        cards_html = '<div id ="easychat-card-slides-wrapper" style="color:' + BOT_THEME_COLOR + ';" class="easychat-slides-wrapper '+first_card_style+'" ><div id="easychat-card-left-button-div" class="prev-image-video-card card-action-btns" data-csp-click=card_move_backward data-csp-args=WyIkdGhpcyJd><a id="easychat-card-left-button"  >&#10094;</a></div>\
+            <div id= "easychat-card-right-button-div" class="next-image-video-card card-action-btns" data-csp-click=card_move_forward data-csp-args=WyIkdGhpcyJd><a id="easychat-card-right-button"  >&#10095;</a></div><div id="easychat-cards-slideshow-container" class="slideshow-container"  value=1 >';
         
         for (var i = 0; i < cards.length; i++) {
             current_image_no = i + 1;
             if (i == 0) {
                 // cards_html += '<div onclick="'
                 // cards_html += "window.open('" + cards[i]["link"] + "');"
-                cards_html += '<div data-csp-click=csp_open_url data-csp-url="'
-                cards_html += cards[i]["link"]
-                if (cards[i]["img_url"] != "" && cards[i]["img_url"] != undefined) {
+                cards_html += '<div data-csp-click=csp_open_url data-csp-url="';
+                cards_html += cards[i]["link"];if (cards[i]["img_url"] != "" && cards[i]["img_url"] != undefined) {
                     cards_html += '"  class="mySlides fade easychat-slider-card">'
                 } else {
                     cards_html += '"  class="mySlides fade easychat-slider-card" style = "box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.1);">'
@@ -8420,9 +6101,8 @@ function append_bot_slider_cards(cards, append_in_faq=false) {
             } else {
                 // cards_html += '<div onclick="'
                 // cards_html += "window.open('" + cards[i]["link"] + "');"
-                cards_html += '<div data-csp-click=csp_open_url data-csp-url="'
-                cards_html += cards[i]["link"]
-                if (cards[i]["img_url"] != "" && cards[i]["img_url"] != undefined) {
+                cards_html += '<div data-csp-click=csp_open_url data-csp-url="';
+                cards_html += cards[i]["link"];if (cards[i]["img_url"] != "" && cards[i]["img_url"] != undefined) {
                     cards_html += '"  class="mySlides fade easychat-slider-card" style="display: none;">';
                 } else {
                     cards_html += '"  class="mySlides fade easychat-slider-card" style="display: none; box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.1);">';
@@ -8496,7 +6176,7 @@ function append_bot_slider_cards(cards, append_in_faq=false) {
         if (cards[0]["content"] == "" && (cards[0]["img_url"] == "" || cards[0]["img_url"] == undefined)) {
             for (var i = 0; i < cards.length; i++) {
                 cards_html += '<a href="' + cards[i]["link"] + '" target="_blank" style="color:black;"><div class="easychat-card">\
-                <div class="container"  data-csp-mouseover=custom_button_change_card data-csp-args=WyIkdGhpcyJd  data-csp-mouseout=custom_button_change_normal_card data-csp-args=WyIkdGhpcyJd>\
+                <div class="container" data-csp-mouseover=custom_button_change_card data-csp-args=WyIkdGhpcyJd data-csp-mouseout=custom_button_change_normal_card data-csp-args=WyIkdGhpcyJd>\
                     <b>' + cards[i]["title"] + '</b>\
                 </div>\
                 </div></a>';
@@ -8509,13 +6189,11 @@ function append_bot_slider_cards(cards, append_in_faq=false) {
                 current_image_no = i + 1;
 
                 if (i == 0) {
-                    cards_html += '<div data-csp-click=csp_open_url data-csp-url="'
-                cards_html += cards[i]["link"]
-                    cards_html += '"  class="mySlides fade easychat-slider-card" styles="border: 2px solid ' + BOT_THEME_COLOR + ';">'
+                    cards_html += '<div data-csp-click=csp_open_url data-csp-url="';
+                    cards_html += cards[i]["link"];cards_html += '"  class="mySlides fade easychat-slider-card" styles="border: 2px solid ' + BOT_THEME_COLOR + ';">'
                 } else {
-                    cards_html += '<div data-csp-click=csp_open_url data-csp-url="'
-                cards_html += cards[i]["link"]
-                    cards_html += '"  class="mySlides fade easychat-slider-card" style="display: none; border: 2px solid ' + BOT_THEME_COLOR + ';">'
+                    cards_html += '<div data-csp-click=csp_open_url data-csp-url="';
+                    cards_html += cards[i]["link"];cards_html += '"  class="mySlides fade easychat-slider-card" style="display: none; border: 2px solid ' + BOT_THEME_COLOR + ';">'
                 }
 
                 if (cards.length != 1) {
@@ -8539,8 +6217,8 @@ function append_bot_slider_cards(cards, append_in_faq=false) {
                 }
             }
             if (cards.length != 1) {
-                cards_html += '<a class="prev-image-video"  data-csp-click=plusImageSlides data-csp-args=Wy0xLCIkdGhpcyJd>&#10094;</a>\
-                <a class="next-image-video"  data-csp-click=plusImageSlides data-csp-args=WzEsIiR0aGlzIl0=>&#10095;</a>\
+                cards_html += '<a class="prev-image-video" data-csp-click=plusImageSlides data-csp-args=Wy0xLCIkdGhpcyJd>&#10094;</a>\
+                <a class="next-image-video" data-csp-click=plusImageSlides data-csp-args=WzEsIiR0aGlzIl0=>&#10095;</a>\
                 </div><script>showSlides(1,this);</script><br><div style="text-align:center"></div>';
             }
             cards_html += '</div>';
@@ -8551,13 +6229,11 @@ function append_bot_slider_cards(cards, append_in_faq=false) {
             for (var i = 0; i < cards.length; i++) {
                 current_image_no = i + 1;
                 if (i == 0) {
-                    cards_html += '<div data-csp-click=csp_open_url data-csp-url="'
-                cards_html += cards[i]["link"]
-                    cards_html += '"  class="mySlides fade easychat-slider-card" style="border: 2px solid ' + BOT_THEME_COLOR + ';" >'
+                    cards_html += '<div data-csp-click=csp_open_url data-csp-url="';
+                    cards_html += cards[i]["link"];cards_html += '"  class="mySlides fade easychat-slider-card" style="border: 2px solid ' + BOT_THEME_COLOR + ';" >'
                 } else {
-                    cards_html += '<div data-csp-click=csp_open_url data-csp-url="'
-                cards_html += cards[i]["link"]
-                    cards_html += '"  class="mySlides fade easychat-slider-card" style="display: none; border: 2px solid ' + BOT_THEME_COLOR + ';">'
+                    cards_html += '<div data-csp-click=csp_open_url data-csp-url="';
+                    cards_html += cards[i]["link"];cards_html += '"  class="mySlides fade easychat-slider-card" style="display: none; border: 2px solid ' + BOT_THEME_COLOR + ';">'
                 }
                 if (cards.length != 1) {
                     cards_html += '<div class="pageno-co">' + current_image_no + ' / ' + total_images + '</div>'
@@ -8580,8 +6256,8 @@ function append_bot_slider_cards(cards, append_in_faq=false) {
                 }
             }
             if (cards.length != 1) {
-                cards_html += '<a class="prev-image-video"  data-csp-click=plusImageSlides data-csp-args=Wy0xLCIkdGhpcyJd>&#10094;</a>\
-            <a class="next-image-video"  data-csp-click=plusImageSlides data-csp-args=WzEsIiR0aGlzIl0=>&#10095;</a>\
+                cards_html += '<a class="prev-image-video" data-csp-click=plusImageSlides data-csp-args=Wy0xLCIkdGhpcyJd>&#10094;</a>\
+            <a class="next-image-video" data-csp-click=plusImageSlides data-csp-args=WzEsIiR0aGlzIl0=>&#10095;</a>\
             </div><script>showSlides(1,this);</script><br><div style="text-align:center"></div>';
             }
             cards_html += '</div>';
@@ -8681,10 +6357,10 @@ function append_pdf_search_bot_slider_cards(cards) {
         
         cards_html = [
             '<div id="easychat-card-slides-wrapper" style="color:' + BOT_THEME_COLOR + '; " class="easychat-slides-wrapper ' + first_card_style + ' ">',
-            '<div class="prev-image-video-card card-action-btns"  data-csp-click=card_move_backward data-csp-args=WyIkdGhpcyJd>',
+            '<div class="prev-image-video-card card-action-btns" data-csp-click=card_move_backward data-csp-args=WyIkdGhpcyJd>',
             '<a id="easychat-card-left-button">&#10094;</a>',
             '</div>',
-            '<div class="next-image-video-card card-action-btns"  data-csp-click=card_move_forward data-csp-args=WyIkdGhpcyJd>',
+            '<div class="next-image-video-card card-action-btns" data-csp-click=card_move_forward data-csp-args=WyIkdGhpcyJd>',
             '<a id="easychat-card-right-button">&#10095;</a>',
             '</div>',
             '<div id="easychat-cards-slideshow-container" class="slideshow-container" value=1>',
@@ -8753,13 +6429,11 @@ function append_pdf_search_bot_slider_cards(cards) {
             current_image_no = i + 1;
 
             if (i == 0) {
-                cards_html += '<div data-csp-click=csp_open_url data-csp-url="'
-                cards_html += cards[i]["link"]
-                cards_html += '"  class="mySlides fade easychat-slider-card easychat-pdf-search-card" style="border: 2px solid ' + BOT_THEME_COLOR + ';">'
+                cards_html += '<div data-csp-click=csp_open_url data-csp-url="';
+                cards_html += cards[i]["link"];cards_html += '"  class="mySlides fade easychat-slider-card easychat-pdf-search-card" style="border: 2px solid ' + BOT_THEME_COLOR + ';">'
             } else {
-                cards_html += '<div data-csp-click=csp_open_url data-csp-url="'
-                cards_html += cards[i]["link"]
-                cards_html += '"  class="mySlides fade easychat-slider-card easychat-pdf-search-card" style="display: none; border: 2px solid ' + BOT_THEME_COLOR + ';">'
+                cards_html += '<div data-csp-click=csp_open_url data-csp-url="';
+                cards_html += cards[i]["link"];cards_html += '"  class="mySlides fade easychat-slider-card easychat-pdf-search-card" style="display: none; border: 2px solid ' + BOT_THEME_COLOR + ';">'
             }
 
             if (cards.length != 1) {
@@ -8822,8 +6496,8 @@ function append_pdf_search_bot_slider_cards(cards) {
             cards_html += "</div>";
         }
         if (cards.length != 1) {
-            cards_html += '<a class="prev-image-video"  data-csp-click=plusImageSlides data-csp-args=Wy0xLCIkdGhpcyJd style="box-shadow: none;">&#10094;</a>\
-            <a class="next-image-video"  data-csp-click=plusImageSlides data-csp-args=WzEsIiR0aGlzIl0= style="box-shadow: none;">&#10095;</a>\
+            cards_html += '<a class="prev-image-video" data-csp-click=plusImageSlides data-csp-args=Wy0xLCIkdGhpcyJd style="box-shadow: none;">&#10094;</a>\
+            <a class="next-image-video" data-csp-click=plusImageSlides data-csp-args=WzEsIiR0aGlzIl0= style="box-shadow: none;">&#10095;</a>\
             </div><script>showSlides(1,this);</script><br><div style="text-align:center"></div>';
         } else {
             cards_html += "</div>";
@@ -8897,10 +6571,10 @@ function append_bot_response_slider_pdfs(pdfs) {
     
     pdfs_html = [
         '<div id="easychat-card-slides-wrapper" style="color:' + BOT_THEME_COLOR + '; " class="easychat-slides-wrapper ' + first_pdf_style + ' ">',
-        '<div class="prev-image-video-card card-action-btns"  data-csp-click=card_move_backward data-csp-args=WyIkdGhpcyJd>',
+        '<div class="prev-image-video-card card-action-btns" data-csp-click=card_move_backward data-csp-args=WyIkdGhpcyJd>',
         '<a id="easychat-card-left-button">&#10094;</a>',
         '</div>',
-        '<div class="next-image-video-card card-action-btns"  data-csp-click=card_move_forward data-csp-args=WyIkdGhpcyJd>',
+        '<div class="next-image-video-card card-action-btns" data-csp-click=card_move_forward data-csp-args=WyIkdGhpcyJd>',
         '<a id="easychat-card-right-button">&#10095;</a>',
         '</div>',
         '<div id="easychat-cards-slideshow-container" class="slideshow-container easychat-pdf-slider-new-container" value=1>',
@@ -8925,7 +6599,7 @@ function append_bot_response_slider_pdfs(pdfs) {
 
         var text_content = escapeHTML(pdfs[i]["pdf_text"]);
         if (text_content.length > 135) {
-            text_content = pdfs[i]["pdf_text"].slice(0, 150); // + "...";
+            text_content = pdfs[i]["pdf_text"].slice(0, 135) + "...";
         }        
         pdfs_html += '<p class="pdf-search-card-desc-div">' + text_content + '</p>';
         pdfs_html += [
@@ -9005,10 +6679,10 @@ function append_bot_response_slider_exomind_sources(exomind_sources) {
     
     source_html = [
         '<div id="easychat-card-slides-wrapper" style="color:' + BOT_THEME_COLOR + '; " class="easychat-slides-wrapper ' + first_source_style + ' ">',
-        '<div class="prev-image-video-card card-action-btns"  data-csp-click=card_move_backward data-csp-args=WyIkdGhpcyJd>',
+        '<div class="prev-image-video-card card-action-btns" data-csp-click=card_move_backward data-csp-args=WyIkdGhpcyJd>',
         '<a id="easychat-card-left-button">&#10094;</a>',
         '</div>',
-        '<div class="next-image-video-card card-action-btns"  data-csp-click=card_move_forward data-csp-args=WyIkdGhpcyJd>',
+        '<div class="next-image-video-card card-action-btns" data-csp-click=card_move_forward data-csp-args=WyIkdGhpcyJd>',
         '<a id="easychat-card-right-button">&#10095;</a>',
         '</div>',
         '<div id="easychat-cards-slideshow-container" class="slideshow-container easychat-pdf-slider-new-container" value=1>',
@@ -9102,51 +6776,6 @@ function append_bot_response_slider_exomind_sources(exomind_sources) {
     resize_chabot_window();
 }
 
-function append_google_search_result(cards) {
-    cards_html = '<div style="color:' + BOT_THEME_COLOR + ';" class="easychat-slides-wrapper" ><div class="slideshow-container"  value=1 >';
-    total_images = cards.length;
-
-    for (var i = 0; i < cards.length; i++) {
-        current_image_no = i + 1;
-        if (i == 0) {
-            cards_html += '<div data-csp-click=csp_open_url data-csp-url="'
-            cards_html += cards[i]["google_search_link"]
-            cards_html += '"  class="mySlides fade easychat-slider-card" >'
-        } else {
-            cards_html += '<div data-csp-click=csp_open_url data-csp-url="'
-            cards_html += cards[i]["google_search_link"]
-            cards_html += '"  class="mySlides fade easychat-slider-card" style="display: none;">'
-        }
-        if (cards.length != 1) {
-            cards_html += '<div class="pageno-co">' + current_image_no + ' / ' + total_images + '</div>'
-            if (cards[i]["google_search_title"].length > 25) {
-                var cards_title = cards[i]["google_search_title"].slice(0, 25) + " ..."
-                cards_html += '<h5>' + cards_title + '</h5>'
-            } else {
-                cards_html += '<h5>' + cards[i]["google_search_title"] + '</h5>'
-            }
-            if (cards[i]["google_search_descrptn"].length > 300) {
-                cards_html += '<p>' + (cards[i]["google_search_descrptn"].slice(0, 300) + " ... ") + '</p></div>'
-            } else {
-                cards_html += '<p>' + cards[i]["google_search_descrptn"] + '</p></div>'
-            }
-        } else {
-            cards_html += '<h5>' + cards[i]["google_search_title"] + '</h5><p>' + cards[i]["google_search_descrptn"] + '</p></div>';
-        }
-    }
-    if (cards.length != 1) {
-        cards_html += '<a class="prev-image-video"  data-csp-click=plusImageSlides data-csp-args=Wy0xLCIkdGhpcyJd>&#10094;</a>\
-            <a class="next-image-video"  data-csp-click=plusImageSlides data-csp-args=WzEsIiR0aGlzIl0=>&#10095;</a>\
-            </div><script>showSlides(1,this);</script><br><div style="text-align:center"></div>';
-    }
-    cards_html += '</div>';
-    cards_html += '</div></div>'
-    $("#easychat-chat-container").append(cards_html)
-
-    element_response = document.querySelectorAll(".easychat-slides-wrapper")
-    element_response_previous_height += element_response[element_response.length - 1].clientHeight
-
-}
 
 var inputDiv = ""
 var previewImg = ""
@@ -9440,7 +7069,7 @@ function add_video_recorder_loader_html() {
     </div>\
     <div class="upload-file-loader">\
         <div class="progressbar" data-animate="false">\
-            <button class="delete-choose-file"  data-csp-click=stop_uploading_attachment>\
+            <button class="delete-choose-file" data-csp-click=stop_uploading_attachment>\
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">\
                     <g clip-path="url(#clip0)">\
                     <g filter="url(#filter0_d)">\
@@ -9669,7 +7298,7 @@ function add_attachment_loader_html(choosen_file_type) {
         </div>\
         <div class="upload-file-loader">\
             <div class="progressbar" data-animate="false">\
-                <button class="delete-choose-file"  data-csp-click=stop_uploading_attachment>\
+                <button class="delete-choose-file" data-csp-click=stop_uploading_attachment>\
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <g clip-path="url(#clip0)">\
                         <g filter="url(#filter0_d)">\
@@ -9760,61 +7389,6 @@ function save_attachment_to_data_models(el, is_flow_ended, choosen_file_type, in
     change_is_flow_ended_variable = false
 }
 
-
-/*
-// We are know using different method for stoing the file -> save_attachment_to_data_models()
-function upload_attachment_to_server(el,is_flow_ended){
-    var formData = new FormData();
-    var upload_attachment_data = document.querySelector('#easychat-uploadfile__XPS').files[0]
-    formData.append("upload_attachment", upload_attachment_data);
-    document.getElementById("easychat-dragdropbottyping-loader").style.display = "inline-block"
-    var xhttp = new XMLHttpRequest();
-    var params = formData;
-    xhttp.open("POST", "/chat/upload-attachment/", true);
-    xhttp.onreadystatechange = function() {
-        if (this.readyState == 4 && this.status == 200) {
-            response = JSON.parse(this.responseText);
-            if(response.status==200){
-                            attached_file_src = response.src;
-                    var file_name = document.getElementById("easychat-dragdropAlertMsg__XPS").childNodes[0].textContent
-                    setTimeout(function(){
-                    document.getElementById("easychat-dragdropbottyping-loader").style.display = "none"
-                    document.getElementsByClassName("easychat-dragdropContainer__XPS")[0].remove()
-                    append_bot_text_response(file_name+" has been successfully uploaded.")
-                    if(!is_flow_ended){
-                        send_message_to_server("attachment", user_id, bot_id, bot_name, "");
-                    }
-                    }, 1000);
-            }
-            else{
-                document.getElementById("easychat-dragdropUploadBTN__XPS").style.display = "none"
-                setTimeout(function(){
-                    document.getElementById("easychat-dragdropbottyping-loader").style.display = "none"
-                    document.getElementById("easychat-dragdropAlertMsg__XPS").style.color = "red"
-                    document.getElementById("easychat-dragdropAlertMsg__XPS").innerHTML = "Unable to Upload"
-                    setTimeout(function(){
-                        remove_file_from_attachment();
-                        }, 1000);
-                }, 1000);
-            }
-        }
-    }
-    xhttp.send(params);
-}*/
-
-function remove_file_from_attachment() {
-    document.getElementById("easychat-dragdropAlertMsg__XPS").innerHTML = ""
-    document.getElementById("easychat-uploadfile__XPS").value = ""
-    document.getElementById("easychat-dragdropUploadBTN__XPS").style.display = "none"
-    document.getElementById("easychat-dragdropAlertMsg__XPS").style.display = "none"
-    document.getElementsByClassName("easychat-dragdropMsg__XPS")[0].style.display = "flex"
-    document.getElementsByClassName("easychat-dragdrop__XPS")[0].style.display = "block"
-    document.getElementsByClassName("easychat-dragdropafterSelect__XPS")[0].style.backgroundColor = "unset"
-    document.getElementsByClassName("easychat-dragdropafterSelect__XPS")[0].style.padding = "0"
-    document.getElementsByClassName("easychat-dragdropafterSelect__XPS")[0].style.boxShadow = "unset"
-    document.getElementsByClassName("easychat-dragdropafterSelect__XPS")[0].style.borderRadius = "unset"
-    document.getElementsByClassName("easychat-dragdropafterSelect__XPS")[0].style.display = "none"
-}
 
 function side_scroll(direction, speed, distance, step, element_id) {
     let scroll_amount = 0;
@@ -10136,15 +7710,7 @@ function get_recomendations_html_for_chip_format(recommendations_list) {
             rec_name = DO_NOT_DISTURB_TEXT
             recommendations_html += "<div class=\"easychat-quick-recommendation-item\" data-id=" + recommendations_list[i].id + " data-csp-click=confirm_do_not_disturb>" + rec_name + "</div>";
         } else {
-            // Custom COde to add new icon for quick recommendations
-            const service_arr = ["Insta Banking Services", "Product Information", "Apply Now", "Apply for Loan", "Apply for Insurance", "Account Details", "View SA Nominee","View CA Nominee","Know Your Customer ID","My Relationship Manager","Create FD","Create RD","FD Calculator","RD Calculator","Loan EMI Calculator","Cash Deposit ATM Locator","Cash Deposit","Certificates","Provisional Interest Certificate","Annual Interest Certificate","Balance Confirmation Certificate","Interest Certificate","Stop Physical Statement"]
-            if(service_arr.includes(rec_name)){
-                new_tag = get_new_tag_svg()
-                recommendations_html += "<div class=\"easychat-quick-recommendation-item intent-box-item\"  data-id=" + recommendations_list[i].id + " data-csp-click=send_selected_recommendation data-csp-args=WyIkdGhpcyJd>" + rec_name + " " + new_tag + "</div>";
-            }else{
-                recommendations_html += "<div class=\"easychat-quick-recommendation-item\" data-id=" + recommendations_list[i].id + " data-csp-click=send_selected_recommendation data-csp-args=WyIkdGhpcyJd>" + rec_name + "</div>";
-            }
-            // recommendations_html += "<div class=\"easychat-quick-recommendation-item\" data-id=" + recommendations_list[i].id + " data-csp-click=send_selected_recommendation data-csp-args=WyIkdGhpcyJd>" + rec_name + "</div>";
+            recommendations_html += "<div class=\"easychat-quick-recommendation-item\" data-id=" + recommendations_list[i].id + " data-csp-click=send_selected_recommendation data-csp-args=WyIkdGhpcyJd>" + rec_name + "</div>";
         }
 
     }
@@ -10240,7 +7806,7 @@ function append_bot_recommendation(recommendations_list) {
                 recommendations_html += "<div class=\"easychat-recommendation-menu\"  style=\"border: 0.05em solid " + BOT_THEME_COLOR + ";color: " + BOT_THEME_COLOR + "\" data-id=" + recommendations_list[i].id + " data-csp-click=send_selected_recommendation data-csp-args=WyIkdGhpcyJd>" + rec_name + "</div>";
 
             } else {
-                recommendations_html += "<div class=\"easychat-recommendation-menu\"  data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd  data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid " + BOT_THEME_COLOR + ";color: " + BOT_THEME_COLOR + "\" data-id=" + recommendations_list[i].id + " data-csp-click=send_selected_recommendation data-csp-args=WyIkdGhpcyJd>" + rec_name + "</div>";
+                recommendations_html += "<div class=\"easychat-recommendation-menu\" data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid " + BOT_THEME_COLOR + ";color: " + BOT_THEME_COLOR + "\" data-id=" + recommendations_list[i].id + " data-csp-click=send_selected_recommendation data-csp-args=WyIkdGhpcyJd>" + rec_name + "</div>";
             }
 
             if (EASYCHAT_BOT_THEME == "theme_1" && i < recommendations_list.length - 1) {
@@ -10263,21 +7829,23 @@ function append_bot_recommendation(recommendations_list) {
         for (var i = 0; i < recommendations_list.length; i++) {
             var rec_name = recommendations_list[i].name ? recommendations_list[i].name : recommendations_list[i];
             var new_tag = ''
-            let intent_csp_click = 'send_selected_recommendation'; let intent_csp_args = 'WyIkdGhpcyJd';
+            let intent_on_click_function = 'send_selected_recommendation';
+            let intent_csp_args = 'WyIkdGhpcyJd';
             if (recommendations_list[i] == 'Do not disturb') {
                 rec_name = DO_NOT_DISTURB_TEXT
-                intent_csp_click = "confirm_do_not_disturb"; intent_csp_args = "";
+                intent_on_click_function = "confirm_do_not_disturb";
+                intent_csp_args = "";
             }
             if (recommendations_list[i].new_tag) {
                 new_tag = get_new_tag_svg()
             }
             if (EASYCHAT_BOT_THEME == "theme_2") {
                 recommendations_html += '<div class="easychat-recommendation intent-box-item"  style="border: 0.05em solid ' + recommendation_color + ' ;background-color: ' + recommendation_color + '" data-id="' + recommendations_list[i].id + '" \
-                data-csp-click=' + intent_csp_click + (intent_csp_args ? (' data-csp-args=' + intent_csp_args) : '') + '>' + rec_name + '' + new_tag + '</div>';
+                data-csp-click="' + intent_on_click_function + '" data-csp-args="' + intent_csp_args + '">' + rec_name + '' + new_tag + '</div>';
 
             } else {
-                recommendations_html += '<div class="easychat-recommendation"  data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd  data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style="border: 0.05em solid ' + recommendation_color + ';color: ' + recommendation_color + '" data-id="' + recommendations_list[i].id + '"\
-                 data-csp-click=' + intent_csp_click + (intent_csp_args ? (' data-csp-args=' + intent_csp_args) : '') + '> ' + rec_name + '' + new_tag + '</div>';
+                recommendations_html += '<div class="easychat-recommendation" data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style="border: 0.05em solid ' + recommendation_color + ';color: ' + recommendation_color + '" data-id="' + recommendations_list[i].id + '"\
+                 data-csp-click="' + intent_on_click_function + '" data-csp-args="' + intent_csp_args + '"> ' + rec_name + '' + new_tag + '</div>';
             }
         }
 
@@ -10383,7 +7951,7 @@ function append_bot_initial_questions(recommendations_list) {
                 new_tag_enabled = true
             }
 
-            recommendations_html += '<div class="easychat-initial-question intent-box-item" id="border" style = "background: linear-gradient(180deg, ' + initial_questions_background_light_color + ' 0%, ' + initial_questions_background_color + ' 100%);" data-id=' + recommendations_list[i].id + '  data-csp-click=send_selected_initial_question data-csp-args=WyIkdGhpcyJd><p id="initial-question' + i + '">' + recommendations_list[i].name + '</p>' + ' ' + new_tag + '</div>';
+            recommendations_html += '<div class="easychat-initial-question intent-box-item" id="border" style = "background: linear-gradient(180deg, ' + initial_questions_background_light_color + ' 0%, ' + initial_questions_background_color + ' 100%);" data-id=' + recommendations_list[i].id + ' data-csp-click=send_selected_initial_question data-csp-args=WyIkdGhpcyJd><p id="initial-question' + i + '">' + recommendations_list[i].name + '</p>' + ' ' + new_tag + '</div>';
         }
 
         recommendations_html += "</div></div>";
@@ -10412,15 +7980,9 @@ function append_bot_initial_questions(recommendations_list) {
         document.getElementsByClassName("easychat-initial-question-div")[0].style.paddingTop = "10px"
     }
 }
-function get_theme_three_and_four_choice_html(display, value, link="") {
-    // Custom Code for CTA for choices
-    if(value && value != ""){
-        return '<button class="easychat-choices" value="' + value + '"  data-csp-click=send_selected_choice data-csp-args=WyIkdGhpcyJd>' + display + '</button>';    
-    } else {
-        return '<button class="easychat-choices" value="' + value + '" data-csp-click=csp_open_url data-csp-url="' + link + '">' + display + '</button>';
-    }
-    // Custom Code for CTA for choices
-    
+function get_theme_three_and_four_choice_html(display, value) {
+
+    return '<button class="easychat-choices" value="' + value + '" data-csp-click=send_selected_choice data-csp-args=WyIkdGhpcyJd>' + display + '</button>';
 
 }
 function append_bot_choices(choices_list) {
@@ -10434,7 +7996,6 @@ function append_bot_choices(choices_list) {
     for (var i = 0; i < choices_list.length; i++) {
         var display = choices_list[i]["display"];
         var value = choices_list[i]["value"];
-        var link = choices_list[i]["link"];  // Custom Code for CTA for choices
         if (EASYCHAT_BOT_THEME == "theme_2") {
             let margin_left_bot_choices = "margin-left:0px;";
             let margin_right_bot_choices = "margin-right:7px;";
@@ -10442,14 +8003,14 @@ function append_bot_choices(choices_list) {
                 margin_left_bot_choices = "margin-left:7px;";
                 margin_right_bot_choices = "margin-right:0px;";
             }
-            choices_html += '<button class="easychat-choices"  data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd  data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid ' + theme_color + '; ' + margin_left_bot_choices + margin_right_bot_choices + ' background-color: ' + theme_color + '\" value="' + value + '"  data-csp-click=send_selected_choice data-csp-args=WyIkdGhpcyJd>' + display + '</button>';
+            choices_html += '<button class="easychat-choices" data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid ' + theme_color + '; ' + margin_left_bot_choices + margin_right_bot_choices + ' background-color: ' + theme_color + '\" value="' + value + '" data-csp-click=send_selected_choice data-csp-args=WyIkdGhpcyJd>' + display + '</button>';
             
         } else if (EASYCHAT_BOT_THEME == "theme_3" || EASYCHAT_BOT_THEME == "theme_4") {
 
-            choices_html += get_theme_three_and_four_choice_html(display, value, link);
+            choices_html += get_theme_three_and_four_choice_html(display, value);
 
         } else {
-            choices_html += '<button class="easychat-choices"  data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd  data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid ' + theme_color + ';color: ' + theme_color + '\" value="' + value + '"  data-csp-click=send_selected_choice data-csp-args=WyIkdGhpcyJd>' + display + '</button>';
+            choices_html += '<button class="easychat-choices" data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid ' + theme_color + ';color: ' + theme_color + '\" value="' + value + '" data-csp-click=send_selected_choice data-csp-args=WyIkdGhpcyJd>' + display + '</button>';
         }
     }
     choices_html += "</div>";
@@ -10532,7 +8093,7 @@ function append_feedback_btns(feedback_id) {
             paddingRight = "23px";
         }
         var choices_html = '<div class="easychat-feedback-wrapper" style = "width:' + width + 'px; padding-right: ' + paddingRight + '; padding-left: ' + padding_left + ';">\
-        <div id = "thumbs-up"  data-csp-mouseover=change_thumbs_color data-csp-args=WyIkdGhpcyJd  data-csp-mouseout=change_thumbs_color_normal data-csp-args=WyIkdGhpcyJd data-csp-click=easychat_send_feedback_msg data-csp-args="' + btoa(JSON.stringify(['$this', feedback_id, 1, ''])) + '" style = "margin: 10px;">\
+        <div id = "thumbs-up" data-csp-mouseover=change_thumbs_color data-csp-args=WyIkdGhpcyJd data-csp-mouseout=change_thumbs_color_normal data-csp-args=WyIkdGhpcyJd data-csp-click=easychat_send_feedback_msg data-csp-args="' + btoa(JSON.stringify(['$this', feedback_id, 1, ''])) + '" style = "margin: 10px;">\
         <svg style = "pointer-events: none;" width="39" height="39" viewBox="0 0 39 39" fill="none" xmlns="http://www.w3.org/2000/svg">\
         <ellipse id="thumbs-up-part-1" cx="19.5" cy="19.5" rx="18.5" ry="18.5" fill="white" stroke="#BABABA" stroke-width="2" ></ellipse>\
         <g clip-path="url(#clip0)">\
@@ -10546,7 +8107,7 @@ function append_feedback_btns(feedback_id) {
         </defs>\
         </svg>\
         </div>\
-        <div id = "thumbs-down"  data-csp-mouseover=change_thumbs_color data-csp-args=WyIkdGhpcyJd  data-csp-mouseout=change_thumbs_color_normal data-csp-args=WyIkdGhpcyJd data-csp-click=easychat_send_feedback_msg data-csp-args="' + btoa(JSON.stringify(['$this', feedback_id, -1, ''])) + '" style = "margin: 10px 0px 10px 10px;">\
+        <div id = "thumbs-down" data-csp-mouseover=change_thumbs_color data-csp-args=WyIkdGhpcyJd data-csp-mouseout=change_thumbs_color_normal data-csp-args=WyIkdGhpcyJd data-csp-click=easychat_send_feedback_msg data-csp-args="' + btoa(JSON.stringify(['$this', feedback_id, -1, ''])) + '" style = "margin: 10px 0px 10px 10px;">\
         <svg style = "pointer-events: none;" width="39" height="39" viewBox="0 0 39 39" fill="none" xmlns="http://www.w3.org/2000/svg">\
         <ellipse cx="19.5" cy="19.5" rx="19.5" ry="19.5" fill="white"></ellipse>\
         <ellipse id="thumbs-down-part-1" cx="19.5" cy="19.5" rx="18.5" ry="18.5" stroke="#BABABA" stroke-width="2"></ellipse>\
@@ -10557,8 +8118,8 @@ function append_feedback_btns(feedback_id) {
     </div>';
     } else {
         var choices_html = '<div class="easychat-choices-wrapper">\
-        <button class="easychat-choices"  data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd  data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid ' + BOT_THEME_COLOR + ';color: ' + BOT_THEME_COLOR + '\" data-csp-click=easychat_send_feedback_msg data-csp-args="' + btoa(JSON.stringify(['$this', feedback_id, 1, ''])) + '"><img src="/static/EasyChatApp/img/thumbs-up-filled.png" style="height:2em;"></button>\
-        <button class="easychat-choices"  data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd  data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid ' + BOT_THEME_COLOR + ';color: ' + BOT_THEME_COLOR + '\" data-csp-click=easychat_send_feedback_msg data-csp-args="' + btoa(JSON.stringify(['$this', feedback_id, -1, ''])) + '"><img src="/static/EasyChatApp/img/thumbs-down-filled.png" style="height:2em;"></button>\
+        <button class="easychat-choices" data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid ' + BOT_THEME_COLOR + ';color: ' + BOT_THEME_COLOR + '\" data-csp-click=easychat_send_feedback_msg data-csp-args="' + btoa(JSON.stringify(['$this', feedback_id, 1, ''])) + '"><img src="/static/EasyChatApp/img/thumbs-up-filled.png" style="height:2em;"></button>\
+        <button class="easychat-choices" data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid ' + BOT_THEME_COLOR + ';color: ' + BOT_THEME_COLOR + '\" data-csp-click=easychat_send_feedback_msg data-csp-args="' + btoa(JSON.stringify(['$this', feedback_id, -1, ''])) + '"><img src="/static/EasyChatApp/img/thumbs-down-filled.png" style="height:2em;"></button>\
     </div>';
     }
 
@@ -10660,7 +8221,7 @@ function get_feedback_options_html(feedback_type, feedback_id) {
             label_text = positive_feedback_label_text_list[i]
             id = "positive_feedback" + i
             html += '<div class="radio-btn-container-item">\
-                            <input id="' + id + '" type="radio" name="feedback-radio" value="' + value + '"  data-csp-click=feedback_radio_checked>\
+                            <input id="' + id + '" type="radio" name="feedback-radio" value="' + value + '" data-csp-click=feedback_radio_checked>\
                             <label for="' + id + '" >' + label_text + '</label> \
                     </div>'
 
@@ -10683,7 +8244,7 @@ function get_feedback_options_html(feedback_type, feedback_id) {
             id = "negative_feedback" + i
 
             html += '<div class="radio-btn-container-item">\
-                            <input id="' + id + '" type="radio" name="feedback-radio" value="' + value + '"  data-csp-click=feedback_radio_checked>\
+                            <input id="' + id + '" type="radio" name="feedback-radio" value="' + value + '" data-csp-click=feedback_radio_checked>\
                             <label for="' + id + '" >' + label_text + '</label> \
                     </div>'
 
@@ -10822,22 +8383,22 @@ function easychat_send_feedback_msg(element, feedback_id, feedback_type, feedbac
         html += '<p\
         id = "positive-feedback-options"\
         > \
-    <label><input type="radio" name="feedback-radio" value="Easy Communication"  data-csp-click=feedback_radio_checked><span>' + POSITIVE_FEEDBACK_1 + '</span></label> <br> \
-    <label><input type="radio" name="feedback-radio" value="Fully Satisfied"  data-csp-click=feedback_radio_checked><span>' + POSITIVE_FEEDBACK_2 + '</span></label> <br>\
-    <label><input type="radio" name="feedback-radio" value="Quick Response"  data-csp-click=feedback_radio_checked><span>' + POSITIVE_FEEDBACK_3 + '</span></label> <br>\
-    <label><input type="radio" name="feedback-radio" value="Query Resolved Quickly"  data-csp-click=feedback_radio_checked><span>' + POSITIVE_FEEDBACK_4 + '</span></label> <br>\
-    <label><input type="radio" name="feedback-radio" value="Good Experience"  data-csp-click=feedback_radio_checked><span>' + POSITIVE_FEEDBACK_5 + '</span></label> <br>\
+    <label><input type="radio" name="feedback-radio" value="Easy Communication" data-csp-click=feedback_radio_checked><span>' + POSITIVE_FEEDBACK_1 + '</span></label> <br> \
+    <label><input type="radio" name="feedback-radio" value="Fully Satisfied" data-csp-click=feedback_radio_checked><span>' + POSITIVE_FEEDBACK_2 + '</span></label> <br>\
+    <label><input type="radio" name="feedback-radio" value="Quick Response" data-csp-click=feedback_radio_checked><span>' + POSITIVE_FEEDBACK_3 + '</span></label> <br>\
+    <label><input type="radio" name="feedback-radio" value="Query Resolved Quickly" data-csp-click=feedback_radio_checked><span>' + POSITIVE_FEEDBACK_4 + '</span></label> <br>\
+    <label><input type="radio" name="feedback-radio" value="Good Experience" data-csp-click=feedback_radio_checked><span>' + POSITIVE_FEEDBACK_5 + '</span></label> <br>\
     </p>\
     '
     } else if (feedback_type == -1) {
         html += '<p\
         id = "negative-feedback-options"\
         > \
-        <label><input type="radio" name="feedback-radio" value="Inappropriate Answer,"  data-csp-click=feedback_radio_checked><span>' + NEGATIVE_FEEDBACK_1 + '</span></label> <br> \
-        <label><input type="radio" name="feedback-radio" value="Response is slow"  data-csp-click=feedback_radio_checked><span>' + NEGATIVE_FEEDBACK_2 + '</span></label> <br>\
-        <label><input type="radio" name="feedback-radio" value="Need more information"  data-csp-click=feedback_radio_checked><span>' + NEGATIVE_FEEDBACK_3 + '</span></label> <br>\
-        <label><input type="radio" name="feedback-radio" value="I couldn’t find what I was looking for"  data-csp-click=feedback_radio_checked><span>' + NEGATIVE_FEEDBACK_4 + '</span></label> <br>\
-        <label><input type="radio" name="feedback-radio" value="Content is too complicated"  data-csp-click=feedback_radio_checked><span>' + NEGATIVE_FEEDBACK_5 + '</span></label> <br>\
+        <label><input type="radio" name="feedback-radio" value="Inappropriate Answer," data-csp-click=feedback_radio_checked><span>' + NEGATIVE_FEEDBACK_1 + '</span></label> <br> \
+        <label><input type="radio" name="feedback-radio" value="Response is slow" data-csp-click=feedback_radio_checked><span>' + NEGATIVE_FEEDBACK_2 + '</span></label> <br>\
+        <label><input type="radio" name="feedback-radio" value="Need more information" data-csp-click=feedback_radio_checked><span>' + NEGATIVE_FEEDBACK_3 + '</span></label> <br>\
+        <label><input type="radio" name="feedback-radio" value="I couldn’t find what I was looking for" data-csp-click=feedback_radio_checked><span>' + NEGATIVE_FEEDBACK_4 + '</span></label> <br>\
+        <label><input type="radio" name="feedback-radio" value="Content is too complicated" data-csp-click=feedback_radio_checked><span>' + NEGATIVE_FEEDBACK_5 + '</span></label> <br>\
         </p>\
         '
     }
@@ -10933,12 +8494,12 @@ function add_mic_icon_to_text() {
         }
         if (!is_speech_muted) {
             html = '<div class="mic-icon mic-icon-wrapper">\
-                <div class="mic-icon-on" style="cursor: pointer;"  data-csp-click=handleMicIconOn data-csp-args=WyIkdGhpcyJd>\
+                <div class="mic-icon-on" style="cursor: pointer;" data-csp-click=handleMicIconOn data-csp-args=WyIkdGhpcyJd>\
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <path d="M5.92608 10.6668H3.33341C3.1566 10.6668 2.98703 10.5965 2.86201 10.4715C2.73699 10.3465 2.66675 10.1769 2.66675 10.0001V6.0001C2.66675 5.82329 2.73699 5.65372 2.86201 5.52869C2.98703 5.40367 3.1566 5.33343 3.33341 5.33343H5.92608L9.45541 2.44543C9.50425 2.40539 9.56345 2.38005 9.62613 2.37236C9.6888 2.36466 9.75238 2.37493 9.80944 2.40196C9.86651 2.42899 9.91473 2.47168 9.94848 2.52505C9.98223 2.57842 10.0001 2.64028 10.0001 2.70343V13.2968C10.0001 13.3599 9.98223 13.4218 9.94848 13.4751C9.91473 13.5285 9.86651 13.5712 9.80944 13.5982C9.75238 13.6253 9.6888 13.6355 9.62613 13.6278C9.56345 13.6201 9.50425 13.5948 9.45541 13.5548L5.92608 10.6668ZM12.5754 11.0608L11.6274 10.1128C11.9511 9.8639 12.2131 9.54392 12.3934 9.17758C12.5736 8.81125 12.6671 8.40836 12.6667 8.0001C12.6667 7.04676 12.1667 6.2101 11.4134 5.73876L12.3727 4.77943C12.8777 5.15089 13.2882 5.636 13.5709 6.19551C13.8536 6.75502 14.0006 7.37322 14.0001 8.0001C14.0001 9.2281 13.4467 10.3268 12.5754 11.0608Z" fill="'+ BOT_THEME_COLOR + '"/>\
                     </svg>\
                 </div>\
-                <div class="mic-icon-off" style="cursor: pointer;display: none;"  data-csp-click=handleMicIconOff data-csp-args=WyIkdGhpcyJd>\
+                <div class="mic-icon-off" style="cursor: pointer;display: none;" data-csp-click=handleMicIconOff data-csp-args=WyIkdGhpcyJd>\
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <path d="M2.7682 2.13181C2.59247 1.95607 2.30754 1.95606 2.13181 2.1318C1.95607 2.30753 1.95606 2.59246 2.1318 2.76819L4.6627 5.29915H3.35C2.60442 5.29915 2 5.90356 2 6.64914V9.34788C2 10.0935 2.60442 10.6979 3.35 10.6979H5.55773C5.66797 10.6979 5.77437 10.7383 5.85675 10.8116L8.55163 13.2078C9.03528 13.6379 9.79999 13.2945 9.79999 12.6474V10.4365L13.2317 13.8683C13.4074 14.044 13.6923 14.044 13.8681 13.8683C14.0438 13.6925 14.0438 13.4076 13.8681 13.2319L2.7682 2.13181Z" fill="#CBCACA"/>\
                         <path d="M11.0846 9.17554L11.7674 9.85837C12.0445 9.29768 12.2 8.66643 12.2 7.99999C12.2 7.27808 12.0175 6.59746 11.6957 6.0031C11.5774 5.78454 11.3043 5.70327 11.0858 5.82159C10.8672 5.9399 10.7859 6.21299 10.9043 6.43155C11.1566 6.89761 11.3 7.43138 11.3 7.99999C11.3 8.41462 11.2237 8.81071 11.0846 9.17554Z" fill="#CBCACA"/>\
@@ -10949,12 +8510,12 @@ function add_mic_icon_to_text() {
             </div>';
         } else {
             html = '<div class="mic-icon mic-icon-wrapper">\
-                <div class="mic-icon-on" style="cursor: pointer; display: none;"  data-csp-click=handleMicIconOn data-csp-args=WyIkdGhpcyJd>\
+                <div class="mic-icon-on" style="cursor: pointer; display: none;" data-csp-click=handleMicIconOn data-csp-args=WyIkdGhpcyJd>\
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <path d="M5.92608 10.6668H3.33341C3.1566 10.6668 2.98703 10.5965 2.86201 10.4715C2.73699 10.3465 2.66675 10.1769 2.66675 10.0001V6.0001C2.66675 5.82329 2.73699 5.65372 2.86201 5.52869C2.98703 5.40367 3.1566 5.33343 3.33341 5.33343H5.92608L9.45541 2.44543C9.50425 2.40539 9.56345 2.38005 9.62613 2.37236C9.6888 2.36466 9.75238 2.37493 9.80944 2.40196C9.86651 2.42899 9.91473 2.47168 9.94848 2.52505C9.98223 2.57842 10.0001 2.64028 10.0001 2.70343V13.2968C10.0001 13.3599 9.98223 13.4218 9.94848 13.4751C9.91473 13.5285 9.86651 13.5712 9.80944 13.5982C9.75238 13.6253 9.6888 13.6355 9.62613 13.6278C9.56345 13.6201 9.50425 13.5948 9.45541 13.5548L5.92608 10.6668ZM12.5754 11.0608L11.6274 10.1128C11.9511 9.8639 12.2131 9.54392 12.3934 9.17758C12.5736 8.81125 12.6671 8.40836 12.6667 8.0001C12.6667 7.04676 12.1667 6.2101 11.4134 5.73876L12.3727 4.77943C12.8777 5.15089 13.2882 5.636 13.5709 6.19551C13.8536 6.75502 14.0006 7.37322 14.0001 8.0001C14.0001 9.2281 13.4467 10.3268 12.5754 11.0608Z" fill="'+ BOT_THEME_COLOR + '"/>\
                     </svg>\
                 </div>\
-                <div class="mic-icon-off" style="cursor: pointer;display: block;"  data-csp-click=handleMicIconOff data-csp-args=WyIkdGhpcyJd>\
+                <div class="mic-icon-off" style="cursor: pointer;display: block;" data-csp-click=handleMicIconOff data-csp-args=WyIkdGhpcyJd>\
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <path d="M2.7682 2.13181C2.59247 1.95607 2.30754 1.95606 2.13181 2.1318C1.95607 2.30753 1.95606 2.59246 2.1318 2.76819L4.6627 5.29915H3.35C2.60442 5.29915 2 5.90356 2 6.64914V9.34788C2 10.0935 2.60442 10.6979 3.35 10.6979H5.55773C5.66797 10.6979 5.77437 10.7383 5.85675 10.8116L8.55163 13.2078C9.03528 13.6379 9.79999 13.2945 9.79999 12.6474V10.4365L13.2317 13.8683C13.4074 14.044 13.6923 14.044 13.8681 13.8683C14.0438 13.6925 14.0438 13.4076 13.8681 13.2319L2.7682 2.13181Z" fill="#CBCACA"/>\
                         <path d="M11.0846 9.17554L11.7674 9.85837C12.0445 9.29768 12.2 8.66643 12.2 7.99999C12.2 7.27808 12.0175 6.59746 11.6957 6.0031C11.5774 5.78454 11.3043 5.70327 11.0858 5.82159C10.8672 5.9399 10.7859 6.21299 10.9043 6.43155C11.1566 6.89761 11.3 7.43138 11.3 7.99999C11.3 8.41462 11.2237 8.81071 11.0846 9.17554Z" fill="#CBCACA"/>\
@@ -11044,7 +8605,7 @@ function append_datepicker(datepicker_list) {
         var datepicker_html = '<div class="easychat-datepicker-container"  align="center" id="easychat-datepicker-container">';
         for (var i = 0; i < datepicker_list.length; i++) {
             datepicker_html += '<div style="width:50%" class="easychat-datepicker-div"><br>\
-                ' + datepicker_list[i]["placeholder"] + '<br><p id="datepicker_error_' + i + '"style="color:red;display:none;">Please enter a valid date(dd/mm/yyyy)</p><input type="text" inputmode="none" style="width:83%" name="datepicker" class="easychat-datepicker" id="easychat-datepicker-' + i + '"  data-csp-change=append_selected_date_into_user_query data-csp-args=WyIkdGhpcyJd placeholder="' + datepicker_list[i]["placeholder"] + '">\
+                ' + datepicker_list[i]["placeholder"] + '<br><p id="datepicker_error_' + i + '"style="color:red;display:none;">Please enter a valid date(dd/mm/yyyy)</p><input type="text" inputmode="none" style="width:83%" name="datepicker" class="easychat-datepicker" id="easychat-datepicker-' + i + '" data-csp-change=append_selected_date_into_user_query data-csp-args=WyIkdGhpcyJd placeholder="' + datepicker_list[i]["placeholder"] + '">\
                 </div>';
         }
         datepicker_html += "</div>";
@@ -11088,7 +8649,7 @@ function append_timepicker(timepicker_list) {
         var timepicker_html = '<div class="easychat-timepicker-container" align="center" id="easychat-timepicker-container">';
         for (var i = 0; i < timepicker_list.length; i++) {
             timepicker_html += '<div style="width:100%" class="easychat-timepicker-div"><br>\
-            <input type="text" inputmode="none" name="timepicker" class="easychat-timepicker timepicker"  data-csp-focusout=append_selected_time_into_user_query data-csp-args=WyIkdGhpcyJd  data-csp-input=append_selected_time_into_user_query data-csp-args=WyIkdGhpcyJd  data-csp-change=append_selected_time_into_user_query data-csp-args=WyIkdGhpcyJd id="easychat-timepicker-' + i + '" placeholder="' + timepicker_list[i]["placeholder"] + '">\
+            <input type="text" inputmode="none" name="timepicker" class="easychat-timepicker timepicker" data-csp-focusout=append_selected_time_into_user_query data-csp-args=WyIkdGhpcyJd data-csp-input=append_selected_time_into_user_query data-csp-args=WyIkdGhpcyJd data-csp-change=append_selected_time_into_user_query data-csp-args=WyIkdGhpcyJd id="easychat-timepicker-' + i + '" placeholder="' + timepicker_list[i]["placeholder"] + '">\
             </div>';
         }
         timepicker_html += "</div>";
@@ -11483,14 +9044,8 @@ function append_calender_date_time(datepicker_list, timepicker_list) {
             });
         }
         else if (datepicker_list.length == 2) {
-            // Date-only From/To: bind selection explicitly so Submit enables after CSP migration
-            // (datepicker jQuery trigger may not reach data-csp-change native listeners).
-            if (timepicker_list.length == 0) {
-                bind_double_date_picker_handlers(div_id);
-            } else {
-                $("#datepicker-" + div_id + "-0").datepicker({ autoclose: true });
-                $("#datepicker-" + div_id + "-1").datepicker({ autoclose: true });
-            }
+            $("#datepicker-" + div_id + "-0").datepicker({ autoclose: true });
+            $("#datepicker-" + div_id + "-1").datepicker({ autoclose: true });
         }
     }
     $("#easychat-chat-container").scroll(function () {
@@ -11526,41 +9081,8 @@ function append_calender_date_time(datepicker_list, timepicker_list) {
     update_input_placeholder_based_on_theme(WIDGETS_PLACEHOLDER_TEXT.split("$$$")[5])
 }
 
-// Ensure From/To date-only picker calls changedDate on selection (bootstrap + jQuery UI).
-function bind_double_date_picker_handlers(div_id) {
-    var type_picker = "Double date";
-    var suffixes = ["0", "1"];
-    for (var s = 0; s < suffixes.length; s++) {
-        (function (suffix) {
-            var input_id = String(div_id) + "-" + suffix;
-            var $input = $("#datepicker-" + input_id);
-            $input.off(".easychatDoubleDate");
-            $input.datepicker({
-                autoclose: true,
-                onSelect: function () {
-                    var el = document.getElementById("datepicker-" + input_id);
-                    if (el) {
-                        changedDate(input_id, type_picker, el);
-                    }
-                }
-            });
-            $input.on("changeDate.easychatDoubleDate change.easychatDoubleDate", function () {
-                changedDate(input_id, type_picker, this);
-            });
-        })(suffixes[s]);
-    }
-}
-
 //date picker script
 function callModal(i) {
-    var parts = String(i).split("-");
-    var div_id = parts[0];
-    // Re-bind From/To date-only handlers when reopening the picker
-    if (parts.length >= 2 && document.getElementById("datepicker-" + div_id + "-0") && document.getElementById("datepicker-" + div_id + "-1") && !document.querySelector("#easychat-datetime-picker-wrapper-div-" + div_id + " .easychat-timepicker-btn")) {
-        bind_double_date_picker_handlers(div_id);
-        $("#datepicker-" + i).datepicker("show");
-        return;
-    }
     $("#datepicker-" + i).datepicker({ autoclose: true });
 }
 
@@ -11741,28 +9263,19 @@ function handleBtnSection(type_picker, i) {
             submit_btn.classList.add("easychat-widget-disabled");
             reset_btn.classList.remove("easychat-widget-disabled");
     } else if (type_picker == "Double date") {
-        var wrapper_id = i.split("-")[0];
-        var wrapper = document.getElementById('easychat-datetime-picker-wrapper-div-' + wrapper_id);
-        var btns = wrapper ? wrapper.querySelectorAll('.easychat-datepicker-btn') : [];
-        var btn_section = wrapper ? wrapper.querySelector('.bot-widget-submit-reset-btn-wrapper') : null;
-        if (!btn_section) {
-            return;
-        }
+        var btns = document.getElementsByClassName('easychat-datepicker-btn')
+        var btn_section = document.querySelector('#easychat-datetime-picker-wrapper-div-' + i.split("-")[0] + ' .bot-widget-submit-reset-btn-wrapper');
         var reset_btn = btn_section.querySelector(".easychat-bot-widget-reset-btn");
         var submit_btn = btn_section.querySelector(".easychat-bot-widget-submit-btn");
-        var from_placeholder = LABEL_FROM + " " + LABEL_DATE;
-        var to_placeholder = LABEL_TO + " " + LABEL_DATE;
-        var from_filled = btns.length >= 2 && btns[0].value && btns[0].value !== from_placeholder;
-        var to_filled = btns.length >= 2 && btns[1].value && btns[1].value !== to_placeholder;
 
-        if (from_filled && to_filled && changed_date_picker_from && changed_date_picker_to) {
+        if (btns[btns.length - 2].value !== (LABEL_FROM + " " + LABEL_DATE) && btns[btns.length - 1].value != (LABEL_TO + " " + LABEL_DATE) && changed_date_picker_from && changed_date_picker_to) {
             submit_btn.classList.remove("easychat-widget-disabled");
-            $("#calendar-div-" + wrapper_id).addClass('easychat-calendar-margin-div')
+            $("#calendar-div-" + i.split("-")[0]).addClass('easychat-calendar-margin-div')
             $('#easychat-chat-container').animate({ scrollTop: $('#easychat-chat-container').prop('scrollHeight') }, 400);
-        } else {
+        }
+        else
             submit_btn.classList.add("easychat-widget-disabled");
             reset_btn.classList.remove("easychat-widget-disabled");
-        }
     } else if (type_picker == "Single datetime") {
         var btns_date = document.getElementsByClassName('easychat-datepicker-btn')
         var btns_time = document.getElementsByClassName('easychat-timepicker-btn')
@@ -11925,15 +9438,10 @@ function handleTimeBtnChange(type_picker, i) {
     }
 }
 function changedDate(i, type, element) {
-    var datepicker_el = document.querySelector("#datepicker-" + i);
-    if (!datepicker_el) {
-        return;
-    }
 
-    if (datepicker_el.value !== (LABEL_ADD + " " + LABEL_DATE) && datepicker_el.value !== (LABEL_FROM + " " + LABEL_DATE) && datepicker_el.value !== (LABEL_TO + " " + LABEL_DATE)) {
+    if (document.querySelector("#datepicker-" + i).value !== (LABEL_ADD + " " + LABEL_DATE) && document.querySelector("#datepicker-" + i).value !== (LABEL_FROM + " " + LABEL_DATE) && document.querySelector("#datepicker-" + i).value !== (LABEL_TO + " " + LABEL_DATE)) {
 
-        // Use trailing segment so ids like "10-1" are not misclassified via indexOf("-0")
-        if (String(i).split("-").pop() === "0") {
+        if (i.indexOf("-0") != -1) {
             changed_date_picker_from = true
             changed_date_picker_single = true
         } else {
@@ -11942,7 +9450,7 @@ function changedDate(i, type, element) {
 
         var dayArr = language_days_list;
         var monthArr = language_months_list;
-        var date = new Date(datepicker_el.value);
+        var date = new Date(document.querySelector("#datepicker-" + i).value);
         var datenum = date.getDate();
         var month = date.getMonth();
         var year = date.getFullYear();
@@ -11950,38 +9458,20 @@ function changedDate(i, type, element) {
         if (day == 0)
             day = 7
 
-        try {
-            var date_displayer = document.querySelector("#date-displayer-" + i);
-            if (date_displayer) {
-                var date_node = date_displayer.querySelector(".date");
-                var month_year_node = date_displayer.querySelector(".month-year");
-                var day_node = date_displayer.querySelector(".day");
-                if (date_node) {
-                    date_node.innerHTML = datenum;
-                }
-                if (month_year_node && monthArr) {
-                    month_year_node.innerHTML = monthArr[month] + " " + year;
-                }
-                if (day_node && dayArr) {
-                    day_node.innerHTML = dayArr[day - 1];
-                }
-            }
-        } catch (err) { }
+        document.querySelector("#date-displayer-" + i + " .date").innerHTML = datenum;
+        document.querySelector("#date-displayer-" + i + " .month-year").innerHTML = monthArr[month] + " " + year;
 
+        document.querySelector("#date-displayer-" + i + " .day").innerHTML = dayArr[day - 1];
         if (!isNaN(datenum)) {
 
-            var calendar_div_el = document.getElementById('calendar-div-' + i.split("-")[0]);
-            if (calendar_div_el && calendar_div_el.style.opacity + "" != "0.9") {
+            if (document.getElementById('calendar-div-' + i.split("-")[0]).style.opacity + "" != "0.9") {
                 handleBtnSection(type, i);
-                datepicker_el.style.opacity = "0 ";
-                var date_displayer_el = document.getElementById("date-displayer-" + i);
-                if (date_displayer_el) {
-                    date_displayer_el.style.visibility = "visible";
-                }
+                document.getElementById("datepicker-" + i).style.opacity = "0 ";
+                document.getElementById("date-displayer-" + i).style.visibility = "visible";
                 if (type == "Single date" || type == "Double date")
                     append_selected_calender_date_into_user_query(element, i)
                 else if (type == "Single date double time") {
-                    datepicker_el.style.width = "130px"
+                    document.getElementById("datepicker-" + i).style.width = "130px"
                 }
             }
         }
@@ -12168,12 +9658,8 @@ function handleReset(div_id, length) {
             $("#datepicker-" + div_id + "-0").datepicker({ autoclose: true });
         }
         else if (length == 2) {
-            if (!document.querySelector("#easychat-datetime-picker-wrapper-div-" + div_id + " .easychat-timepicker-btn")) {
-                bind_double_date_picker_handlers(div_id);
-            } else {
-                $("#datepicker-" + div_id + "-0").datepicker({ autoclose: true });
-                $("#datepicker-" + div_id + "-1").datepicker({ autoclose: true });
-            }
+            $("#datepicker-" + div_id + "-0").datepicker({ autoclose: true });
+            $("#datepicker-" + div_id + "-1").datepicker({ autoclose: true });
         }
     }
     $("#easychat-chat-container").scroll(function () {
@@ -12233,54 +9719,6 @@ function render_date_in_alpha(date_in_num) {
 }
 // time picker script ends
 
-function append_calender_time(timepicker_list) {
-    if (timepicker_list.length > 0) {
-        timepicker_container = document.getElementById("easychat-timepicker-container");
-        if (timepicker_container != undefined && timepicker_container != null) {
-            timepicker_container.remove();
-        }
-        calender_time_widget_value = null;
-        var timepicker_html = '<div class="easychat-timepicker-container easychat-calender-timepicker-container" align="center" id="easychat-timepicker-container">';
-        for (var i = 0; i < timepicker_list.length; i++) {
-            timepicker_html += '<div style="width:100%" class="easychat-timepicker-div"><br>\
-            <input type="text" inputmode="none" name="timepicker" class="easychat-timepicker timepicker easychat-timepicker-theme-sp"  data-csp-focusout=append_selected_calender_time_into_user_query data-csp-args=WyIkdGhpcyJd  data-csp-input=append_selected_calender_time_into_user_query data-csp-args=WyIkdGhpcyJd  data-csp-change=append_selected_calender_time_into_user_query data-csp-args=WyIkdGhpcyJd id="easychat-timepicker-' + i + '" placeholder="' + timepicker_list[i]["placeholder"] + '">\
-            </div>';
-        }
-        timepicker_html += "</div>";
-
-
-        setTimeout(function () {
-            for (var i = 0; i < timepicker_list.length; i++) {
-                $("#easychat-timepicker-" + i).timepicker({
-                    timeFormat: 'h:i a',
-                    appendTo: 'body',
-                    className: null,
-                    closeOnWindow: false,
-                    disableTextInput: false,
-                    disableTimeRanges: [],
-                    disableTouchKeyboard: false,
-                    durationTime: null,
-                    forceRoundTime: false,
-                    maxTime: null,
-                    minTime: null,
-                    noneOption: false,
-                    orientation: 'l',
-                    scrollDefault: null,
-                    selectOnBlur: false,
-                    show2400: true,
-                    showDuration: false,
-                    showOnFocus: true,
-                    step: 15,
-                    stopScrollPropagation: false,
-                    typeaheadHighlight: false,
-                    useSelect: false,
-                    autoclose: true,
-                });
-            }
-        }, 200)
-        $("#easychat-chat-container").append(timepicker_html);
-    }
-}
 
 function append_selected_calender_date_into_user_query(element, id) {
     var div_id = id.split("-")
@@ -12566,7 +10004,7 @@ function append_radio_buttons(radio_button_choices) {
                     '<tr>\
                     <th style="font-weight:inherit">\
                         <label>\
-                        <input type="radio" name="radio_button_' + radio_container_count + '" class="easychat-radio" id="easychat-radio-' + (radio_button_start_count + i) + '"  data-csp-click=append_selected_radio_choice_into_user_query data-csp-args=WyIkdGhpcyJd value=\"' + radio_button_choices[i] + '\">\
+                        <input type="radio" name="radio_button_' + radio_container_count + '" class="easychat-radio" id="easychat-radio-' + (radio_button_start_count + i) + '" data-csp-click=append_selected_radio_choice_into_user_query data-csp-args=WyIkdGhpcyJd value=\"' + radio_button_choices[i] + '\">\
                         <span style="font-family: "Silka", Sans-Serif;"><th style="font-weight:inherit;text-align: left;">' + radio_button_choices[i] + '</th></span>\
                         </label>\
                     </th>\
@@ -12576,8 +10014,8 @@ function append_radio_buttons(radio_button_choices) {
         }
 
         radio_button_html += "<div class='bot-widget-submit-reset-btn-wrapper'>\
-                <button class='easychat-bot-widget-cancel-btn'  data-csp-click=cancel_radio_btn data-csp-args=WyIkdGhpcyJd>" + CANCEL_TEXT + "</button>\
-                <button class='easychat-bot-widget-submit-btn easychat-widget-disabled'  data-csp-click=send_radio_button_user_input data-csp-args=WyIkdGhpcyJd>" + SUBMIT_TEXT + "</button>\
+                <button class='easychat-bot-widget-cancel-btn' data-csp-click=cancel_radio_btn data-csp-args=WyIkdGhpcyJd>" + CANCEL_TEXT + "</button>\
+                <button class='easychat-bot-widget-submit-btn easychat-widget-disabled' data-csp-click=send_radio_button_user_input data-csp-args=WyIkdGhpcyJd>" + SUBMIT_TEXT + "</button>\
             </div>\
         </div>";
 
@@ -12623,7 +10061,7 @@ function initialize_phone_number_selector_csat(id, country_code, error_div_id) {
     if(!isMobile) {
         if ($("#searchinput_country_csat_form").length == 0){ 
 
-            $(".easychat-form-div .country-list").prepend("<input autocomplete='off' id='searchinput_country_csat_form' placeholder='" + SEARCH_TEXT + "..' class='search_phone_number_widget_class'  type='text'  data-csp-keydown=filterFunctionCSAT data-csp-args=WyIkZXZlbnQiLCJlYXN5Y2hhdC1mb3JtLWRpdiJd data-search autofocus/>");
+            $(".easychat-form-div .country-list").prepend("<input autocomplete='off' id='searchinput_country_csat_form' placeholder='" + SEARCH_TEXT + "..' class='search_phone_number_widget_class'  type='text' data-csp-keydown=filterFunctionCSAT data-csp-args=WyIkZXZlbnQiLCJcXFwiZWFzeWNoYXQtZm9ybS1kaXZcXFwiIl0= data-search autofocus/>");
             $(".easychat-form-div .country-list").append("<div class='country-no-result-found' id='country_no_result_found_livechat_modal'>" + NO_RESULT_FOUND + "</div>");
             
             $("#searchinput_country_csat_form").focus();
@@ -12643,7 +10081,7 @@ function initialize_phone_number_selector_csat(id, country_code, error_div_id) {
             $(".country-no-result-found").remove()
             $(".country").css("display", "");
             
-            $(".country-list").prepend("<input autocomplete='off' id='searchinput_country_csat_form' class='searchinput_country_csat_form' placeholder='" + SEARCH_TEXT + "..' class='search_phone_number_widget_class'  type='text'  data-csp-keydown=filterFunctionCSAT data-csp-args=WyIkZXZlbnQiLCJlYXN5Y2hhdC1mb3JtLWRpdiJd data-search autofocus/>");
+            $(".country-list").prepend("<input autocomplete='off' id='searchinput_country_csat_form' class='searchinput_country_csat_form' placeholder='" + SEARCH_TEXT + "..' class='search_phone_number_widget_class'  type='text' data-csp-keydown=filterFunctionCSAT data-csp-args=WyIkZXZlbnQiLCJcXFwiZWFzeWNoYXQtZm9ybS1kaXZcXFwiIl0= data-search autofocus/>");
             $(" .country-list").append("<div class='country-no-result-found' id='country_no_result_found_livechat_modal'>" + NO_RESULT_FOUND + "</div>");
             
             $("#searchinput_country_csat_form").focus();
@@ -13147,7 +10585,7 @@ function append_phone_number_widget(country_code) {
         <button class="easychat-bot-widget-reset-btn easychat-widget-disabled" data-csp-click=reset_phone_widget_input data-csp-args="' + btoa(JSON.stringify([phone_widget_count])) + '">' + RESET_TEXT + '</button>\
         <div>\
             <button class="easychat-bot-widget-cancel-btn" data-csp-click=cancel_phone_widget data-csp-args="' + btoa(JSON.stringify([phone_widget_count])) + '">' + CANCEL_TEXT + '</button>\
-            <button type="button" class="easychat-bot-widget-submit-btn easychat-widget-disabled" data-csp-click=submit_phone_number_widget data-csp-args="' + btoa(JSON.stringify(['country-code-error-message-div-' + phone_widget_count, phone_widget_count])) + '">' + SUBMIT_TEXT + '</button>\
+            <button type="button" class="easychat-bot-widget-submit-btn easychat-widget-disabled" data-csp-click=submit_phone_number_widget data-csp-args="' + btoa(JSON.stringify([phone_widget_count, phone_widget_count])) + '">' + SUBMIT_TEXT + '</button>\
         </div>\
     </div>\
         </div>\
@@ -13218,7 +10656,7 @@ function append_checkbox(check_box_choices) {
             for (var i = 0; i < check_box_choices.length; i++) {
                 check_box_html += '<label for="easychat-checkbox-' + checkbox_counter + "-" + i + '">\
                     <div class="checkbox-item">\
-                        <input type="checkbox" class="checkbox-input"  data-csp-change=onCheckBoxClick data-csp-args=WyIkdGhpcyJd id="easychat-checkbox-' + checkbox_counter + "-" + i + '" value=\"' + check_box_choices[i] + '\">\
+                        <input type="checkbox" class="checkbox-input" data-csp-change=onCheckBoxClick data-csp-args=WyIkdGhpcyJd id="easychat-checkbox-' + checkbox_counter + "-" + i + '" value=\"' + check_box_choices[i] + '\">\
                         <span class="checkbox_btn_choices_span" style="height: auto;  padding-left: 20px">'+ check_box_choices[i] + '</span>\
                     </div>\
                 </label>'
@@ -13230,7 +10668,7 @@ function append_checkbox(check_box_choices) {
             for (var i = 0; i < check_box_choices.length; i++) {
                 check_box_html += '<label for="easychat-checkbox-' + checkbox_counter + "-" + i + '">\
                     <div class="checkbox-item">\
-                        <input type="checkbox" class="checkbox-input"  data-csp-change=onCheckBoxClick data-csp-args=WyIkdGhpcyJd id="easychat-checkbox-' + checkbox_counter + "-" + i + '" value=\"' + check_box_choices[i] + '\">\
+                        <input type="checkbox" class="checkbox-input" data-csp-change=onCheckBoxClick data-csp-args=WyIkdGhpcyJd id="easychat-checkbox-' + checkbox_counter + "-" + i + '" value=\"' + check_box_choices[i] + '\">\
                         <span class="checkbox_btn_choices_span" style="height: auto;  padding-left: 20px;">'+ check_box_choices[i] + '</span>\
                     </div>\
                 </label>'
@@ -13244,7 +10682,7 @@ function append_checkbox(check_box_choices) {
                     '<tr>\
                     <th style="font-weight:inherit">\
                         <label>\
-                            <input type="checkbox" class="easychat-check-box" id="easychat-checkbox-' + checkbox_counter + "-" + i + '"  data-csp-click=append_selected_check_box_into_user_query data-csp-args=WyIkdGhpcyJd value=\"' + check_box_choices[i] + '\">\
+                            <input type="checkbox" class="easychat-check-box" id="easychat-checkbox-' + checkbox_counter + "-" + i + '" data-csp-click=append_selected_check_box_into_user_query data-csp-args=WyIkdGhpcyJd value=\"' + check_box_choices[i] + '\">\
                             <span style="font-family: "Silka", Sans-Serif;"><th style="font-weight:inherit;text-align: left;">' + check_box_choices[i] + '</th></span>\
                         </label>\
                     </th>\
@@ -13253,10 +10691,10 @@ function append_checkbox(check_box_choices) {
             check_box_html += "</tbody></table>"
         }
         check_box_html += "<div class='bot-widget-submit-reset-btn-wrapper widget-cancel-reset-wrapper-div'>\
-            <button class='easychat-bot-widget-reset-btn easychat-widget-disabled'  data-csp-click=reset_checkbox_btn data-csp-args=WyIkdGhpcyJd>" + RESET_TEXT + "</button>\
+            <button class='easychat-bot-widget-reset-btn easychat-widget-disabled' data-csp-click=reset_checkbox_btn data-csp-args=WyIkdGhpcyJd>" + RESET_TEXT + "</button>\
             <div>\
-            <button class='easychat-bot-widget-cancel-btn'  data-csp-click=cancel_checkbox_btn data-csp-args=WyIkdGhpcyJd>" + CANCEL_TEXT + "</button>\
-            <button class='easychat-bot-widget-submit-btn easychat-widget-disabled'  data-csp-click=send_checkbox_user_input data-csp-args=WyIkdGhpcyJd>" + SUBMIT_TEXT + "</button>\
+            <button class='easychat-bot-widget-cancel-btn' data-csp-click=cancel_checkbox_btn data-csp-args=WyIkdGhpcyJd>" + CANCEL_TEXT + "</button>\
+            <button class='easychat-bot-widget-submit-btn easychat-widget-disabled' data-csp-click=send_checkbox_user_input data-csp-args=WyIkdGhpcyJd>" + SUBMIT_TEXT + "</button>\
             </div></div></div>";
 
         $("#easychat-chat-container").append(check_box_html);
@@ -13268,9 +10706,6 @@ function append_checkbox(check_box_choices) {
 
 }
 
-function select_checkbox(element, i) {
-    append_selected_check_box_into_user_query(element)
-}
 
 function append_selected_check_box_into_user_query(element) {
     activate_query_submit_button();
@@ -13333,52 +10768,6 @@ function append_selected_check_box_into_user_query(element) {
     disable_user_input();
 }
 
-function click_dropdown(elem) {
-    $(".easychat-widget-dropdown-content").toggleClass("easychat-display-dropdown");
-    scroll_to_bottom();
-}
-
-function search_dropdown(element) {
-    var original_height = 0, el;
-    if (original_height == 0) {
-        el = document.getElementsByClassName('easychat-widget-dropdown-content')[0];
-        var el_style = window.getComputedStyle ? getComputedStyle(el, null) : el.currentStyle;
-        original_height = parseInt(el_style.height);
-    }
-    var inputVal = $(element).val();
-    var elem = document.getElementById('dropdown_choices');
-    if (inputVal != '') {
-        drop_down_html = '<a href="#" style = "display:none;"></a>'
-        var is_empty = true;
-        for (var i = 0; i < drop_down_choices_theme6.length; i++) {
-            if (drop_down_choices_theme6[i].toUpperCase().indexOf(inputVal.toUpperCase()) != -1) {
-                drop_down_html += '<a href="#"  data-csp-click=append_selected_drop_down_into_user_query data-csp-args=WyIkdGhpcyJd> ' + drop_down_choices_theme6[i] + '</a>';
-                is_empty = false;
-            }
-        }
-        if (is_empty) {
-            drop_down_html = '<a href="#">' + NO_RESULT_FOUND + '</a>'
-        }
-    } else {
-        drop_down_html = '<a href="#" style = "display:none;"></a>'
-
-        for (var i = 0; i < drop_down_choices_theme6.length; i++) {
-            drop_down_html += '<a href="#"  data-csp-click=append_selected_drop_down_into_user_query data-csp-args=WyIkdGhpcyJd> ' + drop_down_choices_theme6[i] + '</a>';
-        }
-    }
-    elem.innerHTML = drop_down_html;
-    var el_style = window.getComputedStyle ? getComputedStyle(el, null) : el.currentStyle;
-    var height = parseInt(el_style.height);
-    if (window.outerWidth > 450) {
-        if (height < original_height) {
-            el.style.marginBottom = (original_height - height) + 10 + 'px';
-            scroll_to_bottom();
-        } else {
-            el.style.marginBottom = '10px';
-            scroll_to_bottom();
-        }
-    }
-}
 
 var selected;
 var last_selected = "";
@@ -13388,7 +10777,7 @@ var searchBox;
 var optionsList;
 var radioBtns;
 var arrow;
-let open;
+var open;
 
 function dropdown_click(ele) {
     // selected = document.getElementsByClassName("selected-dropdown")[0];
@@ -13512,9 +10901,6 @@ function dropdown_select(eachOption, dropdown_id) {
 
 }
 
-function custom_cancel_dropdown_btn() {
-    send_message_to_server("Cancel", user_id, bot_id, bot_name, "");
-}
 
 function append_dropdown(drop_down_choices) {
     var search_dropdown_icon = '<svg style="cursor: pointer; margin: 0px 10px; " width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">\
@@ -13543,7 +10929,7 @@ function append_dropdown(drop_down_choices) {
 
         drop_down_html += '<p class="no-elem-dropdown">' + NO_RESULT_FOUND + '</p>\
                   </div>\
-                  <div class="wrapper-box-dropdown"  data-csp-click=dropdown_click data-csp-args=WyIkdGhpcyJd>\
+                  <div class="wrapper-box-dropdown" data-csp-click=dropdown_click data-csp-args=WyIkdGhpcyJd>\
                     <div class="box-dropdown">\
                       <div class="selected-dropdown">'
             + DROPDOWN_TEXT +
@@ -13556,13 +10942,13 @@ function append_dropdown(drop_down_choices) {
                         </div>\
                   </div>\
                     <div class="search-box-dropdown" style="display: none">\
-                      <input type="text" placeholder="&nbsp; &nbsp; &nbsp; '+ SEARCH_TEXT + '"  data-csp-keyup=search_keyup_dropdown data-csp-args=WyIkZXZlbnQiXQ==>\
+                      <input type="text" placeholder="&nbsp; &nbsp; &nbsp; '+ SEARCH_TEXT + '" data-csp-keyup=search_keyup_dropdown data-csp-args=WyIkZXZlbnQiXQ==>\
                       </input>\
                     </div>\
                 </div>\
                 <div class="bot-widget-submit-reset-btn-wrapper" style="width: 100%;">\
-                    <button class="easychat-bot-widget-cancel-btn"  data-csp-click=custom_cancel_dropdown_btn>' + CANCEL_TEXT + '</button>\
-                    <button class="easychat-bot-widget-submit-btn easychat-widget-disabled"  data-csp-click=send_dropdown_user_input data-csp-args=WyIkdGhpcyJd>' + SUBMIT_TEXT + '</button>\
+                    <button class="easychat-bot-widget-cancel-btn" data-csp-click=cancel_dropdown_btn data-csp-args=WyIkdGhpcyJd>' + CANCEL_TEXT + '</button>\
+                    <button class="easychat-bot-widget-submit-btn easychat-widget-disabled" data-csp-click=send_dropdown_user_input data-csp-args=WyIkdGhpcyJd>' + SUBMIT_TEXT + '</button>\
                 </div>\
             </div>\
         </div></div>';
@@ -13582,13 +10968,6 @@ function append_dropdown(drop_down_choices) {
         update_input_placeholder_based_on_theme(WIDGETS_PLACEHOLDER_TEXT.split("$$$")[0]);
     }
 
-}
-function append_selected_drop_down_into_user_query(element) {
-    activate_query_submit_button();
-    edit_user_input_based_on_theme(element.innerText)
-    widget_user_selected_list = get_user_input_based_on_theme().split()
-    is_remove_widget = true;
-    disable_user_input();
 }
 
 function append_selected_time_into_user_query(element) {
@@ -13615,38 +10994,6 @@ function append_selected_time_into_user_query(element) {
     disable_user_input();
 }
 
-
-function append_bot_range_slider(range_slider_list) {
-    if (range_slider_list.length > 0) {
-        easychat_range_slider_container = document.getElementById("easychat-range-slider-container");
-        if (easychat_range_slider_container != undefined && easychat_range_slider_container != null) {
-            easychat_range_slider_container.remove();
-        }
-
-        var range_slider_html = '<div class="easychat-range-slider-container" id="easychat-range-slider-container">';
-        for (var i = 0; i < range_slider_list.length; i++) {
-            range_slider = range_slider_list[i];
-            range_slider_html += '<div style="width:100%;display:inline-block;">\
-              <p>' + MIN_TEXT + ': ' + range_slider["min"] + ', ' + MAX_TEXT + ': ' + range_slider["max"] + '</p>\
-              <p>' + range_slider["placeholder"] + ': <span id="easychat-range-slider-value-' + i + '"></span></p>\
-              <div class = "range-slider-div">'
-            if (EASYCHAT_BOT_THEME == 'theme_2') {
-                range_slider_html += '<label>' + RANGE_TEXT + '</label>'
-            }
-            range_slider_html += '<input class = "range-slider-input easychat-range-slider" type="range" min="' + range_slider["min"] + '" max="' + range_slider["max"] + '" value="' + range_slider["max"] + '" id="easychat-range-slider-' + i + '"  data-csp-input=append_selected_value_into_user_query data-csp-args=WyIkdGhpcyJd placeholder="' + range_slider["placeholder"] + '">\
-            </div></div>';
-        }
-        range_slider_html += '</div>';
-        $("#easychat-chat-container").append(range_slider_html);
-        element_response = document.querySelectorAll(".easychat-range-slider-container")
-        element_response_previous_height += element_response[element_response.length - 1].clientHeight
-
-        disable_user_input();
-        /*for (var i = 0; i < range_slider_list.length; i++) {
-            document.getElementById("easychat-range-slider-" + i).onchange();
-        }*/
-    }
-}
 
 function append_single_bot_range_slider(range_slider_list) {
     if (range_slider_list.length > 0) {
@@ -13779,8 +11126,8 @@ function append_multi_bot_range_slider(range_slider_list) {
                 <div class="easychat-bot-range-slider-area" style="margin-bottom: 28px; margin-top:0px;">\
                     <input type="text" class="js-range-slider" name="my_range" value="" data-skin="round" data-type="double" data-min="' + range_slider["min"] + '" data-max="' + range_slider["max"] + '" data-grid="false" />\
                     <div id="multi-range-slider-min-max-static-value-' + multi_range_slider_count + '"><div>' + range_slider["min"] + '</div><div>' + range_slider["max"] + '</div></div>\
-                    <input type="text" maxlength="1" value="' + range_slider["min"] + '" class="from dual-range-min-value" id="multi-range-slider-min-val-' + multi_range_slider_count + '" readonly  data-csp-input=change_multi_range_min_value style="display: none" />\
-                    <input type="text" maxlength="1" value="' + range_slider["max"] + '" class="to dual-range-max-value" id="multi-range-slider-max-val-' + multi_range_slider_count + '" readonly  data-csp-input=change_multi_range_max_value style="display: none" />\
+                    <input type="text" maxlength="1" value="' + range_slider["min"] + '" class="from dual-range-min-value" id="multi-range-slider-min-val-' + multi_range_slider_count + '" readonly data-csp-input=change_multi_range_min_value style="display: none" />\
+                    <input type="text" maxlength="1" value="' + range_slider["max"] + '" class="to dual-range-max-value" id="multi-range-slider-max-val-' + multi_range_slider_count + '" readonly data-csp-input=change_multi_range_max_value style="display: none" />\
                 </div>\
                 <div class="easychat-bot-range-min-max-value-wrapper">\
                     <div class="easychat-bot-range-min-value-div">\
@@ -13929,23 +11276,6 @@ function append_selected_multi_range_slider_value(multi_range_slider_id) {
     is_remove_widget = true;
 }
 
-function append_selected_value_into_user_query(element) {
-    activate_query_submit_button();
-    range_count = element.id.split("-")[3];
-    document.getElementById("easychat-range-slider-value-" + range_count).innerHTML = element.value;
-    var user_input = "";
-    easychat_range_slider_list = document.getElementsByClassName("easychat-range-slider");
-    for (var i = 0; i < easychat_range_slider_list.length; i++) {
-        range_slider_element = easychat_range_slider_list[i];
-        user_input += range_slider_element.placeholder + ": " + range_slider_element.value;
-        if (i != easychat_range_slider_list.length - 1) {
-            user_input += ", ";
-        }
-    }
-    edit_user_input_based_on_theme(user_input)
-    is_remove_widget = true;
-    disable_user_input();
-}
 
 /* Form Widget function starts */
 var answers_filled = {};
@@ -13953,7 +11283,7 @@ var answers_filled = {};
 function get_form_dropdown_html(id, options) {
 
     let html =
-        '<select id="' + id + '" class="easychat-form-select-input"  data-csp-change=update_answers_filled data-csp-args=WyIkdGhpcyJd data-type="dropdown_list" >\
+        '<select id="' + id + '" class="easychat-form-select-input" data-csp-change=update_answers_filled data-csp-args=WyIkdGhpcyJd data-type="dropdown_list" >\
     <option selected></option>';
 
     options = options.split('$$$');
@@ -13977,7 +11307,7 @@ function get_form_checkbox_html(id, choices) {
 
         html += '<label for="easychat-check-box-' + id + '-' + j + '">\
                     <div class="checkbox-item">\
-                        <input type="checkbox" class="easychat-check-box cls-'+ id + '"  data-csp-change=onFormCheckBoxClick data-csp-args=WyIkdGhpcyJd id="easychat-check-box-' + id + '-' + j + '"  data-type="checkbox" value=\"' + choice + '\">\
+                        <input type="checkbox" class="easychat-check-box cls-'+ id + '" data-csp-change=onFormCheckBoxClick data-csp-args=WyIkdGhpcyJd id="easychat-check-box-' + id + '-' + j + '"  data-type="checkbox" value=\"' + choice + '\">\
                         <span class="checkbox_btn_choices_span checkbox-choices">'+ choice + '</span>\
                     </div>\
                 </label>'
@@ -13985,7 +11315,7 @@ function get_form_checkbox_html(id, choices) {
 
         // html += '<div style = "width: inherit; padding: 10px 3px 3px 10px; margin: 5px 0px;">\
         //             <label>\
-        //                 <input type="checkbox" class="easychat-check-box ' + id + '" value=\"' + choice + '\"  data-csp-change=update_answers_filled data-csp-args=WyIkdGhpcyJd data-type="checkbox">\
+        //                 <input type="checkbox" class="easychat-check-box ' + id + '" value=\"' + choice + '\" data-csp-change=update_answers_filled data-csp-args=WyIkdGhpcyJd data-type="checkbox">\
         //                 <span style="font-family: \'Silka\', Sans-Serif;"><th style="font-weight:inherit;text-align: left;">' + choice + '</th></span>\
         //             </label>\
         //         </div>';
@@ -14005,14 +11335,14 @@ function get_form_radio_html(id, choices) {
 
         html += '<label for="easychat-radio-' + id + '-' + j + '">\
                     <div class="radio-item-'+ id + '" >\
-                        <input type="radio" class="easychat-radio" name="radio_button-'+ id + '" data-csp-change=handleFormRadio data-csp-args="' + btoa(JSON.stringify(['$this', id])) + '"  data-csp-click=update_answers_filled data-csp-args=WyIkdGhpcyJd data-type="radio"  id="easychat-radio-' + id + '-' + j + '"  value=\"' + choice + '\">\
+                        <input type="radio" class="easychat-radio" name="radio_button-'+ id + '" data-csp-change=handleFormRadio data-csp-args="' + btoa(JSON.stringify(['$this', id])) + '" data-csp-click=update_answers_filled data-csp-args=WyIkdGhpcyJd data-type="radio"  id="easychat-radio-' + id + '-' + j + '"  value=\"' + choice + '\">\
                         <span class="radio_btn_choices_span redio-choices">'+ choice + '</span>\
                     </div>\
                 </label>'
 
         // html += '<div style="width:inherit; padding: 5px 10px 8px 7px">\
         //             <label>\
-        //             <input type="radio" name="radio_button-' + id + '" class="easychat-radio"  data-csp-click=update_answers_filled data-csp-args=WyIkdGhpcyJd value="' + choice + '" data-type="radio">\
+        //             <input type="radio" name="radio_button-' + id + '" class="easychat-radio" data-csp-click=update_answers_filled data-csp-args=WyIkdGhpcyJd value="' + choice + '" data-type="radio">\
         //             <span style="font-family: "Silka", Sans-Serif;"><th style="font-weight:inherit;text-align: left;">' + choice + '</th></span>\
         //             </label>\
         //         </div>'
@@ -14023,23 +11353,6 @@ function get_form_radio_html(id, choices) {
     return html;
 }
 
-function get_form_range_html(id, range) {
-    range = range.split('-');
-
-    let html = '<div class="easychat-range-slider-container">\
-                    <div style="width:100%;display:inline-block;">\
-                        <p> ' + MIN_TEXT + ': ' + range[0] + ', ' + MAX_TEXT + ': ' + range[1] + '</p>\
-                        <p>' + RANGE_TEXT + ': <span id="easychat-range-slider-value-' + id + '"></span></p>\
-                        <div class = "range-slider-div">\
-                            <input class = "range-slider-input easychat-range-slider" type="range" min="' + range[0] + '" max="' + range[1] + '" value="' + range[1] + '"  data-csp-change=update_answers_filled data-csp-args=WyIkdGhpcyJd data-type="range">\
-                        </div>\
-                    </div>\
-                </div>';
-
-    html += '</div>';
-
-    return html;
-}
 
 //single range slider form
 
@@ -14055,7 +11368,7 @@ function get_form_append_single_bot_range_slider(id, range) {
         + SELECT_VALUE_TEXT +
         '</div>\
                                 <div class="easychat-bot-range-slider-area">\
-                                    <input type="range" min="' + range_slider[0] + '" max="' + range_slider[1] + '" value="' + range_slider[0] + '" steps="1" id="easychat-single-range-input-' + id + '" data-csp-change=form_change_single_range_slider_values data-csp-args="' + btoa(JSON.stringify([id])) + '" data-type="range">\
+                                    <input type="range" min="' + range_slider[0] + '" max="' + range_slider[1] + '" value="' + range_slider[1] + '" steps="1" id="easychat-single-range-input-' + id + '" data-csp-change=form_change_single_range_slider_values data-csp-args="' + btoa(JSON.stringify([id])) + '" data-type="range">\
                                     <div id="easychat-bot-slider-output-'+ id + '">' + range_slider[1] + '</div>\
                                 </div>\
                                 <div class="easychat-bot-range-min-max-value-wrapper">\
@@ -14506,18 +11819,6 @@ function check_selected_file(el, id) {
     }
 }
 
-function remove_file_from_form_attachment(el) {
-    el.parentElement.parentElement.previousElementSibling.lastElementChild.firstElementChild.value = "";
-
-    el.parentElement.nextElementSibling.style.display = "none";
-
-    el.parentElement.style.display = "none";
-    el.parentElement.parentElement.previousElementSibling.firstElementChild.style.display = "flex";
-    el.parentElement.parentElement.previousElementSibling.style.display = "block";
-
-    el.parentElement.parentElement.style.cssText += "background-color: unset; padding: 0; box-shadow: unset; border-radius: unset; display: none";
-    el.parentElement.innerHTML = "";
-}
 
 function upload_form_attachment(id) {
     var attachment_data = document.querySelector("#parent-" + id + " input").files[0];
@@ -14579,7 +11880,7 @@ function upload_form_attachment_to_server(uploaded_file, id) {
                 document.querySelector("#parent-" + id + " .easychat-dragdropafterSelect__XPS").style.backgroundColor = BOT_THEME_COLOR;
                 document.querySelector("#parent-" + id + " .easychat-dragdropafterSelect__XPS").style.cssText += "padding: 1em; box-shadow: 1px 1px 6px rgba(0, 0, 0, 0.2); border-radius: 1em;";
                 document.querySelector("#parent-" + id + " .easychat-form-widget-file-alert").style.cssText += "display: flex; font-size: unset; color: black;";
-                document.querySelector("#parent-" + id + " .easychat-form-widget-file-alert").innerHTML = '<span>' + show_file_name + '</span>' + ' <div data-csp-click=form_reset_file_attach data-csp-args="' + btoa(JSON.stringify(['parent-' + id])) + '" class="easychat-dragdropAlertMsgClose__XPS" style="color: ' + BOT_THEME_COLOR + ';">' + get_cross_button_svg_form() + '</div>'
+                document.querySelector("#parent-" + id + " .easychat-form-widget-file-alert").innerHTML = '<span>' + show_file_name + '</span>' + ' <div data-csp-click=form_reset_file_attach data-csp-args="' + btoa(JSON.stringify(["parent-" + id])) + '" class="easychat-dragdropAlertMsgClose__XPS" style="color: ' + BOT_THEME_COLOR + ';">' + get_cross_button_svg_form() + '</div>'
                 document.querySelector("#parent-" + id + " .easychat-dragdropafterSelect__XPS").style.display = "flex";
                 document.querySelector("#parent-" + id + " .easychat-dragdropafterSelect__XPS").style.alignItems = "center";
                 document.querySelector("#parent-" + id + " .easychat-dragdropMsg__XPS").style.display = "none"
@@ -14602,9 +11903,6 @@ function append_create_form_modal(form_name, form_fields_list) {
     widget_form_name = form_name;
     form_fields = form_fields_list;
     $(".easychat-form-container:not(.easychat-widget-disabled)").remove()
-    // Default product forms only — drop stale fields from earlier forms so submit
-    // does not alert "Please fill the form" for inputs that are no longer on screen.
-    answers_filled = {};
     form_fields_length = form_fields_list.length;
     var forms_count = document.getElementsByClassName("easychat-form-container").length;
     if (form_fields_list.length > 0) {
@@ -14641,7 +11939,7 @@ function append_create_form_modal(form_name, form_fields_list) {
                     input_type = "number";
                     pattern = 'pattern="\\d*"';
                 }
-                html += '<input type="' + input_type + '" ' + pattern + '  id="' + id + '" class="easychat-form-input" placeholder="' + form_fields_list[i].placeholder_or_options + '" autocomplete="off"  data-csp-keyup=update_answers_filled data-csp-args=WyIkdGhpcyJd data-type="text_field">\
+                html += '<input type="' + input_type + '" ' + pattern + '  id="' + id + '" class="easychat-form-input" placeholder="' + form_fields_list[i].placeholder_or_options + '" autocomplete="off" data-csp-keyup=update_answers_filled data-csp-args=WyIkdGhpcyJd data-type="text_field">\
                                 </div>\
                 ';
             } else if (form_fields_list[i].input_type == "dropdown_list") {
@@ -14789,10 +12087,6 @@ function append_create_form_modal(form_name, form_fields_list) {
                     allowClear: true,
                     dropdownParent: $('#easychat-form-container-' + forms_count),
                 });
-                // select2 change may not hit CSP delegated native listeners — keep answers_filled in sync
-                $('#' + dropdown_ids[i]).on("change", function () {
-                    update_answers_filled(this);
-                });
                 if (EASYCHAT_BOT_THEME == "theme_1" || EASYCHAT_BOT_THEME == "theme_2") {
                     $('#' + dropdown_ids[i]).on("select2:open", function(event) {
                         $('input.select2-search__field').attr('placeholder', SEARCH_TEXT);
@@ -14923,78 +12217,17 @@ function remove_form_from_container() {
     }
 }
 
-function contain_invalid_html_input(val){
-    return /[<>]/.test(val.toString());
-}
-
-// Sync default product-form field values from the live DOM into answers_filled.
-// Covers autofill / select2 / missed keyup so submit does not false-alert FILL_FORM_TEXT.
-// Does not apply to custom login / RD / FD forms (those use their own validators).
-function sync_answers_filled_from_form_dom(form_id) {
-    var prefix = "parent-input-" + form_id + "_";
-    for (var id in answers_filled) {
-        if (String(id).indexOf(prefix) !== 0) {
-            continue;
-        }
-        var parent = document.getElementById(id);
-        if (!parent || !answers_filled[id]) {
-            continue;
-        }
-        var type = answers_filled[id].type;
-        try {
-            if (type == "text_field") {
-                var textInput = parent.querySelector("input.easychat-form-input");
-                if (textInput) {
-                    answers_filled[id].value = textInput.value;
-                }
-            } else if (type == "dropdown_list") {
-                var selectInput = parent.querySelector("select.easychat-form-select-input");
-                if (selectInput) {
-                    answers_filled[id].value = selectInput.value;
-                }
-            } else if (type == "radio") {
-                var checkedRadio = parent.querySelector("input.easychat-radio:checked");
-                answers_filled[id].value = checkedRadio ? checkedRadio.value : undefined;
-            } else if (type == "checkbox") {
-                var checkedBoxes = parent.querySelectorAll("input.easychat-check-box:checked, input[type='checkbox']:checked");
-                var vals = [];
-                for (var c = 0; c < checkedBoxes.length; c++) {
-                    vals.push(checkedBoxes[c].value);
-                }
-                answers_filled[id].value = vals;
-            } else if (type == "phone_number") {
-                var phoneInput = parent.querySelector("input[data-type='phone_number_field'], input.country_phone_number_input, input[id^='country_phone_number']");
-                if (phoneInput) {
-                    update_answers_filled(phoneInput);
-                }
-            }
-        } catch (syncErr) { }
-    }
-}
-
-
 function submit_form_confirmation(form_id) {
 
     var error_elem = document.querySelector("#easychat-form-container-" + form_id + "  .easychat-form-error-div-wrapper");
     error_elem.style.display = "none";
     var error_text = ""
-    var form_field_prefix = "parent-input-" + form_id + "_";
-    sync_answers_filled_from_form_dom(form_id);
     for (id in answers_filled) {
-        // Only validate fields for this default product form instance
-        if (String(id).indexOf(form_field_prefix) !== 0) {
-            continue;
-        }
         let value = answers_filled[id]['value'];
         if (value == undefined) { }
         else {
             if (answers_filled[id]['type'] == 'text_field') {
-                console.log("input", value);
-                if (contain_invalid_html_input(value)){
-                    console.log("invalid input", value);
-                    error_text = "Please enter values containing only letters, numbers and allowed special characters (. , ! ? - ' : ; ( ) / & @ % + '#')."
-                }
-                else if (answers_filled[id]['validator'] == '6digitotp_validator') {
+                if (answers_filled[id]['validator'] == '6digitotp_validator') {
                     let isnum = /^\d+$/.test(value);
                     if (!isnum || value.length != 6) {
                         error_text = OTP_SIX_DIGIT_ERROR_TEXT
@@ -15017,15 +12250,10 @@ function submit_form_confirmation(form_id) {
                     }
                 }
                 else if (answers_filled[id]['validator'] == 'name_validator') {
-                    
-                    var regex_custom = /[a-zA-Z][a-zA-Z ]+/; ///^[a-zA-Z]{2,30}$/;
-                    if (!regex_custom.test(value)){ 
+
+                    if (validate_name(value) == false) {
                         error_text = NAME_ERROR_TEXT
                     }
-                    
-                    // if (validate_name(value) == false) {
-                    //     error_text = NAME_ERROR_TEXT
-                    // }
                 }
                 else if (answers_filled[id]['validator'] == 'mobile_validator') {
                     if (!validate_phone_number(value)) {
@@ -15161,21 +12389,6 @@ function show_bot_typing_loader() {
     }
 }
 
-function show_start_bot_loader() {
-    if (EASYCHAT_BOT_THEME == "theme_1") {
-        $("#easychat-chat-container").append('<div class="spinner" id="div-bot-start-loader" style="display: block;">\
-                                                                            <div class="bounce1"></div>\
-                                                                            <div class="bounce2"></div>\
-                                                                            <div class="bounce3"></div>\
-                                                                        </div>')
-    } else {
-        $("#easychat-chat-container").append('<div style="width:100%;float:left;padding-left:28%;padding-top:46%" id="div-bot-start-loader"><img src="' + EASYCHAT_IMG_PATH + 'preloader.svg" style="height:12em;"></div>');
-    }
-}
-
-function hide_start_bot_loader() {
-    document.getElementById("div-bot-start-loader").remove();
-}
 
 function increase_brightness(hex, percent) {
     // strip the leading # if it's there
@@ -15343,14 +12556,7 @@ function send_message_to_server(message, userid, bot_id, bot_name, channel_param
         return;
     }
 
-    // session_id = get_easychat_prev_session_id_from_cookies()
-    
-    // if(is_bot_started){
-    //     session_id = ''
-    //     clear_userData();
-    // } else{
-    //     session_id = session_id
-    // }
+    session_id = get_easychat_prev_session_id_from_cookies()
 
     user_id = get_easychat_user_id();
 
@@ -15414,7 +12620,13 @@ function send_message_to_server(message, userid, bot_id, bot_name, channel_param
         }
     }
     if (embed_meta_data != "" && embed_meta_data != null && embed_meta_data != undefined) {
-        embed_meta_data_decrypted = custom_decrypt(embed_meta_data)
+        // Query-string meta may use compact legacy (theme4 nginx header limit);
+        // XHR transport never accepts KEY.CIPHERTEXT.IV.
+        if (window.EasyChatPayloadCrypto && typeof window.EasyChatPayloadCrypto.decryptEmbedQueryValue === "function") {
+            embed_meta_data_decrypted = window.EasyChatPayloadCrypto.decryptEmbedQueryValue(embed_meta_data);
+        } else {
+            embed_meta_data_decrypted = custom_decrypt(embed_meta_data);
+        }
         embed_meta_data_decrypted = JSON.parse(embed_meta_data_decrypted)
         try {
             data = Object.assign({}, data, embed_meta_data_decrypted);
@@ -15433,10 +12645,7 @@ function send_message_to_server(message, userid, bot_id, bot_name, channel_param
         selected_language = "en"
     }
 
-    var requestId = crypto.randomUUID()
-
     var json_string = JSON.stringify({
-        requestId: requestId,
         query_token_id: query_token_id,
         message: message,
         user_id: userid,
@@ -15506,18 +12715,6 @@ function send_message_to_server(message, userid, bot_id, bot_name, channel_param
             response = JSON.parse(this.responseText);
             response = custom_decrypt(response)
             response = JSON.parse(response);
-
-
-            if(response.requestId !== requestId){
-                console.error("Request response validation failed" , requestId , "Response Request ID" , response.requestId)
-                hide_bot_typing_loader();
-                enable_user_input();
-                global_file_name = "";
-                current_request_xhttp = null;
-                return; 
-
-            }
-
 
             if (response.status_code == '200') {
                 if (global_file_name[0] != "" && global_file_name[0] != undefined) {
@@ -15733,7 +12930,6 @@ function append_bot_prev_session_response(response, message_sent) {
     reset_size_of_text_field(message_list.length);
 
 
-
     if (easy_search_results != null && easy_search_results != undefined && easy_search_results.length > 0) {
 
         append_bot_slider_cards(easy_search_results);
@@ -15788,98 +12984,6 @@ function append_user_prev_session_response(user_msg, attached_file_src, attached
         append_user_attachment_preview(attached_file_name, attached_file_src, attached_file_src)
     }
 
-}
-
-function getPrevSessionHistory(prev_session_id, speech_welcome_message, is_text_to_speech_required) {
-    var json_string = JSON.stringify({
-        session_id: prev_session_id,
-        bot_id: bot_id
-    });
-    json_string = encrypt_variable(json_string);
-    json_string = encodeURIComponent(json_string);
-
-    var xhttp = new XMLHttpRequest();
-    var params = 'json_string=' + json_string
-    xhttp.open("POST", "/chat/get-previous-session-data/", true);
-    xhttp.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
-    xhttp.onreadystatechange = function () {
-        if (this.readyState == 4 && this.status == 200) {
-            response = JSON.parse(this.responseText);
-            response = custom_decrypt(response)
-            response = JSON.parse(response);
-
-            if (response['status'] == 200) {
-
-                is_previous_chat_history_required = response["is_previous_chat_history_required"]
-
-                if (!is_previous_chat_history_required) {
-                    return
-                }
-
-                is_first_query = false
-                response_objs = response["prev_session_response"]
-                if (response_objs.length > 0) {
-                    remove_banner_based_on_theme();
-                    is_conversaion_started = true
-                } else if(is_text_to_speech_required){
-                    
-                    text_to_speech(speech_welcome_message)
-                }
-                
-
-                for (var i = 0; i < response_objs.length; i++) {
-
-                    user_msg = response_objs[i]['message_received']
-
-                    bot_resp = response_objs[i]['response_json']
-                    message_sent = response_objs[i]['message_sent']
-                    user_attached_file_src = response_objs[i]["attached_file_src"]
-                    user_attached_file_name = response_objs[i]["attached_file_name"]
-                    last_spoken_language = response_objs[i]['selected_language']
-            
-                    append_user_prev_session_response(user_msg, user_attached_file_src, user_attached_file_name)
-
-                    append_bot_prev_session_response(bot_resp, message_sent);
-
-                }
-
-                if (response_objs.length > 0 && is_text_to_speech_required) { 
-                    text_to_speech(message_sent, last_spoken_language)
-                }
-
-            }
-            scroll_to_bottom();
-            enable_bot_footer();
-            enable_sticky_div();
-        }
-    }
-    xhttp.send(params);
-}
-
-function default_bot_color(bot_id) {
-    var json_string = JSON.stringify({
-        bot_id: bot_id,
-    });
-    json_string = encrypt_variable(json_string);
-    json_string = encodeURIComponent(json_string);
-
-    var xhttp = new XMLHttpRequest();
-    var params = "json_string=" + json_string;
-    xhttp.open("POST", "/chat/get-bot-message-image/", true);
-    xhttp.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
-    xhttp.onload = function () {
-        if (this.status == 200) {
-            response = JSON.parse(this.responseText);
-            response = custom_decrypt(response)
-            response = JSON.parse(response);
-            BOT_THEME_COLOR = "#" + response.bot_theme_color
-            document.getElementById("easychat-navbar-wrapper").style.backgroundColor = BOT_THEME_COLOR;
-            document.getElementById("user_input").style.borderColor = BOT_THEME_COLOR;
-            document.getElementById("model-feedback-header").style.color = BOT_THEME_COLOR;
-            document.getElementById("img-scroll-to-bottom").style.color = BOT_THEME_COLOR;
-        }
-    }
-    xhttp.send(params);
 }
 
 function custom_button_change(x) {
@@ -16109,14 +13213,14 @@ function append_quick_menu_items(quick_items) {
 
             if (quick_items[i][5] == "nil") {
 
-                quick_menu_html += '<div class="quick-link-card" data-csp-click=send_user_input data-csp-args="' + btoa(JSON.stringify([quick_items[i][4]])) + '">\
+                quick_menu_html += '<div class="quick-link-card" data-csp-click=send_user_input data-csp-args="' + btoa(JSON.stringify([quick_items[i]])) + '">\
                 <div class="quick-link-card-image-div"> <img class="quick-link-card-img" src="'+ quick_items[i][2] + '"> </div>\
                 <div class="quick-link-card-title" style="cursor: pointer;"><span>'+ quick_items[i][3] + '</span></div>\
                 </div>'
 
             }
             else {
-                quick_menu_html += '<div class="quick-link-card" data-csp-click=csp_open_url data-csp-url="' + quick_items[i][5] + '">\
+                quick_menu_html += '<div class="quick-link-card" data-csp-click=csp_open_url data-csp-args="' + btoa(JSON.stringify([quick_items[i]])) + '">\
                                 <div class="quick-link-card-image-div"> <img class="quick-link-card-img" style="height:40px;" src="'+ quick_items[i][2] + '"> </div>\
                                 <div class="quick-link-card-title" style="cursor: pointer;"><span>'+ quick_items[i][3] + '</span></div>\
                                 </div>'
@@ -16302,30 +13406,30 @@ function append_sticky_intents(sticky_intents_list) {
         var html = "";
         if (EASYCHAT_BOT_THEME == "theme_1") {
             html = '<div id="sticky-div" class="sticky-div-wrapper">'
-            html += '<button class="arrow-button-left"  data-csp-click=sticky_scroll_backward style="border: none;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
+            html += '<button class="arrow-button-left" data-csp-click=sticky_scroll_backward style="border: none;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
 <path d="M0 0H18C21.3137 0 24 2.68629 24 6V18C24 21.3137 21.3137 24 18 24H0V0Z" fill=""/>\
 <path fill-rule="evenodd" clip-rule="evenodd" d="M15.7071 4.29289C16.0976 4.68342 16.0976 5.31658 15.7071 5.70711L9.41421 12L15.7071 18.2929C16.0976 18.6834 16.0976 19.3166 15.7071 19.7071C15.3166 20.0976 14.6834 20.0976 14.2929 19.7071L7.29289 12.7071C6.90237 12.3166 6.90237 11.6834 7.29289 11.2929L14.2929 4.29289C14.6834 3.90237 15.3166 3.90237 15.7071 4.29289Z" fill=' + sticky_intent_arrow_color + '>\
 </svg></button>'
             for (var i = 0; i < sticky_intents_list.length; i++) {
                 let clean_intent_name = sticky_intents_list[i].name.split("'").join("\\"+"'");
-                html += '<button class="button_sticky" data-csp-click=send_sticky_message data-csp-args="' + btoa(JSON.stringify([clean_intent_name, sticky_intents_list[i].id])) + '" style="color:' + BOT_THEME_COLOR + ';font-size:15px;">' + sticky_intents_list[i].name + '</button>&nbsp;&nbsp;&nbsp;&nbsp;'
+                html += '<button class="button_sticky" data-csp-click=send_sticky_message data-csp-args="' + btoa(JSON.stringify([clean_intent_name, sticky_intents_list[i]])) + '" style="color:' + BOT_THEME_COLOR + ';font-size:15px;">' + sticky_intents_list[i].name + '</button>&nbsp;&nbsp;&nbsp;&nbsp;'
             }
-            html += '<button class="arrow-button-right"  data-csp-click=sticky_scroll_forward style="border: none;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
+            html += '<button class="arrow-button-right" data-csp-click=sticky_scroll_forward style="border: none;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
             <path d="M24 0H6C2.68629 0 0 2.68629 0 6V18C0 21.3137 2.68629 24 6 24H24V0Z" fill=""/>\
             <path fill-rule="evenodd" clip-rule="evenodd" d="M8.2929 4.29289C7.9024 4.68342 7.9024 5.31658 8.2929 5.70711L14.5858 12L8.2929 18.2929C7.9024 18.6834 7.9024 19.3166 8.2929 19.7071C8.6834 20.0976 9.3166 20.0976 9.7071 19.7071L16.7071 12.7071C17.0976 12.3166 17.0976 11.6834 16.7071 11.2929L9.7071 4.29289C9.3166 3.90237 8.6834 3.90237 8.2929 4.29289Z" fill=' + sticky_intent_arrow_color + '>\
             </svg></button>'
             html += '</div>'
         } else {
             html = '<div id="sticky-div" class="sticky-div-wrapper">'
-            html += '<button class="arrow-button-left"  data-csp-click=sticky_scroll_backward style="border: none;"><svg width="24" height="35" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
+            html += '<button class="arrow-button-left" data-csp-click=sticky_scroll_backward style="border: none;"><svg width="24" height="35" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
 <path d="M0 0H18C21.3137 0 24 2.68629 24 6V18C24 21.3137 21.3137 24 18 24H0V0Z" fill=""/>\
 <path fill-rule="evenodd" clip-rule="evenodd" d="M15.7071 4.29289C16.0976 4.68342 16.0976 5.31658 15.7071 5.70711L9.41421 12L15.7071 18.2929C16.0976 18.6834 16.0976 19.3166 15.7071 19.7071C15.3166 20.0976 14.6834 20.0976 14.2929 19.7071L7.29289 12.7071C6.90237 12.3166 6.90237 11.6834 7.29289 11.2929L14.2929 4.29289C14.6834 3.90237 15.3166 3.90237 15.7071 4.29289Z" fill=' + sticky_intent_arrow_color + '>\
 </svg></button>'
             for (var i = 0; i < sticky_intents_list.length; i++) {
                 let clean_intent_name = sticky_intents_list[i].name.split("'").join("\\"+"'");
-                html += '<button class="button_sticky" data-csp-click=send_sticky_message data-csp-args="' + btoa(JSON.stringify([clean_intent_name, sticky_intents_list[i].id])) + '" style="color:' + BOT_THEME_COLOR + ';font-size:15px;border-radius: 10px;">' + sticky_intents_list[i].name + '</button>&nbsp;&nbsp;&nbsp;&nbsp;'
+                html += '<button class="button_sticky" data-csp-click=send_sticky_message data-csp-args="' + btoa(JSON.stringify([clean_intent_name, sticky_intents_list[i]])) + '" style="color:' + BOT_THEME_COLOR + ';font-size:15px;border-radius: 10px;">' + sticky_intents_list[i].name + '</button>&nbsp;&nbsp;&nbsp;&nbsp;'
             }
-            html += '<button class="arrow-button-right"  data-csp-click=sticky_scroll_forward style="border: none;"><svg width="24" height="35" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
+            html += '<button class="arrow-button-right" data-csp-click=sticky_scroll_forward style="border: none;"><svg width="24" height="35" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
 <path d="M24 0H6C2.68629 0 0 2.68629 0 6V18C0 21.3137 2.68629 24 6 24H24V0Z" fill=""/>\
 <path fill-rule="evenodd" clip-rule="evenodd" d="M8.2929 4.29289C7.9024 4.68342 7.9024 5.31658 8.2929 5.70711L14.5858 12L8.2929 18.2929C7.9024 18.6834 7.9024 19.3166 8.2929 19.7071C8.6834 20.0976 9.3166 20.0976 9.7071 19.7071L16.7071 12.7071C17.0976 12.3166 17.0976 11.6834 16.7071 11.2929L9.7071 4.29289C9.3166 3.90237 8.6834 3.90237 8.2929 4.29289Z" fill=' + sticky_intent_arrow_color + '>\
 </svg></button>'
@@ -16441,14 +13545,14 @@ function append_sticky_intents_menu(sticky_intents_list_menu) {
 
         if (EASYCHAT_BOT_THEME == "theme_2") {
 
-            html = '<div  data-csp-click=display_sticky_menu_items><div class="easychat-sticky-menu">\
+            html = '<div data-csp-click=display_sticky_menu_items><div class="easychat-sticky-menu">\
                             <div>' + MENU_TEXT + '</div>\
                             <div id="arrow_up" class="arrow_up" style="display:block">'+ arrow_up_svg + '</div>\
                             <div id="arrow_down" class="arrow_up" style="display:none;">'+ arrow_down_svg + '</div>\
                         </div><div class = "easychat-sticky-menu-items" id="easychat_sticky_menu_items">';
 
         } else {
-            html = '<div  data-csp-click=display_sticky_menu_items><div class="easychat-sticky-menu">\
+            html = '<div data-csp-click=display_sticky_menu_items><div class="easychat-sticky-menu">\
                             <div style="color: #4d4d4d; font-size: 17px">' + MENU_TEXT + '</div>\
                             <div id="arrow_up" class="arrow_up" style="margin-right:3%;display:block"><img src="' + EASYCHAT_IMG_PATH + 'arrow_up_sticky.svg"></div>\
                             <div id="arrow_down" class="arrow_up" style="margin-right:3%;display:none;"><img src="' + EASYCHAT_IMG_PATH + 'arrow_down_sticky.svg"></div>\
@@ -16538,19 +13642,12 @@ function add_welcome_message_response_for_welcome_screen(welcome_message) {
 }
 
 
-
-var _append_welcome_inflight = false;
-
 function append_welcome_message(bot_id, bot_name, is_livechat_ended=false) {
 //  theme 3 does not need to show typing loader for welcome message
     if (EASYCHAT_BOT_THEME != "theme_3" && EASYCHAT_BOT_THEME != "theme_4") {
         show_bot_typing_loader();
     }
 
-    if (_append_welcome_inflight) {
-        return;
-    }
-    _append_welcome_inflight = true;
 
     session_id = get_easychat_prev_session_id_from_cookies()
 
@@ -16576,38 +13673,15 @@ function append_welcome_message(bot_id, bot_name, is_livechat_ended=false) {
         bot_web_page: decodeURIComponent(url_parameters["easychat_window_location"]),
         web_page_source: decodeURIComponent(url_parameters["web_page_source"])
     });
-    try {
-        json_string = encrypt_variable(json_string);
-    } catch (encErr) {
-        _append_welcome_inflight = false;
-        if (typeof console !== "undefined" && console.warn) {
-            console.warn("append_welcome_message encrypt failed", encErr);
-        }
-        try { $('#botloader').hide(); } catch (hideErr) {}
-        try { alert("Secure encryption unavailable. Please refresh the page."); } catch (alertErr) {}
-        return;
-    }
+    json_string = encrypt_variable(json_string);
     json_string = encodeURIComponent(json_string);
 
     var xhttp = new XMLHttpRequest();
     var params = 'json_string=' + json_string
     xhttp.open("POST", "/chat/get-channel-details/", true);
     xhttp.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
-    xhttp.onerror = function () {
-        _append_welcome_inflight = false;
-        try { $('#botloader').hide(); } catch (hideErr) {}
-    };
     xhttp.onload = function () {
-        if (this.status != 200) {
-            _append_welcome_inflight = false;
-            if (typeof console !== "undefined" && console.warn) {
-                console.warn("get-channel-details failed", this.status);
-            }
-            try { $('#botloader').hide(); } catch (hideErr) {}
-            return;
-        }
         if (this.status == 200) {
-            try {
             response = JSON.parse(this.responseText);
             response = custom_decrypt(response)
             response = JSON.parse(response);
@@ -16791,11 +13865,8 @@ function append_welcome_message(bot_id, bot_name, is_livechat_ended=false) {
             }
 
             speech_welcome_message = response['speech_welcome_message']
-            if (easychat_prev_session_id != "") {
-
-                //getPrevSessionHistory(easychat_prev_session_id, speech_welcome_message, is_text_to_speech_required);
-
-            } else if (is_text_to_speech_required) {
+            // CB-002: getPrevSessionHistory removed (get-previous-session-data disabled)
+            if (is_text_to_speech_required) {
                 text_to_speech(speech_welcome_message); 
             }
 
@@ -16857,14 +13928,6 @@ function append_welcome_message(bot_id, bot_name, is_livechat_ended=false) {
             if (external_trigger_intent_info != null && external_trigger_intent_info != undefined && external_trigger_intent_info != "" && external_trigger_intent_info != "INTENT_INFO") {
                 trigger_external_intent(external_trigger_intent_info);
                 external_trigger_intent_info = "INTENT_INFO";
-            }
-            } catch (welcomeErr) {
-                if (typeof console !== "undefined" && console.error) {
-                    console.error("append_welcome_message handler failed", welcomeErr);
-                }
-                try { $('#botloader').hide(); } catch (hideErr) {}
-            } finally {
-                _append_welcome_inflight = false;
             }
         }
     }
@@ -16949,7 +14012,6 @@ function edit_user_input_based_on_theme_android(user_input) {
     deactivate_mic_android()
     activate_query_submit_button()
 }
-
 
 
 function edit_user_input_based_on_theme(user_input) {
@@ -17044,8 +14106,8 @@ document.onkeyup = function (e) {
 function confirm_do_not_disturb() {
     append_bot_text_response(DO_NOT_DISTURB_CONFIRMATION_TEXT);
     var choices_html = '<div class="easychat-choices-wrapper">';
-    choices_html += '<button class="easychat-choices"  data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd  data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid ' + BOT_THEME_COLOR + ';color: ' + BOT_THEME_COLOR + '\" value="Yes"  data-csp-click=disable_form_assist data-csp-args=WyIkdGhpcyJd>' + YES + '</button>';
-    choices_html += '<button class="easychat-choices"  data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd  data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid ' + BOT_THEME_COLOR + ';color: ' + BOT_THEME_COLOR + '\" value="No"  data-csp-click=nothing_form_assist data-csp-args=WyIkdGhpcyJd>' + NO + '</button>';
+    choices_html += '<button class="easychat-choices" data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid ' + BOT_THEME_COLOR + ';color: ' + BOT_THEME_COLOR + '\" value="Yes" data-csp-click=disable_form_assist data-csp-args=WyIkdGhpcyJd>' + YES + '</button>';
+    choices_html += '<button class="easychat-choices" data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid ' + BOT_THEME_COLOR + ';color: ' + BOT_THEME_COLOR + '\" value="No" data-csp-click=nothing_form_assist data-csp-args=WyIkdGhpcyJd>' + NO + '</button>';
     choices_html += "</div>";
     $("#easychat-chat-container").append(choices_html);
 }
@@ -17561,7 +14623,7 @@ function autocomplete(inp, arr, word_mapper_list) {
                 if (data.id == 'search_res') {
                     add_suggestions_html(data.value)
                 }else if(data.id == 'check_and_update_suggestion_list'){
-                    check_and_get_suggestions_in_index_db()   
+                    hx4sync()   
                 }
             }
         }
@@ -17620,7 +14682,7 @@ function autocomplete(inp, arr, word_mapper_list) {
 
                 if (!is_web_worker_supported) {
                     if(!fuzzyhound.source){
-                        check_and_get_suggestions_in_index_db()
+                        hx4sync()
                         initalize_fuzzy_search()
                     }
                     fuzzyhound.search(val)
@@ -17631,7 +14693,7 @@ function autocomplete(inp, arr, word_mapper_list) {
                 }
 
                 for (var i = 0; i < results_fuzzy.length; i++) {
-                    if (already_added_keys.indexOf(results_fuzzy[i]["_item"]["value"].toLowerCase()) == -1 && results_fuzzy[i]["_score"] >= 9.5) {
+                    if (already_added_keys.indexOf(results_fuzzy[i]["_item"]["value"].toLowerCase()) == -1 && results_fuzzy[i]["_score"] >= 7) {
                         already_added_keys.push(results_fuzzy[i]["_item"]["value"].toLowerCase())
                         count += 1;
                         if (count >= 6) {
@@ -18014,7 +15076,7 @@ function custom_autocomplete(inp, arr) {
 }
 
 function initalize_fuzzy_search(){
-    fuzzyhound = new FuzzySearch({ output_limit: 30, output_map: "alias" });
+    fuzzyhound = new FuzzySearch({ output_limit: 20, output_map: "alias" });
     fuzzyhound.setOptions({
         source: suggestion_list,
         keys: ["key"],
@@ -18034,9 +15096,9 @@ function get_suggestion_list(bot_id, bot_name) {
                 id: 'initialize',
             }))
         } else {
-            open_local_db();
+            hx4open();
             if(suggestion_list.length == 0){
-                check_and_get_suggestions_in_index_db()
+                hx4sync()
             }
             initalize_fuzzy_search()
 
@@ -18066,7 +15128,6 @@ function get_suggestion_list(bot_id, bot_name) {
         autocomplete(document.getElementById("user_input"), suggestion_list, word_mapper_list);
     }
 }
-
 
 
 window.onresize = function () {
@@ -18324,11 +15385,11 @@ function add_banner_for_theme_three(welcome_banner_list) {
         }
         img_id = i + 1
         if (welcome_banner_list[i]["action_type"] == "1") {
-            html += '<img wb_id="' + welcome_banner_list[i]["welcome_banner_id"] + '" action_type="' + welcome_banner_list[i]["action_type"] + '" vlink="' + welcome_banner_list[i]["redirection_url"] + '"  data-csp-click=open_link_banner data-csp-args=WyIkdGhpcyJd src="' + welcome_banner_list[i]["image_url"] + ' "style="border-radius: 8px;cursor:pointer" alt="welcome img" >'
+            html += '<img wb_id="' + welcome_banner_list[i]["welcome_banner_id"] + '" action_type="' + welcome_banner_list[i]["action_type"] + '" vlink="' + welcome_banner_list[i]["redirection_url"] + '" data-csp-click=open_link_banner data-csp-args=WyIkdGhpcyJd src="' + welcome_banner_list[i]["image_url"] + ' "style="border-radius: 8px;cursor:pointer" alt="welcome img" >'
         } else if (welcome_banner_list[i]["action_type"] == "2") {
-            html += '<img wb_id="' + welcome_banner_list[i]["welcome_banner_id"] + '" action_type="' + welcome_banner_list[i]["action_type"] + '" intent_name="' + welcome_banner_list[i]["intent_name"] + '"  data-csp-click=open_link_banner data-csp-args=WyIkdGhpcyJd src="' + welcome_banner_list[i]["image_url"] + ' "style="border-radius: 8px;cursor:pointer" alt="welcome img" >'
+            html += '<img wb_id="' + welcome_banner_list[i]["welcome_banner_id"] + '" action_type="' + welcome_banner_list[i]["action_type"] + '" intent_name="' + welcome_banner_list[i]["intent_name"] + '" data-csp-click=open_link_banner data-csp-args=WyIkdGhpcyJd src="' + welcome_banner_list[i]["image_url"] + ' "style="border-radius: 8px;cursor:pointer" alt="welcome img" >'
         } else {
-            html += '<img wb_id="' + welcome_banner_list[i]["welcome_banner_id"] + '" action_type="' + welcome_banner_list[i]["action_type"] + '" vlink="' + welcome_banner_list[i]["redirection_url"] + '" intent_name="' + welcome_banner_list[i]["intent_pk"] + '"  data-csp-click=open_link_banner data-csp-args=WyIkdGhpcyJd src="' + welcome_banner_list[i]["image_url"] + ' "style="border-radius: 8px;cursor:pointer" alt="welcome img" >'
+            html += '<img wb_id="' + welcome_banner_list[i]["welcome_banner_id"] + '" action_type="' + welcome_banner_list[i]["action_type"] + '" vlink="' + welcome_banner_list[i]["redirection_url"] + '" intent_name="' + welcome_banner_list[i]["intent_pk"] + '" data-csp-click=open_link_banner data-csp-args=WyIkdGhpcyJd src="' + welcome_banner_list[i]["image_url"] + ' "style="border-radius: 8px;cursor:pointer" alt="welcome img" >'
         }
         html += '</li>'
     }
@@ -18391,22 +15452,22 @@ function add_banner_based_on_theme(welcome_banner_list, is_automatic_carousel_en
 
 function add_banner(welcome_banner_list) {
 
-    html = '<div class="galleryContainer"><div class="slideShowContainer"  data-csp-touchend=welcome_banner_scroll_mobile data-csp-args=WyIkZXZlbnQiXQ==  data-csp-touchstart=handle_first_mobile_touch data-csp-args=WyIkZXZlbnQiXQ== style="touch-action: none;">';
-    html += '<div  data-csp-click=move_gallary_slides data-csp-args=Wy0xXQ== class="nextPrevBtn leftArrow"><span class="arrow arrowLeft"></span></div>';
+    html = '<div class="galleryContainer"><div class="slideShowContainer" data-csp-touchend=welcome_banner_scroll_mobile data-csp-args=WyIkZXZlbnQiXQ== data-csp-touchstart=handle_first_mobile_touch data-csp-args=WyIkZXZlbnQiXQ== style="touch-action: none;">';
+    html += '<div data-csp-click=move_gallary_slides data-csp-args=Wy0xXQ== class="nextPrevBtn leftArrow"><span class="arrow arrowLeft"></span></div>';
 
     if (welcome_banner_list.length > 1) {
-        html += '<div  data-csp-click=move_gallary_slides data-csp-args=WzFd class="nextPrevBtn rightArrow"><span class="arrow arrowRight"></span></div>';
+        html += '<div data-csp-click=move_gallary_slides data-csp-args=WzFd class="nextPrevBtn rightArrow"><span class="arrow arrowRight"></span></div>';
     }
 
     for (var i = 0; i < welcome_banner_list.length; i++) {
 
         html += '<div style="cursor: pointer;" class="GallarySlidesimageHolder">';
         if (welcome_banner_list[i]["action_type"] == "1") {
-            html += '<img wb_id="' + welcome_banner_list[i]["welcome_banner_id"] + '" action_type="' + welcome_banner_list[i]["action_type"] + '" vlink="' + welcome_banner_list[i]["redirection_url"] + '"  data-csp-click=open_link_banner data-csp-args=WyIkdGhpcyJd src="' + welcome_banner_list[i]["image_url"] + '"></div>'
+            html += '<img wb_id="' + welcome_banner_list[i]["welcome_banner_id"] + '" action_type="' + welcome_banner_list[i]["action_type"] + '" vlink="' + welcome_banner_list[i]["redirection_url"] + '" data-csp-click=open_link_banner data-csp-args=WyIkdGhpcyJd src="' + welcome_banner_list[i]["image_url"] + '"></div>'
         } else if (welcome_banner_list[i]["action_type"] == "2") {
-            html += '<img wb_id="' + welcome_banner_list[i]["welcome_banner_id"] + '" action_type="' + welcome_banner_list[i]["action_type"] + '" intent_name="' + welcome_banner_list[i]["intent_name"] + '"  data-csp-click=open_link_banner data-csp-args=WyIkdGhpcyJd src="' + welcome_banner_list[i]["image_url"] + '"></div>'
+            html += '<img wb_id="' + welcome_banner_list[i]["welcome_banner_id"] + '" action_type="' + welcome_banner_list[i]["action_type"] + '" intent_name="' + welcome_banner_list[i]["intent_name"] + '" data-csp-click=open_link_banner data-csp-args=WyIkdGhpcyJd src="' + welcome_banner_list[i]["image_url"] + '"></div>'
         } else {
-            html += '<img wb_id="' + welcome_banner_list[i]["welcome_banner_id"] + '" action_type="' + welcome_banner_list[i]["action_type"] + '" vlink="' + welcome_banner_list[i]["redirection_url"] + '" intent_name="' + welcome_banner_list[i]["intent_pk"] + '"  data-csp-click=open_link_banner data-csp-args=WyIkdGhpcyJd src="' + welcome_banner_list[i]["image_url"] + '"></div>'
+            html += '<img wb_id="' + welcome_banner_list[i]["welcome_banner_id"] + '" action_type="' + welcome_banner_list[i]["action_type"] + '" vlink="' + welcome_banner_list[i]["redirection_url"] + '" intent_name="' + welcome_banner_list[i]["intent_pk"] + '" data-csp-click=open_link_banner data-csp-args=WyIkdGhpcyJd src="' + welcome_banner_list[i]["image_url"] + '"></div>'
         }
     }
 
@@ -18695,20 +15756,6 @@ function handle_first_mobile_touch(event) {
     x_down_banner = event.changedTouches[0].screenX;
 }
 
-function card_scroll_mobile(event) {
-    var x_up_banner = event.changedTouches[0].screenX;
-    var x_diff_banner = x_down_banner - x_up_banner;
-    var el;
-    if (x_diff_banner > 0) {
-        n = 1;
-        el = document.getElementsByClassName('next-image-video')[0];
-    }
-    else {
-        n = -1;
-        el = document.getElementsByClassName('prev-image-video')[0];
-    }
-    plusImageSlides(n, el);
-}
 
 function move_gallary_slides(n) {
     if (is_automatic_carousel_enabled) {
@@ -19251,7 +16298,6 @@ document.addEventListener("visibilitychange", function () {
 }, false);
 
 
-
 function open_close_header_menu_in_mobile(event) {
     event.stopPropagation();
     event.preventDefault();
@@ -19312,41 +16358,13 @@ function detectIEEdge() {
 
 // ############## Cobrowsing Integration Start ####################
 
-function screenshare_with_agent(element) {
-    element.innerHTML = "Connecting...";
-    document.getElementById("connect-agent-status-error-message").innerHTML = "";
-    var full_name = document.getElementById("connect-agent-name").value;
-    var mobile_number = document.getElementById("connect-agent-phone").value;
-    var regName = /^[a-zA-Z]+ [a-zA-Z]+$/;
-    var regMob = /^[6-9]{1}[0-9]{9}$/;
-
-    if (!regName.test(full_name)) {
-        document.getElementById("connect-agent-status-error-message").innerHTML = "Please enter full name";
-        return;
-    }
-
-    if (!regMob.test(mobile_number)) {
-        document.getElementById("connect-agent-status-error-message").innerHTML = "Please enter valid 10-digit mobile number";
-        return;
-    }
-
-    parent.postMessage({
-        event_id: 'connect-with-agent',
-        data: {
-            "full_name": full_name,
-            "mobile_number": mobile_number
-        }
-    }, "*");
-
-    document.getElementById("modal-connect-with-agent").style.display = "none";
-}
 
 // function append_connect_with_agent(){
 //     var recommendations_html = '<div class="easychat-recommendation-wrapper" align="left">';
 //     if(window.EASYCHAT_EASYASSIST_ENABLED=="True"){
-//      recommendations_html+= "<div class=\"easychat-recommendation\"  data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd  data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid "+BOT_THEME_COLOR+";color: "+BOT_THEME_COLOR+"\" data-csp-click=show_connect_with_agent_modal data-csp-args=WyIkdGhpcyJd>Connect with expert</div>";
+//      recommendations_html+= "<div class=\"easychat-recommendation\" data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid "+BOT_THEME_COLOR+";color: "+BOT_THEME_COLOR+"\" data-csp-click=show_connect_with_agent_modal data-csp-args=WyIkdGhpcyJd>Connect with expert</div>";
 //     }else if(window.EASYCHAT_LIVECHAT_ENABLED=="True"){
-//      recommendations_html+= "<div class=\"easychat-recommendation\"  data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd  data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid "+BOT_THEME_COLOR+";color: "+BOT_THEME_COLOR+"\" data-csp-click=append_livechat_response data-csp-args=WyIkdGhpcyJd>Chat with expert</div>";
+//      recommendations_html+= "<div class=\"easychat-recommendation\" data-csp-mouseover=custom_button_change data-csp-args=WyIkdGhpcyJd data-csp-mouseout=custom_button_change_normal data-csp-args=WyIkdGhpcyJd style=\"border: 0.05em solid "+BOT_THEME_COLOR+";color: "+BOT_THEME_COLOR+"\" data-csp-click=append_livechat_response data-csp-args=WyIkdGhpcyJd>Chat with expert</div>";
 //     }
 //     recommendations_html+="</div>";
 //     document.getElementById("easychat-chat-container").innerHTML += recommendations_html;
@@ -19493,7 +16511,7 @@ function change_span_name_to_file_name_livechat(el) {
                 html += '<span> ' + FILE_ICON_SVG + '</span>'
 
                 html += '<span id="easychat-drag-drop-alert-msg" class="easychat-drag-drop-alert-msg-div">Error Message</span>\
-                <button  data-csp-click=save_attachment_to_data_models_livechat id="easychat-drag-drop-upload-btn" style="background-color:' + BOT_THEME_COLOR + ';display: inline-block;">' + UPLOAD_TEXT + '</button>\
+                <button data-csp-click=save_attachment_to_data_models_livechat id="easychat-drag-drop-upload-btn" style="background-color:' + BOT_THEME_COLOR + ';display: inline-block;">' + UPLOAD_TEXT + '</button>\
            <div style="width:100%;float:left;display:none;" id="easychat-dragdropbottyping-loader"><img src="' + EASYCHAT_IMG_PATH + 'preloader.svg" style="height:3em;"></div>\
        </div></div></div>';
 
@@ -19516,10 +16534,10 @@ function change_span_name_to_file_name_livechat(el) {
                         file_name_mod = el.files[0].name
                     }
                     if (EASYCHAT_BOT_THEME == 'theme_2') {
-                        document.getElementById("easychat-drag-drop-alert-msg").innerHTML = file_name_mod + ' <div  data-csp-click=remove_file_from_attachment_livechat id="easychat-livechat-remove-attachment" class="easychat-dragdropAlertMsgClose__XPS cross-btn-svg" style="color: ' + BOT_THEME_COLOR + ';">' + get_cross_button_svg() + '</div>'
+                        document.getElementById("easychat-drag-drop-alert-msg").innerHTML = file_name_mod + ' <div data-csp-click=remove_file_from_attachment_livechat id="easychat-livechat-remove-attachment" class="easychat-dragdropAlertMsgClose__XPS cross-btn-svg" style="color: ' + BOT_THEME_COLOR + ';">' + get_cross_button_svg() + '</div>'
                     }
                     else {
-                        document.getElementById("easychat-drag-drop-alert-msg").innerHTML = file_name_mod + ' <span  data-csp-click=remove_file_from_attachment_livechat id="easychat-livechat-remove-attachment" class="easychat-dragdropAlertMsgClose__XPS" style="color: ' + BOT_THEME_COLOR + ';">' + get_cross_button_svg() + '</span>'
+                        document.getElementById("easychat-drag-drop-alert-msg").innerHTML = file_name_mod + ' <span data-csp-click=remove_file_from_attachment_livechat id="easychat-livechat-remove-attachment" class="easychat-dragdropAlertMsgClose__XPS" style="color: ' + BOT_THEME_COLOR + ';">' + get_cross_button_svg() + '</span>'
                     }
                     document.getElementById("easychat-drag-drop-upload-btn").style.display = "inline-block"
                     setTimeout(function () {
@@ -19572,7 +16590,7 @@ function save_attachment_to_data_models_livechat() {
 
         html = '<div class="upload-file-loader" style="display:block;">\
                 <div class="progressbar" data-animate="false">\
-                    <button class="delete-choose-file"  data-csp-click=stop_uploading_file_livechat>'
+                    <button class="delete-choose-file" data-csp-click=stop_uploading_file_livechat>'
             + FILE_LOADER_SVG +
             '</button>\
                     <div class="circle" data-percent="100">\
@@ -19709,35 +16727,6 @@ function stop_uploading_file_livechat() {
     remove_file_from_attachment_livechat();
 }
 
-function append_user_response(user_input, time) {
-    var current_text_direction = get_text_direction()
-    html = '<div class="easychat-user-message-div"><div class="easychat-message-animation easychat-user-message easychat-user-message-line" style="direction: ' + current_text_direction + ';background-color:' + BOT_THEME_COLOR + ';color: ' + USER_MESSAGE_COLOR + '">' + user_input + '<span class="message-time-user">' + time + '&nbsp;&nbsp;<div style="display:inline-block;" ><img class="doubletick_easychat" src="' + EASYCHAT_IMG_PATH + 'doubletick_blue.svg" style="height:1.5em;"></div></span></div></div>';
-    $("#easychat-chat-container").append(html);
-
-}
-
-function get_text_direction() {
-    if (typeof pointer_direction === 'undefined') {
-        pointer_direction = 'ltr'
-    }
-
-    return pointer_direction
-}
-function append_bot_response_livechat(agent_response, time) {
-    var html = '<div class="easychat-bot-message-div" ><div class="easychat-bot-message easychat-bot-message-line" style="color: ' + BOT_MESSAGE_COLOR + '; word-break: break-word;box-shadow: 1px 1px 1px 1px rgba(0, 0, 0, 0.2) !important;" ><div class="easychat-show-less-text">' + agent_response + '</div>'
-    html += '<span class="message-time-bot">' + time + '</span></div></div>'
-    // html += '<div style="margin-left: 45px;color: #757575;font-size: 10px">'+time+'</div> '
-    $("#easychat-chat-container").append(html);
-}
-
-function sleep(milliseconds) {
-
-    const date = Date.now();
-    let currentDate = null;
-    do {
-        currentDate = Date.now();
-    } while (currentDate - date < milliseconds);
-}
 
 window.onclick = function (event) {
     var drop_btn_matches = event.target.matches ? event.target.matches('.dropbtn') : event.target.msMatchesSelector('.dropbtn');
@@ -19748,34 +16737,34 @@ window.onclick = function (event) {
     }
 }
 
-////////////////////////// OPEN LOCAL DB FOR SUGGESTIONS START/////////////////////////////
-function open_local_db() {
+////////////////////////// OPEN LOCAL STORE FOR SUGGESTIONS START/////////////////////////////
+function hx4open() {
     window.indexedDB = window.indexedDB || window.mozIndexedDB || window.webkitIndexedDB || window.msIndexedDB;
     window.IDBTransaction = window.IDBTransaction || window.webkitIDBTransaction || window.msIDBTransaction || { READ_WRITE: "readwrite" };
     window.IDBKeyRange = window.IDBKeyRange || window.webkitIDBKeyRange || window.msIDBKeyRange;
 
     if (!window.indexedDB) {
         console.log("Your browser doesn't support a stable version of IndexedDB.");
-        is_indexed_db_supported = false;
+        hx4ok = false;
         return;
     }
 
-    var openRequest = window.indexedDB.open(db_name, 1);
+    var openRequest = window.indexedDB.open(hx4n, 1);
 
     openRequest.onerror = function () {
-        is_indexed_db_supported = false
+        hx4ok = false
         console.error("Error", openRequest.error);
     };
 
     openRequest.onsuccess = function (event) {
-        db = event.target.result;
+        hx4 = event.target.result;
         get_messages_from_local()
     };
 }
 
-function get_object_store(store_name, mode) {
+function hx4os(store_name, mode) {
     try {
-        var tx = db.transaction(store_name, mode);
+        var tx = hx4.transaction(store_name, mode);
         return tx.objectStore(store_name);
     } catch (err) {
         console.log(err);
@@ -19784,11 +16773,11 @@ function get_object_store(store_name, mode) {
 }
 function get_messages_from_local() {
     try {
-        var suggestion_list_store = get_object_store(table_name, 'readwrite');
-        var index = suggestion_list_store.index('table_index');
-        var key = IDBKeyRange.only(table_index);
+        var suggestion_list_store = hx4os(hx4s, 'readwrite');
+        var index = suggestion_list_store.index('p1');
+        var hx4r = IDBKeyRange.only(hx4k);
         var data = []
-        index.openCursor(key, "next").onsuccess = function (event) {
+        index.openCursor(hx4r, "next").onsuccess = function (event) {
             var cursor = event.target.result;
             if (cursor) {
                 is_data_present = true;
@@ -19816,17 +16805,11 @@ function get_messages_from_local() {
         console.log(err);
     }
 }
-////////////////////////// OPEN LOCAL DB FOR SUGGESTIONS END /////////////////////////////
+////////////////////////// OPEN LOCAL STORE FOR SUGGESTIONS END /////////////////////////////
 
 
 ///////////////////////// EASYCHAT FEEDBACK START ////////////////////////
-function submit_button_text() {
-    if (csat_feedback_form_enabled == true) {
-        document.getElementById("submit-btn").innerHTML = "Next"
-    } else {
-        document.getElementById("submit-btn").innerHTML = "Submit"
-    }
-}
+
 
 $('#feedback-value').on('input', function () {
     feedbackValueFunc();
@@ -20490,7 +17473,7 @@ function add_dependent_radio_field(form_fields_list, field_id, current_field_ind
         optional_html = '<span style="color: red;">*</span>'
     }
     html = '<label for="' + temp_field_id + '">' + form_fields_list[current_field_index].label_name + optional_html + '</label>'
-    html += '<input type="radio" class="easychat-radio" name="radio_button-' + temp_field_id + '" data-csp-change=handleFormRadio data-csp-args="' + btoa(JSON.stringify(['$this', temp_field_id])) + '"  data-csp-click=update_answers_filled data-csp-args=WyIkdGhpcyJd data-type="radio"  id="easychat-radio-' + temp_field_id + '-"  value="">'
+    html += '<input type="radio" class="easychat-radio" name="radio_button-' + temp_field_id + '" data-csp-change=handleFormRadio data-csp-args="' + btoa(JSON.stringify(['$this', temp_field_id])) + '" data-csp-click=update_answers_filled data-csp-args=WyIkdGhpcyJd data-type="radio"  id="easychat-radio-' + temp_field_id + '-"  value="">'
     html += get_form_radio_html(temp_field_id, options)
     $('#parent-input-' + temp_field_id).html(html);
     $("#easychat-radio-" + temp_field_id + "-").prop("checked", true).trigger("click");
@@ -20548,7 +17531,7 @@ function append_faq_intents(faq_intents) {
     if (faq_intents && faq_intents.length) {
         let html = '<div class="easychat-bot-frequently-asked-questions-wrapper" id="bot_frequently_asked_question_wrapper">\
         <div class="frequently-asked-questions-main-header ">\
-            <button class="frequently-asked-questions-back-btn" id="frequently_asked_questions_back_btn"  data-csp-click=view_less_faq_intents>\
+            <button class="frequently-asked-questions-back-btn" id="frequently_asked_questions_back_btn" data-csp-click=view_less_faq_intents>\
                 <svg class="rotate-in-rtl" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
                     <path\
                         d="M7.19702 11.6798C7.1965 11.256 7.37851 10.8526 7.69653 10.5725L14.8383 4.28957C15.3305 3.87655 16.0624 3.93201 16.4867 4.41448C16.9111 4.89694 16.8727 5.62993 16.4002 6.0654L10.155 11.5594C10.1203 11.5898 10.1005 11.6337 10.1005 11.6798C10.1005 11.7259 10.1203 11.7698 10.155 11.8002L16.4002 17.2942C16.729 17.57 16.8825 18.0023 16.8014 18.4237C16.7204 18.8451 16.4174 19.1896 16.0098 19.3238C15.6022 19.458 15.1538 19.3608 14.8383 19.07L7.6991 12.789C7.3803 12.5084 7.19743 12.1044 7.19702 11.6798Z"\
@@ -20569,7 +17552,7 @@ function append_faq_intents(faq_intents) {
         <div class="easychat-bot-frequently-asked-questions-search-container">\
             <input type="text" class="easychat-bot-frequently-asked-questions-search"\
                 id="frequently_asked_questions_input" autocomplete="off" placeholder="' + SEARCH_HERE_TEXT + '"\
-                 data-csp-keyup=frequently_asked_question_search>\
+                data-csp-keyup=frequently_asked_question_search>\
             <svg class="frequently-asked-questions-search-icon" width="24" height="24" viewBox="0 0 24 24"\
                 fill="#CBCACA" xmlns="http://www.w3.org/2000/svg">\
                 <path fill-rule="evenodd" clip-rule="evenodd"\
@@ -20602,7 +17585,7 @@ function append_faq_intents(faq_intents) {
                 </li>'
         if (faq_intents.length > 5) {
             html += '<li class="easychat-bot-frequently-asked-question-view-all-btn-wrapper">\
-                        <button class="easychat-bot-frequently-asked-question-view-all-btn" id="frequently_asked_question_view_all_btn"  data-csp-click=view_all_faq_intents data-csp-args=WyIkdGhpcyJd>' + VIEW_ALL_TEXT + '</button>\
+                        <button class="easychat-bot-frequently-asked-question-view-all-btn" id="frequently_asked_question_view_all_btn" data-csp-click=view_all_faq_intents data-csp-args=WyIkdGhpcyJd>' + VIEW_ALL_TEXT + '</button>\
                     </li>'
         }
         html += '</ul></div>'
@@ -20628,12 +17611,12 @@ function get_mic_icon_html_theme_four(append_in_faq=false){
         document.getElementsByClassName("bot-mute-unmute-response-wrapper")[0].remove();
     }
     return '<div class="bot-mute-unmute-response-wrapper">\
-                <div class="bot-mic-icon-on"  data-csp-click=handleMicIconOn data-csp-args=WyIkdGhpcyJd id="easychat-unmute-icon" style="display: ' + unmute_display + ';">\
+                <div class="bot-mic-icon-on" data-csp-click=handleMicIconOn data-csp-args=WyIkdGhpcyJd id="easychat-unmute-icon" style="display: ' + unmute_display + ';">\
                     <svg class="rotate-in-rtl" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <path fill-rule="evenodd" clip-rule="evenodd" d="M11.1053 4.64651L6.47368 8.85289L4.24836 8.8529C3.39441 8.8529 3.06031 9.65412 3 10.0547L3.09046 13.6602C3.16283 14.6217 3.83224 14.862 4.15789 14.862H6.47368L11.6842 19.6693C13.0737 20.6308 13.807 19.2687 14 18.4675V5.24742C13.5368 3.32451 11.8772 4.0456 11.1053 4.64651ZM15.5733 8.38319C15.914 8.14755 16.3812 8.23268 16.6168 8.57333C17.0532 9.20412 17.558 10.2723 17.7067 11.5008C17.8577 12.7477 17.6426 14.1954 16.5771 15.479C16.3125 15.7977 15.8397 15.8416 15.521 15.5771C15.2023 15.3125 15.1584 14.8397 15.4229 14.521C16.1685 13.6228 16.3308 12.6159 16.2176 11.681C16.1022 10.7277 15.7015 9.88679 15.3832 9.42667C15.1475 9.08602 15.2327 8.61883 15.5733 8.38319ZM18.5771 5.52097C18.3125 5.20225 17.8397 5.15835 17.521 5.42291C17.2023 5.68748 17.1584 6.16032 17.4229 6.47903C18.785 8.11987 20.7598 12.692 17.3832 17.5733C17.1475 17.914 17.2327 18.3812 17.5733 18.6168C17.914 18.8525 18.3812 18.7673 18.6168 18.4267C22.4846 12.8353 20.2335 7.51649 18.5771 5.52097Z" fill="#0088F5"/>\
                         </svg>\
                 </div>\
-                <div class="bot-mic-icon-off"  data-csp-click=handleMicIconOff data-csp-args=WyIkdGhpcyJd id="easychat-mute-icon" style="display: ' + mute_display + ';">\
+                <div class="bot-mic-icon-off" data-csp-click=handleMicIconOff data-csp-args=WyIkdGhpcyJd id="easychat-mute-icon" style="display: ' + mute_display + ';">\
                     <svg class="rotate-in-rtl" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <path fill-rule="evenodd" clip-rule="evenodd" d="M8.24458 7.24458L6.47368 8.85289L4.24836 8.8529C3.39441 8.8529 3.06031 9.65412 3 10.0547L3.09046 13.6602C3.16283 14.6217 3.83224 14.862 4.15789 14.862H6.47368L11.6842 19.6693C13.0737 20.6308 13.807 19.2687 14 18.4675V13L8.24458 7.24458ZM15.467 14.4669C15.4525 14.485 15.4378 14.503 15.4229 14.521C15.1584 14.8397 15.2023 15.3125 15.521 15.5771C15.8217 15.8267 16.2596 15.8017 16.5304 15.5304L15.467 14.4669ZM17.3472 14.2258L16.1602 13.0389C16.263 12.5829 16.2712 12.1239 16.2176 11.681C16.1022 10.7277 15.7015 9.88679 15.3832 9.42667C15.1475 9.08602 15.2327 8.61883 15.5733 8.38319C15.914 8.14755 16.3812 8.23268 16.6168 8.57333C17.0532 9.20412 17.558 10.2723 17.7067 11.5008C17.81 12.3541 17.7419 13.3014 17.3472 14.2258ZM17.8479 16.8479C17.7057 17.0887 17.5511 17.3306 17.3832 17.5733C17.1475 17.914 17.2327 18.3812 17.5733 18.6168C17.914 18.8525 18.3812 18.7673 18.6168 18.4267C18.7294 18.2639 18.8368 18.1014 18.9392 17.9392L17.8479 16.8479ZM19.6918 16.5705L18.5518 15.4305C20.1875 11.4003 18.583 7.87653 17.4229 6.47903C17.1584 6.16032 17.2023 5.68748 17.521 5.42291C17.8397 5.15835 18.3125 5.20225 18.5771 5.52097C20.0488 7.29396 21.9899 11.6904 19.6918 16.5705ZM14 10.8787L9.35627 6.23494L11.1053 4.64651C11.8772 4.0456 13.5368 3.32451 14 5.24742V10.8787Z" fill="#FF4C40"/>\
                         <line x1="4.06066" y1="4" x2="19.9706" y2="19.9099" stroke="#FF4C40" stroke-width="1.5" stroke-linecap="round"/>\
@@ -20657,7 +17640,7 @@ function get_livechat_bot_response_theme_four(text_response, time, other_info) {
                         <div class="easychat-bot-message-text-div">\
                             <div class="easychat-show-less-text">'+ text_response + '</div>\
                             <div class="view_more_wrapper" style="display:none ">\
-                                <div class="view-more-sub-div-wrapper" style="color:' + BOT_THEME_COLOR + '; "  data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + READ_MORE + '</div>\
+                                <div class="view-more-sub-div-wrapper" style="color:' + BOT_THEME_COLOR + '; " data-csp-click=viewMore data-csp-args=WyIkdGhpcyJd>' + READ_MORE + '</div>\
                             </div>\
                         </div>\
                         <div class="easychat-bot-message-time-div">\
@@ -20682,7 +17665,7 @@ function get_recomendations_menu_for_theme_four(recommendations_list) {
         recommendations_html += "<div name=" + recommendations_unique_id + " class=\"easychat-recommendation-menu\" " + recommendation_menu_style + " data-id=" + recommendations_list[i].id + " data-csp-click=send_selected_recommendation data-csp-args=WyIkdGhpcyJd>" + rec_name + "</div>";
     }
     if(recommendations_list.length > 4) {
-        recommendations_html += "<div name=" + recommendations_unique_id + " class='recommendation-menu-format-item-load-more' style='color: " + BOT_THEME_COLOR + "' data-csp-click=view_all_intent_recommendations data-csp-args=WyIkdGhpcyJd>\
+        recommendations_html += "<div name=" + recommendations_unique_id + " class='recommendation-menu-format-item-load-more' style='color: " + BOT_THEME_COLOR + "'data-csp-click=view_all_intent_recommendations data-csp-args=WyIkdGhpcyJd>\
                                         " + VIEW_ALL_TEXT + " </span>\
                                 </div>"
     }
@@ -20852,7 +17835,7 @@ function get_faq_feedback_options(feedback_id, feedback_type) {
             label_text = positive_feedback_label_text_list[i]
             id = "positive_feedback" + i
             feedback_html += '<div class="bot-thumbs-up-response-option-item">\
-                        <input id="' + id + '" type="radio" name="faq-feedback-radio" value="' + value + '"  data-csp-click=feedback_radio_checked>\
+                        <input id="' + id + '" type="radio" name="faq-feedback-radio" value="' + value + '" data-csp-click=feedback_radio_checked>\
                         <label for="' + id + '" >' + label_text + '</label> \
                     </div>'
         }
@@ -20873,7 +17856,7 @@ function get_faq_feedback_options(feedback_id, feedback_type) {
             label_text = negative_feedback_label_text_list[i]
             id = "negative_feedback" + i
             feedback_html += '<div class="bot-thumbs-up-response-option-item">\
-                        <input id="' + id + '" type="radio" name="faq-feedback-radio" value="' + value + '"  data-csp-click=feedback_radio_checked>\
+                        <input id="' + id + '" type="radio" name="faq-feedback-radio" value="' + value + '" data-csp-click=feedback_radio_checked>\
                         <label for="' + id + '" >' + label_text + '</label> \
                     </div>'
 
@@ -20881,8 +17864,8 @@ function get_faq_feedback_options(feedback_id, feedback_type) {
         feedback_html += '</div>'
     }
     feedback_html += '<div class="bot-thumbs-response-btn-wrapper">\
-                <button  data-csp-click=skip_faq_feedback class="bot-thumbs-response-skip-btn"> ' + SKIP_TEXT + '</button>\
-                <button style="background: ' + BOT_THEME_COLOR + '" class="bot-thumbs-response-submit-btn" data-csp-click=send_faq_feedback data-csp-args="' + btoa(JSON.stringify([feedback_id, feedback_type, '', true])) + '">\
+                <button data-csp-click=skip_faq_feedback class="bot-thumbs-response-skip-btn"> ' + SKIP_TEXT + '</button>\
+                <button style="background: ' + BOT_THEME_COLOR + '" class="bot-thumbs-response-submit-btn" data-csp-click=send_faq_feedback data-csp-args="' + btoa(JSON.stringify([feedback_id, feedback_type, '\'\', true'])) + '">\
                 ' + SUBMIT_TEXT + '\
                 </button>\
             </div></div>'

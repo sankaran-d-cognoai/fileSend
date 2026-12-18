@@ -188,6 +188,11 @@
         return null;
     }
 
+    /**
+     * Compact KEY.CIPHERTEXT.IV for iframe query-string values only
+     * (nginx large_client_header_buffers). Never use for XHR transport —
+     * server DecryptVariable rejects this envelope with unsupported_envelope.
+     */
     function legacyEncrypt(plainText) {
         var CryptoJS = getCryptoJs();
         var characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -209,6 +214,9 @@
     function legacyDecrypt(msgString) {
         var CryptoJS = getCryptoJs();
         var payload = msgString.split(".");
+        if (payload.length !== 3 || !payload[0] || !payload[1] || !payload[2]) {
+            throw new Error("unsupported_envelope: invalid legacy query envelope");
+        }
         var key = payload[0];
         var decrypted = CryptoJS.AES.decrypt(payload[1], CryptoJS.enc.Utf8.parse(key), {
             iv: CryptoJS.enc.Base64.parse(payload[2]),
@@ -251,9 +259,29 @@
             return msgString;
         }
         if (msgString.indexOf("v2.") === 0) {
-            return hybridDecrypt(msgString);
+            var plain = hybridDecrypt(msgString);
+            if (plain == null) {
+                throw new Error("unsupported_envelope: invalid hybrid payload");
+            }
+            return plain;
         }
-        return legacyDecrypt(msgString);
+        // Transport path: never accept KEY.CIPHERTEXT.IV (attacker-chosen key).
+        throw new Error("unsupported_envelope: legacy key envelope not accepted");
+    }
+
+    /**
+     * Decrypt iframe query-string values (e.g. meta_data). Prefers hybrid;
+     * allows compact legacy only for this non-transport use case.
+     */
+    function decryptEmbedQueryValue(msgString) {
+        try {
+            return decryptVariable(msgString);
+        } catch (err) {
+            if (typeof msgString === "string" && msgString.indexOf("v2.") !== 0) {
+                return legacyDecrypt(msgString);
+            }
+            throw err;
+        }
     }
 
     function ensurePayloadEncryptionReady() {
@@ -275,8 +303,10 @@
         ensurePayloadEncryptionReady: ensurePayloadEncryptionReady,
         encryptVariable: encryptVariable,
         decryptVariable: decryptVariable,
+        decryptEmbedQueryValue: decryptEmbedQueryValue,
         hybridEncrypt: hybridEncrypt,
         hybridDecrypt: hybridDecrypt,
+        // Query-string only — do not use for XHR chatbot/console transport.
         legacyEncrypt: legacyEncrypt,
         legacyDecrypt: legacyDecrypt,
     };

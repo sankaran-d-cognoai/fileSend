@@ -37,7 +37,7 @@ var is_voice_based_form_assist_enabled = false;
 var popup_enabled = false
 var easychat_popup_image
 var easychat_popup_min_image
-var easychat_popup_close_button
+var easychat_popup_minimize_button
 var easychat_popup_minimize
 var easychat_popup_minimize_tooltip
 var easychat_popup_maximize
@@ -74,7 +74,112 @@ function is_trusted_chatbot_postmessage_origin(origin) {
     return !!server_origin && origin === server_origin;
 }
 
+// Client-only values: browsers ignore HttpOnly on document.cookie, so keep these
+// out of the cookie jar to clear VAPT "missing HttpOnly" findings.
+// Cross-tab identifiers use localStorage; per-tab UI flags use sessionStorage.
+var EASYCHAT_MANAGED_STORAGE_NAMES = ["isFeedBackDone", "is_auto_popup_required", "is_bot_minimized", "livechat_cookie_session_id", "auto_pop_up_denied", "is_online", "is_recommendation_menu", "last_bot_updated_time", "easychat_user_id", "easychat_prev_session_id", "easychat_bot_id", "copy_tree_id", "amp_page_history_number"];
+var EASYCHAT_CROSS_TAB_STORAGE_NAMES = ["livechat_cookie_session_id", "easychat_user_id", "easychat_prev_session_id"];
+
+function easychat_is_managed_storage_name(cookiename) {
+    return EASYCHAT_MANAGED_STORAGE_NAMES.indexOf(cookiename) !== -1;
+}
+
+function easychat_is_cross_tab_storage_name(cookiename) {
+    return EASYCHAT_CROSS_TAB_STORAGE_NAMES.indexOf(cookiename) !== -1;
+}
+
+function easychat_managed_storage_backend(cookiename) {
+    return easychat_is_cross_tab_storage_name(cookiename) ? localStorage : sessionStorage;
+}
+
+function easychat_clear_legacy_cookie(cookiename) {
+    try {
+        var expire = "Thu, 01 Jan 1970 00:00:01 GMT";
+        var paths = ["/", "/chat/", "/chat/bot/", "/chat/edit-intent/"];
+        for (var i = 0; i < paths.length; i++) {
+            document.cookie = cookiename + "=; path=" + paths[i] + "; expires=" + expire + "; SameSite=Strict; Secure";
+            document.cookie = cookiename + "=; path=" + paths[i] + "; expires=" + expire;
+        }
+    } catch (err) {}
+}
+
+function easychat_read_document_cookie(cookiename) {
+    var cookie_name = cookiename + "=";
+    var decodedCookie = decodeURIComponent(document.cookie);
+    var cookie_array = decodedCookie.split(';');
+    for (var i = 0; i < cookie_array.length; i++) {
+        var c = cookie_array[i];
+        while (c.charAt(0) == ' ') {
+            c = c.substring(1);
+        }
+        if (c.indexOf(cookie_name) == 0) {
+            return c.substring(cookie_name.length, c.length);
+        }
+    }
+    return "";
+}
+
+function easychat_managed_storage_set(cookiename, cookievalue) {
+    var key = "easychat:" + cookiename;
+    var store = easychat_managed_storage_backend(cookiename);
+    try {
+        if (cookievalue === "" || cookievalue === null || typeof cookievalue === "undefined") {
+            store.removeItem(key);
+        } else {
+            store.setItem(key, cookievalue);
+        }
+        // Avoid stale values left in the other store after migration.
+        if (easychat_is_cross_tab_storage_name(cookiename)) {
+            sessionStorage.removeItem(key);
+        } else {
+            localStorage.removeItem(key);
+        }
+    } catch (err) {}
+    easychat_clear_legacy_cookie(cookiename);
+}
+
+function easychat_managed_storage_get(cookiename) {
+    var key = "easychat:" + cookiename;
+    try {
+        var store = easychat_managed_storage_backend(cookiename);
+        var storedValue = store.getItem(key);
+        if (storedValue !== null) {
+            return storedValue;
+        }
+        // Migrate from the other store if an earlier build wrote the value there.
+        var otherStore = easychat_is_cross_tab_storage_name(cookiename) ? sessionStorage : localStorage;
+        var migrated = otherStore.getItem(key);
+        if (migrated !== null) {
+            easychat_managed_storage_set(cookiename, migrated);
+            return migrated;
+        }
+    } catch (err) {
+        return "";
+    }
+    var legacy = easychat_read_document_cookie(cookiename);
+    if (legacy !== "") {
+        easychat_managed_storage_set(cookiename, legacy);
+        return legacy;
+    }
+    return "";
+}
+
+function easychat_managed_storage_remove(cookiename) {
+    var key = "easychat:" + cookiename;
+    try {
+        localStorage.removeItem(key);
+        sessionStorage.removeItem(key);
+    } catch (err) {}
+    easychat_clear_legacy_cookie(cookiename);
+}
+
+
 function easychat_set_cookie(cookiename, cookievalue, expiration, path) {
+
+    if (easychat_is_managed_storage_name(cookiename)) {
+        easychat_managed_storage_set(cookiename, cookievalue);
+        return;
+    }
 
     var secure = "";
     if(window.location.protocol == "https:") {
@@ -91,7 +196,6 @@ function easychat_set_cookie(cookiename, cookievalue, expiration, path) {
     }
 }
 
-
 function generate_random_string(length) {
     var result = '';
     var characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -105,18 +209,12 @@ function generate_random_string(length) {
 }
 
 function custom_encrypt(msgString, key) {
+    // Hybrid v2 only — do not fall back to KEY.CIPHERTEXT.IV.
     if (window.EasyChatPayloadCrypto) {
         var plain = typeof msgString === "string" ? msgString : EasyChatCryptoJS.enc.Utf8.stringify(msgString);
         return window.EasyChatPayloadCrypto.encryptVariable(plain);
     }
-    var iv = EasyChatCryptoJS.lib.WordArray.random(16);
-    var encrypted = EasyChatCryptoJS.AES.encrypt(msgString, EasyChatCryptoJS.enc.Utf8.parse(key), {
-        iv: iv
-    });
-    var return_value = key;
-    return_value += "." + encrypted.toString();
-    return_value += "." + EasyChatCryptoJS.enc.Base64.stringify(iv);
-    return return_value;
+    throw new Error("EasyChatPayloadCrypto is not loaded");
 }
 
 function encrypt_variable(data) {
@@ -124,6 +222,16 @@ function encrypt_variable(data) {
         return window.EasyChatPayloadCrypto.encryptVariable(data);
     }
     throw new Error("EasyChatPayloadCrypto is not loaded");
+}
+
+// Hybrid v2 wraps an RSA blob (~344 chars) and pushes /chat/index/ GET URLs
+// over nginx large_client_header_buffers (Ujjivan UAT is 1k). Keep compact
+// legacy AES for query-string values only; XHR bodies still use hybrid.
+function encrypt_variable_for_query(data) {
+    if (window.EasyChatPayloadCrypto && window.EasyChatPayloadCrypto.legacyEncrypt) {
+        return window.EasyChatPayloadCrypto.legacyEncrypt(String(data));
+    }
+    return encrypt_variable(data);
 }
 
 
@@ -143,7 +251,6 @@ function show_web_landing_notification(auto_pop_up_text, bot_theme_color, bot_po
     if(web_landing_notification_appended){
         return;
     }
-
     var popup_id_and_classes = get_popup_id_and_classes(bot_position)
     var id_popup_wrapper = popup_id_and_classes[0]
     var class_popup_wrapper = popup_id_and_classes[1]
@@ -151,12 +258,12 @@ function show_web_landing_notification(auto_pop_up_text, bot_theme_color, bot_po
     var class_greeting_notification_wrapper = popup_id_and_classes[3]
 
     var notification_message_div = '<div class="notification-message-div" id="notification-message-div" style="display:none">\
-                <div class="notification-message-hide-div" data-csp-click="hide_auto_pop_up_notification_text">\
+                <div class="notification-message-hide-div" data-csp-click=hide_auto_pop_up_notification_text>\
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <circle cx="12" cy="12" r="11.5" fill="white" stroke="#' + bot_theme_color + '"></circle>\
                         <path d="M16.1839 17L12.5029 13.3156L8.82186 17L8 16.1787L11.6868 12.5L8 8.82134L8.82186 8L12.5029 11.6844L16.1839 8.00578L17 8.82134L13.319 12.5L17 16.1787L16.1839 17Z" fill="#' + bot_theme_color + '"></path>\
                     </svg></div>\
-                <div class="allincall-notification-message" data-csp-click="open_up_bot" style="border: 1px solid #' + bot_theme_color + ';">\
+                <div class="allincall-notification-message" data-csp-click=open_up_bot style="border: 1px solid #' + bot_theme_color + ';">\
                 <span> <svg width="28" height="26" viewBox="0 0 28 26" fill="none" xmlns="http://www.w3.org/2000/svg">\
                 <path d="M10.8896 17.2108L6.68998 11.8405C6.68998 11.8405 5.86993 10.2885 8.0351 10.1679C8.0351 10.1679 7.07822 8.44705 9.41351 7.95764C9.41351 7.95764 8.39557 6.90729 9.47268 6.15549C10.5498 5.40368 11.3032 6.66714 11.3032 6.66714C11.3032 6.66714 12.6303 4.65722 13.7123 6.04074C14.7942 7.42426 17.3097 10.5104 17.3097 10.5104C17.3097 10.5104 17.5153 7.53379 18.9477 7.22838C20.0809 6.98676 20.3276 7.73942 20.3276 7.73942C20.3276 7.73942 20.6095 10.3757 20.8806 11.4605C21.2576 12.9685 21.2556 14.5389 20.7254 15.5043L22.647 17.9617L16.7544 21.3638L15.0816 19.0005C15.0818 19.0005 12.7019 19.5282 10.8896 17.2108Z" fill="#FFD3B4"></path>\
                 <path d="M17.8963 6.8808C17.1904 7.08995 16.6113 7.65362 16.4551 8.28353L16.1311 9.59087L12.8952 5.56503C12.6927 5.30703 12.3692 5.1574 11.9843 5.14364C11.5986 5.12984 11.1972 5.2541 10.8542 5.49353C10.6405 5.64271 10.4701 5.82326 10.3474 6.01718C9.8672 5.46932 8.94834 5.4056 8.26151 5.88506C7.90833 6.1316 7.67143 6.47887 7.59459 6.86288C7.52658 7.20259 7.59313 7.53503 7.78187 7.80679C7.54522 7.86184 7.31348 7.96496 7.10368 8.11143C6.76065 8.35084 6.51703 8.67677 6.41767 9.02913C6.3389 9.30844 6.35864 9.57767 6.47085 9.80635C6.22741 9.8605 5.98852 9.96566 5.77264 10.1163C5.43019 10.3553 5.18626 10.6803 5.08584 11.0312C4.98511 11.3833 5.0407 11.7191 5.24235 11.977L9.81505 17.8243C10.6978 18.9532 12.1727 19.5466 13.8853 19.4695L15.3883 21.6038C15.492 21.751 15.727 21.7759 15.9264 21.6608L21.819 18.2587C21.927 18.1964 22.0091 18.1011 22.0449 17.9967C22.0807 17.8923 22.0667 17.7886 22.0065 17.7116L20.1866 15.3844C20.4727 14.6697 21.1083 12.9046 20.2883 11.2934L19.7904 7.80573C19.7361 7.42552 19.5089 7.11981 19.1507 6.9449C18.7926 6.76999 18.3471 6.74725 17.8963 6.8808ZM18.963 8.04675L19.4676 11.5814C19.4722 11.6132 19.4818 11.6433 19.4964 11.6709C20.2728 13.1475 19.5867 14.8345 19.3612 15.3889L19.3361 15.4508C19.2916 15.5612 19.3031 15.6733 19.3673 15.7552L21.0525 17.9103L15.9379 20.8632L14.5197 18.8493C14.456 18.7587 14.339 18.7111 14.2056 18.7214C12.659 18.8402 11.3203 18.3307 10.5326 17.3235L5.95993 11.4762C5.87205 11.3638 5.8479 11.217 5.89201 11.0629C5.93639 10.9078 6.04444 10.764 6.19621 10.6581C6.34818 10.5521 6.52523 10.4968 6.69515 10.5023C6.86398 10.5078 7.00542 10.5727 7.0933 10.685L9.74996 14.0822C9.87267 14.2391 10.1677 14.2621 10.3765 14.1118C10.5672 13.9745 10.6303 13.741 10.5165 13.5955L7.29516 9.47616C7.20586 9.36194 7.18078 9.21345 7.2246 9.05797C7.26844 8.90253 7.37592 8.75874 7.52727 8.65312C7.67849 8.54754 7.85561 8.49268 8.02576 8.49876C8.19591 8.50485 8.33883 8.57109 8.42813 8.68531L11.6495 12.8047C11.7713 12.9604 12.0325 12.9554 12.2327 12.8155C12.4324 12.676 12.513 12.4416 12.3918 12.2865L8.54056 7.36173C8.42201 7.21013 8.37731 7.02382 8.41469 6.83706C8.44799 6.67097 8.54398 6.52524 8.68514 6.42673C8.99728 6.20882 9.4409 6.27335 9.67364 6.5709L13.5249 11.4957C13.6464 11.651 13.9075 11.6466 14.1074 11.5071C14.3075 11.3674 14.3887 11.133 14.2672 10.9776L11.0457 6.85827C10.8613 6.62248 10.9655 6.25327 11.2779 6.03523C11.4293 5.92957 11.6062 5.87477 11.7764 5.88085C11.9465 5.88693 12.0895 5.95318 12.1788 6.0674L12.181 6.07025L15.8671 10.6562L15.7576 11.0978C15.4527 11.3918 14.6874 12.2258 14.5502 13.3047C14.5245 13.5074 14.689 13.6551 14.9176 13.6346C15.1462 13.6141 15.3525 13.4332 15.3783 13.2304C15.5058 12.2274 16.3781 11.4707 16.3855 11.4643C16.4638 11.3983 16.5185 11.3144 16.5401 11.2274L17.2682 8.28957C17.3475 7.96948 17.6418 7.68302 18.0006 7.57674C18.2296 7.50885 18.456 7.52045 18.638 7.60933C18.82 7.69819 18.9354 7.85357 18.963 8.04675Z" fill="black"></path>\
@@ -165,8 +272,8 @@ function show_web_landing_notification(auto_pop_up_text, bot_theme_color, bot_po
                 <path d="M15.3205 5.2931C15.1184 5.42546 15.0433 5.65761 15.152 5.81233C15.2608 5.96707 15.5132 5.9857 15.7159 5.85382C15.7358 5.841 17.7198 4.57136 19.9704 4.80634C20.201 4.83039 20.455 4.65935 20.5096 4.44422C20.557 4.25715 20.4367 4.09407 20.2365 4.07319C17.6329 3.80134 15.4137 5.23209 15.3205 5.2931Z" fill="black"></path>\
                 <path d="M5.53285 14.7613C5.66201 14.5728 5.61311 14.3581 5.42338 14.2814C5.23337 14.2046 4.97403 14.2954 4.84429 14.484C4.80817 14.5365 3.95937 15.7869 3.90517 17.3235C3.89866 17.5078 4.05843 17.6399 4.26837 17.6241C4.50946 17.6059 4.73067 17.4008 4.73814 17.1897C4.78459 15.873 5.52539 14.7723 5.53285 14.7613Z" fill="black"></path>\
                 <path d="M5.89352 16.0002C5.87206 16.0523 5.37051 17.2913 5.59341 18.5169C5.62661 18.6995 5.83239 18.7977 6.0518 18.7352C6.28372 18.6691 6.45236 18.4472 6.41726 18.2542C6.22897 17.2189 6.66503 16.1289 6.67124 16.1137C6.75364 15.9126 6.64679 15.7242 6.4323 15.6927C6.21749 15.6613 5.97627 15.7989 5.89352 16.0002Z" fill="black"></path>\
-            </svg></span><span class="notification-message-sub-div" style="font-family:' + prompt_text_font_family + '"> '+ auto_pop_up_text+'</span></div></div>'
-    notification_counter='<div class="allincall-notification-div" data-csp-click="open_up_bot" id="allincall-notification-count" style="display:none">1</div>'
+            </svg></span><span style="white-space: break-spaces;position: relative;top: -6px;font-family:' + prompt_text_font_family + '"> '+ auto_pop_up_text+'</span></div></div>'
+    notification_counter='<div class="allincall-notification-div" data-csp-click=open_up_bot id="allincall-notification-count" style="display:none">1</div>'
     if(document.getElementsByClassName('allincall-popup-image-icon-wrapper')[0]){
         wrapper_html = '<div class="' + class_greeting_notification_wrapper + '">' 
         html = wrapper_html + notification_message_div + '</div>' + notification_counter
@@ -174,23 +281,22 @@ function show_web_landing_notification(auto_pop_up_text, bot_theme_color, bot_po
         web_landing_notification_appended = true;
         return;
     }
-    wrapper_html = '<div id="' + id_popup_wrapper + '" class="' + class_popup_wrapper + '"><div class="' + class_pop_up_image_wrapper + '"><div class="' + class_greeting_notification_wrapper + '">'  
+    wrapper_html = '<div id="' + id_popup_wrapper + '" class="' + class_popup_wrapper + '"><div class="' + class_pop_up_image_wrapper + '"><div class="' + class_greeting_notification_wrapper + '">'
     notification_message_div_element = document.createElement("div");
     notification_message_div_element.setAttribute("easyassist_avoid_sync", "true")
-     // changed code
+    // changed code
                 notification_message_div_element.innerHTML += wrapper_html + notification_message_div  + '</div></div></div>';                
     // end changed code
-
     notification_counter_element = document.createElement("div");
     notification_counter_element.innerHTML += notification_counter;
     // document.body.appendChild(notification_counter_element)
     document.body.appendChild( notification_message_div_element)
 
+
     var easychat_popup_image_div = ''
     if (is_minimization_enabled) {
-
-        easychat_popup_image_div += easychat_popup_image.outerHTML + easychat_popup_close_button.outerHTML + easychat_popup_min_image.outerHTML +
-                                              easychat_popup_minimize.outerHTML + easychat_popup_maximize.outerHTML
+        easychat_popup_image_div += easychat_popup_image.outerHTML + easychat_popup_minimize_button.outerHTML + easychat_popup_min_image.outerHTML +
+                                                          easychat_popup_minimize.outerHTML + easychat_popup_maximize.outerHTML
 
         document.getElementsByClassName(class_pop_up_image_wrapper)[0].appendChild(notification_counter_element)
         document.getElementsByClassName(class_pop_up_image_wrapper)[0].innerHTML += easychat_popup_image_div
@@ -198,8 +304,8 @@ function show_web_landing_notification(auto_pop_up_text, bot_theme_color, bot_po
         document.getElementById("allincall-minimize-popup").appendChild(easychat_popup_minimize_tooltip)
         document.getElementById("allincall-maximize-popup").appendChild(easychat_popup_maximize_tooltip)
     } else {
-        easychat_popup_image_div += easychat_popup_image.outerHTML + easychat_popup_close_button.outerHTML
-
+        easychat_popup_image_div += easychat_popup_image.outerHTML + easychat_popup_minimize_button.outerHTML
+                    
         document.getElementsByClassName(class_pop_up_image_wrapper)[0].appendChild(notification_counter_element)
         document.getElementsByClassName(class_pop_up_image_wrapper)[0].innerHTML += easychat_popup_image_div
 
@@ -208,8 +314,9 @@ function show_web_landing_notification(auto_pop_up_text, bot_theme_color, bot_po
 }
 
 // easychat-bot-unread-message
+
 function show_web_landing_intents(bot_theme_color, bot_position, easychat_popup_min_image) {
-    
+
     if (is_auto_pop_allowed_desktop || is_auto_pop_allowed_mobile || is_form_assist_auto_pop_allowed){
         return
         // no need to show web_landing in case of form assist is enabled or auto pop up is enabled
@@ -217,9 +324,9 @@ function show_web_landing_intents(bot_theme_color, bot_position, easychat_popup_
     if(is_minimization_enabled && window.disable_auto_popup_minimized && get_cookie('is_bot_minimized') == 'true'){
         return
     }
-
     var current_url = window.location.href;
     try {
+
         if(web_landing_list.length > 0) {
 
             for(var i = 0; i < web_landing_list.length; i++) {
@@ -236,6 +343,7 @@ function show_web_landing_intents(bot_theme_color, bot_position, easychat_popup_
             }
         }
         if (web_landing_list.length > 0) {
+
             for (var i = 0; i < web_landing_list.length; i++) {
                 url = web_landing_list[i]["url"]
                 intent_name = web_landing_list[i]["intent_name"]
@@ -245,7 +353,9 @@ function show_web_landing_intents(bot_theme_color, bot_position, easychat_popup_
 
                     easychat_intent_name = intent_name;
                     is_web_landing_allowed = 'true';
+
                     try {
+
                         if (web_landing_list[i]["show_prompt_message_after_timer"] == 'true') {
                             prompt_message = web_landing_list[i]["prompt_message"];
                             show_web_landing_notification(prompt_message, bot_theme_color, bot_position, easychat_popup_min_image);
@@ -257,12 +367,12 @@ function show_web_landing_intents(bot_theme_color, bot_position, easychat_popup_
                                         if(window.disable_auto_popup_minimized && get_cookie('is_bot_minimized') == 'true'){
                                             return
                                         }
-                                            document.getElementById("allincall-notification-count").style.display="flex"
-                                            document.getElementById("notification-message-div").style.display="block"
-                                            if(BOT_POSITION.indexOf("top") != -1 && document.getElementById("notification-message-div").parentNode.className.indexOf("greeting") != -1) {
-                                                document.getElementById("notification-message-div").style.display="flex"
-                                            }
-                                        }, 800)
+                                        document.getElementById("allincall-notification-count").style.display="flex"
+                                        document.getElementById("notification-message-div").style.display="block"
+                                        if(BOT_POSITION.indexOf("top") != -1 && document.getElementById("notification-message-div").parentNode.className.indexOf("greeting") != -1) {
+                                            document.getElementById("notification-message-div").style.display="flex"
+                                        }
+                                    }, 800)
                                 }
                             }, prompt_message_timer);
                         }
@@ -327,29 +437,6 @@ function check_auto_popup(){
     }
 }
 
-function check_and_change_state_of_bot(){
-    if(window.disable_auto_popup_minimized && get_cookie('is_bot_minimized') == 'true'){
-        document.getElementById("allincall-popup").style.display = "none";
-        document.getElementById("allincall-min-popup").style.display = "block";
-        document.getElementById("allincall-maximize-popup").style.display = "flex";
-        document.getElementById("allincall-minimize-popup").style.display = "none";
-        document.getElementById("allincall-maximize-popup-tooltip").style.visibility = "hidden";
-        document.getElementById("allincall-minimize-popup-tooltip").style.visibility = "hidden";
-
-        change_css_on_bot_minimization(BOT_POSITION)
-    } else {
-        document.getElementById("allincall-popup").style.display = "block";
-        document.getElementById("allincall-min-popup").style.display = "none";
-        document.getElementById("allincall-maximize-popup").style.display = "none";
-        document.getElementById("allincall-minimize-popup").style.display = "";
-        document.getElementById("allincall-maximize-popup-tooltip").style.visibility = "hidden";
-        document.getElementById("allincall-minimize-popup-tooltip").style.visibility = "hidden";
-
-        change_css_on_bot_maximization(BOT_POSITION)
-    }
-}
-
-
 // Get Webiste Cookies
 function getCookies() {
     var pairs = document.cookie.split(";");
@@ -362,19 +449,10 @@ function getCookies() {
 }
 
 function get_cookie(cookiename) {
-    var cookie_name = cookiename + "=";
-    var decodedCookie = decodeURIComponent(document.cookie);
-    var cookie_array = decodedCookie.split(';');
-    for (var i = 0; i < cookie_array.length; i++) {
-        var c = cookie_array[i];
-        while (c.charAt(0) == ' ') {
-            c = c.substring(1);
-        }
-        if (c.indexOf(cookie_name) == 0) {
-            return c.substring(cookie_name.length, c.length);
-        }
+    if (easychat_is_managed_storage_name(cookiename)) {
+        return easychat_managed_storage_get(cookiename);
     }
-    return "";
+    return easychat_read_document_cookie(cookiename);
 }
 
 // Get Webiste META Data
@@ -407,16 +485,16 @@ function easychat_add_css(filename) {
     document.head.appendChild(style);
 }
 
-// Include script files
+// Include script files (optional onload — crypto must finish before load_easychat_bot)
 function easychat_add_script(filename, onload) {
-    var head = document.getElementsByTagName('head')[0];
     var script = document.createElement('script');
     script.src = filename;
     script.type = 'text/javascript';
-    if (typeof onload === "function") {
+    if (typeof onload === 'function') {
         script.onload = onload;
+        script.onerror = onload;
     }
-    document.head.appendChild(script)
+    document.head.appendChild(script);
 }
 
 if( document.readyState !== 'loading' ) {
@@ -429,23 +507,26 @@ if( document.readyState !== 'loading' ) {
 
 function initialize_easychat_bot() {
     easychat_add_css(SERVER_URL + "/static/EasyChatApp/css/embed.css");
-    easychat_add_css(SERVER_URL + "/static/EasyChatApp/css/theme2_embed.css");
+    easychat_add_css(SERVER_URL + "/static/EasyChatApp/css/theme4_embed.css");
     easychat_add_css(SERVER_URL + "/static/EasyChatApp/css/themes_popup.css");
     //easychat_add_css(SERVER_URL + "/static/EasyChatApp/font-awesome-4.7.0/css/font-awesome.min.css");
     easychat_add_css(SERVER_URL + "/static/EasyChatApp/css/animate.css");
-    easychat_add_script(SERVER_URL + "/static/EasyChatApp/js/easychat-crypto.js", function () {
-        easychat_add_script(SERVER_URL + "/static/EasyChatApp/js/payload_encryption.js", function () {
-            var startBot = function () {
-                load_easychat_bot();
-            };
-            // get-bot-image and other APIs require hybrid v2; do not start without crypto.
-            if (window.EasyChatPayloadCrypto && window.EASYCHAT_PAYLOAD_PUBLIC_KEY) {
-                window.EasyChatPayloadCrypto.ensurePayloadEncryptionReady().then(startBot).catch(function (err) {
-                    console.error("EasyChat payload encryption not ready; bot will not start", err);
-                });
-            } else {
-                console.error("EasyChatPayloadCrypto or EASYCHAT_PAYLOAD_PUBLIC_KEY missing; bot will not start");
-            }
+    // CSP: bind data-csp-click handlers before any embed markup is injected.
+    easychat_add_script(SERVER_URL + "/static/EasyChatApp/js/csp_event_binder.js", function () {
+        easychat_add_script(SERVER_URL + "/static/EasyChatApp/js/easychat-crypto.js", function () {
+            easychat_add_script(SERVER_URL + "/static/EasyChatApp/js/payload_encryption.js", function () {
+                var startBot = function () {
+                    load_easychat_bot();
+                };
+                // get-bot-image and other APIs require hybrid v2; do not start without crypto.
+                if (window.EasyChatPayloadCrypto && window.EASYCHAT_PAYLOAD_PUBLIC_KEY) {
+                    window.EasyChatPayloadCrypto.ensurePayloadEncryptionReady().then(startBot).catch(function (err) {
+                        console.error("EasyChat payload encryption not ready; bot will not start", err);
+                    });
+                } else {
+                    console.error("EasyChatPayloadCrypto or EASYCHAT_PAYLOAD_PUBLIC_KEY missing; bot will not start");
+                }
+            });
         });
     });
 }
@@ -529,7 +610,7 @@ function auto_popup_inactivity_detector(auto_pop_up_timer, auto_popup_type) {
         window.onscroll = function(e) {
             idleTime = 0;
         }
-
+        
         document.onscroll = document.onkeypress = document.onmousemove = document.mousedown = document.mouseup = document.onkeydown = document.onkeyup = document.focus = function(){
             idleTime = 0;
         };
@@ -545,6 +626,7 @@ function auto_popup_inactivity_detector(auto_pop_up_timer, auto_popup_type) {
         }
     }
 }
+
 
 function load_easychat_bot() {
     if (is_bot_loaded) return;
@@ -569,7 +651,7 @@ function load_easychat_bot() {
 
         meta_tags_information = get_meta_tag_information()
         meta_tags_information = JSON.stringify(meta_tags_information)
-        meta_tags_information = encrypt_variable(meta_tags_information)
+        meta_tags_information = encrypt_variable_for_query(meta_tags_information)
     } catch (err) {
         console.log(err)
     }
@@ -631,28 +713,26 @@ function load_easychat_bot() {
             easychat_popup_image.setAttribute("easyassist_avoid_sync", "true");
 
             // var easychat_popup_span = document.createElement("span");
-                easychat_popup_close_button = document.createElement("span");
-                easychat_popup_close_button.id = "easychat-bot-close-button";
-                // easychat_popup_close_button.src ="/static/EasyChatApp/img/cancel5.png";
-                easychat_popup_close_button.style.backgroundColor = "#" + bot_theme_color;
-                easychat_popup_close_button.style.display ="none";
-                easychat_popup_close_button.style.position = "fixed";
-                easychat_popup_close_button.style.cursor = "pointer";
-                easychat_popup_close_button.style.right = "40px";
-                easychat_popup_close_button.style.bottom = "0.5em";
-                easychat_popup_close_button.style.width = "2.5em";
-                easychat_popup_close_button.style.boxShadow = "0px 2px 12px " + bot_theme_light_color + "";
-                easychat_popup_close_button.setAttribute("easyassist_avoid_sync", "true");
-                // easychat_popup_close_button.style.zIndex = "2147483647";
+                easychat_popup_minimize_button = document.createElement("span");
+                easychat_popup_minimize_button.id = "easychat-bot-minimize-button";
+                easychat_popup_minimize_button.style.display ="none";
+                easychat_popup_minimize_button.style.position = "fixed";
+                easychat_popup_minimize_button.style.cursor = "pointer";
+                easychat_popup_minimize_button.style.right = "30px";
+                easychat_popup_minimize_button.style.bottom = "0.2em";
+                easychat_popup_minimize_button.setAttribute("easyassist_avoid_sync", "true");
 
-                var bot_close_icon_fill_color = "white";
-                if (bot_theme_color.toLowerCase() == "ffffff") {
-                    bot_close_icon_fill_color = "#767B87";
+                if (bot_theme_color.toLowerCase() == "ffffff"){
+                    easychat_popup_minimize_button.innerHTML='<svg width="52" height="52" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">\
+                    <circle cx="36" cy="36" r="36" fill="#' + bot_theme_color + '"/>\
+                    <path d="M26.2929 31.2929C26.6834 30.9024 27.3166 30.9024 27.7071 31.2929L36 39.5858L44.2929 31.2929C44.6834 30.9024 45.3166 30.9024 45.7071 31.2929C46.0976 31.6834 46.0976 32.3166 45.7071 32.7071L36.7071 41.7071C36.3166 42.0976 35.6834 42.0976 35.2929 41.7071L26.2929 32.7071C25.9024 32.3166 25.9024 31.6834 26.2929 31.2929Z" fill="#767B87"/>\
+                    </svg>'
+                } else {
+                    easychat_popup_minimize_button.innerHTML='<svg width="52" height="52" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">\
+                    <circle cx="36" cy="36" r="36" fill="#' + bot_theme_color + '"/>\
+                    <path d="M26.2929 31.2929C26.6834 30.9024 27.3166 30.9024 27.7071 31.2929L36 39.5858L44.2929 31.2929C44.6834 30.9024 45.3166 30.9024 45.7071 31.2929C46.0976 31.6834 46.0976 32.3166 45.7071 32.7071L36.7071 41.7071C36.3166 42.0976 35.6834 42.0976 35.2929 41.7071L26.2929 32.7071C25.9024 32.3166 25.9024 31.6834 26.2929 31.2929Z" fill="white"/>\
+                    </svg>'
                 }
-                
-                easychat_popup_close_button.innerHTML='<svg width="14" style="margin-top: 13px;" height="14" viewBox="0 0 14 14" fill="' + bot_close_icon_fill_color + '" xmlns="http://www.w3.org/2000/svg">\
-                    <path d="M12.7305 14L7.0045 8.26864L1.27846 14L0 12.7224L5.73505 7L0 1.27763L1.27846 0L7.0045 5.73136L12.7305 0.00899763L14 1.27763L8.27396 7L14 12.7224L12.7305 14Z" fill="' + bot_close_icon_fill_color + '"/>\
-                </svg>'
                 
             is_minimization_enabled = response.is_minimization_enabled
             if (is_minimization_enabled) {
@@ -666,6 +746,7 @@ function load_easychat_bot() {
                 easychat_popup_min_image.style.zIndex = "2147483647";
                 easychat_popup_min_image.style.display = "none";
                 easychat_popup_min_image.setAttribute("easyassist_avoid_sync", "true");
+                
 
                 easychat_popup_minimize = document.createElement("span");
                 easychat_popup_minimize.id = "allincall-minimize-popup";
@@ -677,7 +758,6 @@ function load_easychat_bot() {
                                                         <g mask="url(#mask0_22_172)">\
                                                         </g>\
                                                     </svg>'
-                                                                                        
 
                 easychat_popup_minimize_tooltip = document.createElement("span");
                 easychat_popup_minimize_tooltip.id = "allincall-minimize-popup-tooltip";
@@ -689,7 +769,7 @@ function load_easychat_bot() {
                 easychat_popup_maximize = document.createElement("span");
                 easychat_popup_maximize.id = "allincall-maximize-popup";
                 easychat_popup_maximize.innerHTML = '<svg width="8" height="9" viewBox="0 0 8 9" fill="#7B7A7B" xmlns="http://www.w3.org/2000/svg">\
-                                                        <path d="M4.19989 2.5836C4.34249 2.58343 4.47827 2.64468 4.57252 2.75171L6.68698 5.15475C6.78486 5.26094 6.81754 5.41182 6.77238 5.549C6.72722 5.68618 6.6113 5.78814 6.46947 5.81542C6.32765 5.84271 6.18218 5.79103 6.08934 5.6804L4.2404 3.57909C4.23017 3.56742 4.21541 3.56072 4.19989 3.56072C4.18436 3.56072 4.1696 3.56742 4.15937 3.57909L2.31043 5.68083C2.21759 5.79146 2.07212 5.84314 1.9303 5.81586C1.78847 5.78857 1.67255 5.68662 1.62739 5.54943C1.58223 5.41225 1.61491 5.26137 1.71279 5.15518L3.82661 2.75257C3.92101 2.64528 4.05697 2.58374 4.19989 2.5836Z"/>\
+                                                        <path d="M4.19989 2.5836C4.34249 2.58343 4.47827 2.64468 4.57252 2.75171L6.68698 5.15475C6.78486 5.26094 6.81754 5.41182 6.77238 5.549C6.72722 5.68618 6.6113 5.78814 6.46947 5.81542C6.32765 5.84271 6.18218 5.79103 6.08934 5.6804L4.2404 3.57909C4.23017 3.56742 4.21541 3.56072 4.19989 3.56072C4.18436 3.56072 4.1696 3.56742 4.15937 3.57909L2.31043 5.68083C2.21759 5.79146 2.07212 5.84314 1.9303 5.81586C1.78847 5.78857 1.67255 5.68662 1.62739 5.54943C1.58223 5.41225 1.61491 5.26137 1.71279 5.15518L3.82661 2.75257C3.92101 2.64528 4.05697 2.58374 4.19989 2.5836Z" />\
                                                         <mask id="mask0_22_153" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="1" y="2" width="6" height="4">\
                                                         <path d="M4.19989 2.5836C4.34249 2.58343 4.47827 2.64468 4.57252 2.75171L6.68698 5.15475C6.78486 5.26094 6.81754 5.41182 6.77238 5.549C6.72722 5.68618 6.6113 5.78814 6.46947 5.81542C6.32765 5.84271 6.18218 5.79103 6.08934 5.6804L4.2404 3.57909C4.23017 3.56742 4.21541 3.56072 4.19989 3.56072C4.18436 3.56072 4.1696 3.56742 4.15937 3.57909L2.31043 5.68083C2.21759 5.79146 2.07212 5.84314 1.9303 5.81586C1.78847 5.78857 1.67255 5.68662 1.62739 5.54943C1.58223 5.41225 1.61491 5.26137 1.71279 5.15518L3.82661 2.75257C3.92101 2.64528 4.05697 2.58374 4.19989 2.5836Z" fill="white"/>\
                                                         </mask>\
@@ -709,8 +789,6 @@ function load_easychat_bot() {
             } else {
                 easychat_popup_min_image = "None"
             }
-
-            response = JSON.parse(this.responseText);
 
             if (BOT_POSITION.indexOf("right") != -1) {
                 easychat_popup_image.style.right = "20px";
@@ -747,7 +825,7 @@ function load_easychat_bot() {
                 }
             } else {
                 easychat_popup_image.style.left = "20px";
-                easychat_popup_close_button.style.left= "380px";
+                easychat_popup_minimize_button.style.left= "380px";
                 
                 if (is_minimization_enabled) {
                     easychat_popup_min_image.style.left = "20px";
@@ -788,9 +866,9 @@ function load_easychat_bot() {
             window.form_assist_autopop_up_timer = response.form_assist_autopop_up_timer;
             window.form_assist_inactivity_timer = response.form_assist_inactivity_timer;
             window.is_auto_pop_allowed = response.is_auto_pop_allowed;
+            window.is_auto_popup_inactivity_enabled = response.is_auto_popup_inactivity_enabled;
             window.is_auto_pop_allowed_mobile = response.is_auto_pop_allowed_mobile;
             window.is_auto_pop_allowed_desktop = response.is_auto_pop_allowed_desktop;
-            window.is_auto_popup_inactivity_enabled = response.is_auto_popup_inactivity_enabled;
             window.auto_popup_type = response.auto_popup_type;
             window.auto_pop_up_timer = response.auto_pop_timer
             window.auto_pop_up_text = response.auto_pop_text
@@ -809,9 +887,8 @@ function load_easychat_bot() {
             window.form_assist_tag_intents = JSON.parse(response.form_assist_tag_intents)
             window.form_assist_tag_mapping = JSON.parse(response.form_assist_tag_mapping)
             window.localStorage['autocorrect_bot_replace'] = JSON.stringify(response['autocorrect_bot_replace'])
-
-             // changed code
-
+            // changed code
+           
             if (response.status == 200 && response.bot_image_url != "") {
                 easychat_popup_image.src = SERVER_URL + response.bot_image_url;
                 if (is_minimization_enabled) {
@@ -832,113 +909,16 @@ function load_easychat_bot() {
              var class_greeting_notification_wrapper = popup_id_and_classes[3]
 
                 // changed code ended
-            
             if(auto_popup_type == "2" && !is_form_assist_auto_pop_allowed){
-
             popup_enabled = true
-            wrapper_html = '<div id="' + id_popup_wrapper + '" class="' + class_popup_wrapper + '"><div class="' + class_pop_up_image_wrapper + '"><div class="' + class_greeting_notification_wrapper + '">'  
-
-             notification_message_div = '<div class="notification-message-div" style="display:none;" id="notification-message-div">\
-                <div class="notification-message-hide-div" data-csp-click="hide_auto_pop_up_notification_text">\
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
-                        <circle cx="12" cy="12" r="11.5" fill="white" stroke="#' + bot_theme_color + '"></circle>\
-                        <path d="M16.1839 17L12.5029 13.3156L8.82186 17L8 16.1787L11.6868 12.5L8 8.82134L8.82186 8L12.5029 11.6844L16.1839 8.00578L17 8.82134L13.319 12.5L17 16.1787L16.1839 17Z" fill="#' + bot_theme_color + '"></path>\
-                    </svg></div>\
-                <div class="allincall-notification-message" data-csp-click="open_up_bot_by_greeting" style="border: 1px solid #' + bot_theme_color + ';">\
-                <span> <svg width="28" height="26" viewBox="0 0 28 26" fill="none" xmlns="http://www.w3.org/2000/svg">\
-                <path d="M10.8896 17.2108L6.68998 11.8405C6.68998 11.8405 5.86993 10.2885 8.0351 10.1679C8.0351 10.1679 7.07822 8.44705 9.41351 7.95764C9.41351 7.95764 8.39557 6.90729 9.47268 6.15549C10.5498 5.40368 11.3032 6.66714 11.3032 6.66714C11.3032 6.66714 12.6303 4.65722 13.7123 6.04074C14.7942 7.42426 17.3097 10.5104 17.3097 10.5104C17.3097 10.5104 17.5153 7.53379 18.9477 7.22838C20.0809 6.98676 20.3276 7.73942 20.3276 7.73942C20.3276 7.73942 20.6095 10.3757 20.8806 11.4605C21.2576 12.9685 21.2556 14.5389 20.7254 15.5043L22.647 17.9617L16.7544 21.3638L15.0816 19.0005C15.0818 19.0005 12.7019 19.5282 10.8896 17.2108Z" fill="#FFD3B4"></path>\
-                <path d="M17.8963 6.8808C17.1904 7.08995 16.6113 7.65362 16.4551 8.28353L16.1311 9.59087L12.8952 5.56503C12.6927 5.30703 12.3692 5.1574 11.9843 5.14364C11.5986 5.12984 11.1972 5.2541 10.8542 5.49353C10.6405 5.64271 10.4701 5.82326 10.3474 6.01718C9.8672 5.46932 8.94834 5.4056 8.26151 5.88506C7.90833 6.1316 7.67143 6.47887 7.59459 6.86288C7.52658 7.20259 7.59313 7.53503 7.78187 7.80679C7.54522 7.86184 7.31348 7.96496 7.10368 8.11143C6.76065 8.35084 6.51703 8.67677 6.41767 9.02913C6.3389 9.30844 6.35864 9.57767 6.47085 9.80635C6.22741 9.8605 5.98852 9.96566 5.77264 10.1163C5.43019 10.3553 5.18626 10.6803 5.08584 11.0312C4.98511 11.3833 5.0407 11.7191 5.24235 11.977L9.81505 17.8243C10.6978 18.9532 12.1727 19.5466 13.8853 19.4695L15.3883 21.6038C15.492 21.751 15.727 21.7759 15.9264 21.6608L21.819 18.2587C21.927 18.1964 22.0091 18.1011 22.0449 17.9967C22.0807 17.8923 22.0667 17.7886 22.0065 17.7116L20.1866 15.3844C20.4727 14.6697 21.1083 12.9046 20.2883 11.2934L19.7904 7.80573C19.7361 7.42552 19.5089 7.11981 19.1507 6.9449C18.7926 6.76999 18.3471 6.74725 17.8963 6.8808ZM18.963 8.04675L19.4676 11.5814C19.4722 11.6132 19.4818 11.6433 19.4964 11.6709C20.2728 13.1475 19.5867 14.8345 19.3612 15.3889L19.3361 15.4508C19.2916 15.5612 19.3031 15.6733 19.3673 15.7552L21.0525 17.9103L15.9379 20.8632L14.5197 18.8493C14.456 18.7587 14.339 18.7111 14.2056 18.7214C12.659 18.8402 11.3203 18.3307 10.5326 17.3235L5.95993 11.4762C5.87205 11.3638 5.8479 11.217 5.89201 11.0629C5.93639 10.9078 6.04444 10.764 6.19621 10.6581C6.34818 10.5521 6.52523 10.4968 6.69515 10.5023C6.86398 10.5078 7.00542 10.5727 7.0933 10.685L9.74996 14.0822C9.87267 14.2391 10.1677 14.2621 10.3765 14.1118C10.5672 13.9745 10.6303 13.741 10.5165 13.5955L7.29516 9.47616C7.20586 9.36194 7.18078 9.21345 7.2246 9.05797C7.26844 8.90253 7.37592 8.75874 7.52727 8.65312C7.67849 8.54754 7.85561 8.49268 8.02576 8.49876C8.19591 8.50485 8.33883 8.57109 8.42813 8.68531L11.6495 12.8047C11.7713 12.9604 12.0325 12.9554 12.2327 12.8155C12.4324 12.676 12.513 12.4416 12.3918 12.2865L8.54056 7.36173C8.42201 7.21013 8.37731 7.02382 8.41469 6.83706C8.44799 6.67097 8.54398 6.52524 8.68514 6.42673C8.99728 6.20882 9.4409 6.27335 9.67364 6.5709L13.5249 11.4957C13.6464 11.651 13.9075 11.6466 14.1074 11.5071C14.3075 11.3674 14.3887 11.133 14.2672 10.9776L11.0457 6.85827C10.8613 6.62248 10.9655 6.25327 11.2779 6.03523C11.4293 5.92957 11.6062 5.87477 11.7764 5.88085C11.9465 5.88693 12.0895 5.95318 12.1788 6.0674L12.181 6.07025L15.8671 10.6562L15.7576 11.0978C15.4527 11.3918 14.6874 12.2258 14.5502 13.3047C14.5245 13.5074 14.689 13.6551 14.9176 13.6346C15.1462 13.6141 15.3525 13.4332 15.3783 13.2304C15.5058 12.2274 16.3781 11.4707 16.3855 11.4643C16.4638 11.3983 16.5185 11.3144 16.5401 11.2274L17.2682 8.28957C17.3475 7.96948 17.6418 7.68302 18.0006 7.57674C18.2296 7.50885 18.456 7.52045 18.638 7.60933C18.82 7.69819 18.9354 7.85357 18.963 8.04675Z" fill="black"></path>\
-                <path d="M19.842 3.30215C20.0513 3.18129 20.1445 2.95077 20.0501 2.78727C19.9557 2.62378 19.7095 2.58923 19.5002 2.7101C19.2908 2.83097 19.1976 3.06149 19.292 3.22498C19.3864 3.38847 19.6326 3.42302 19.842 3.30215Z" fill="black"></path>\
-                <path d="M14.2341 5.11155C14.2492 5.10001 15.7715 3.95113 17.8577 3.52672C18.0976 3.47788 18.2876 3.25713 18.2646 3.05513C18.244 2.87405 18.0565 2.76504 17.842 2.80864C15.5149 3.28213 13.8422 4.54435 13.7722 4.59783C13.5806 4.74408 13.5288 4.9776 13.6564 5.11947C13.784 5.26134 14.0426 5.25769 14.2341 5.11155Z" fill="black"></path>\
-                <path d="M15.3205 5.2931C15.1184 5.42546 15.0433 5.65761 15.152 5.81233C15.2608 5.96707 15.5132 5.9857 15.7159 5.85382C15.7358 5.841 17.7198 4.57136 19.9704 4.80634C20.201 4.83039 20.455 4.65935 20.5096 4.44422C20.557 4.25715 20.4367 4.09407 20.2365 4.07319C17.6329 3.80134 15.4137 5.23209 15.3205 5.2931Z" fill="black"></path>\
-                <path d="M5.53285 14.7613C5.66201 14.5728 5.61311 14.3581 5.42338 14.2814C5.23337 14.2046 4.97403 14.2954 4.84429 14.484C4.80817 14.5365 3.95937 15.7869 3.90517 17.3235C3.89866 17.5078 4.05843 17.6399 4.26837 17.6241C4.50946 17.6059 4.73067 17.4008 4.73814 17.1897C4.78459 15.873 5.52539 14.7723 5.53285 14.7613Z" fill="black"></path>\
-                <path d="M5.89352 16.0002C5.87206 16.0523 5.37051 17.2913 5.59341 18.5169C5.62661 18.6995 5.83239 18.7977 6.0518 18.7352C6.28372 18.6691 6.45236 18.4472 6.41726 18.2542C6.22897 17.2189 6.66503 16.1289 6.67124 16.1137C6.75364 15.9126 6.64679 15.7242 6.4323 15.6927C6.21749 15.6613 5.97627 15.7989 5.89352 16.0002Z" fill="black"></path>\
-            </svg></span><span class="notification-message-sub-div-1" style="font-family:' + prompt_text_font_family + '"> '+ auto_pop_up_text+'</span></div></div>'
-                notification_counter='<div class="allincall-notification-div" data-csp-click="open_up_bot" style="display:none;" id="allincall-notification-count">1</div>'
-                notification_message_div_element = document.createElement("div");
-                notification_message_div_element.setAttribute("easyassist_avoid_sync", "true")
-                notification_message_div_element.innerHTML += wrapper_html + notification_message_div + '</div></div></div>';            
-                notification_counter_element = document.createElement("div");
-                notification_counter_element.innerHTML += notification_counter;
-                document.body.appendChild( notification_message_div_element)   
-
-                var easychat_popup_image_div = ''
-                  if (is_minimization_enabled) 
-                {
-
-                    easychat_popup_image_div += easychat_popup_image.outerHTML + easychat_popup_close_button.outerHTML + easychat_popup_min_image.outerHTML +
-                                                          easychat_popup_minimize.outerHTML + easychat_popup_maximize.outerHTML
-
-                    document.getElementsByClassName(class_pop_up_image_wrapper)[0].appendChild(notification_counter_element)
-                    document.getElementsByClassName(class_pop_up_image_wrapper)[0].innerHTML += easychat_popup_image_div
-
-                    document.getElementById("allincall-minimize-popup").appendChild(easychat_popup_minimize_tooltip)
-                    document.getElementById("allincall-maximize-popup").appendChild(easychat_popup_maximize_tooltip)
-                } else {
-                    easychat_popup_image_div += easychat_popup_image.outerHTML + easychat_popup_close_button.outerHTML
-
-                    document.getElementsByClassName(class_pop_up_image_wrapper)[0].appendChild(notification_counter_element)
-                    document.getElementsByClassName(class_pop_up_image_wrapper)[0].innerHTML += easychat_popup_image_div
-
-                }
-
-            }
-            else if(auto_popup_type == "3" && !is_form_assist_auto_pop_allowed){
-
-             popup_enabled = true
-             wrapper_html = '<div id="' + id_popup_wrapper + '" class="' + class_popup_wrapper + '">'  
-             notification_message_div = '<div class="notification-message-div notification-message-div-intent-bubble" style="display:none;" id="notification-message-div">\
-             <div class="intent-bubble-wrapper-div">\
-             <div class="notification-message-hide-div notification-message-hide-div-intent-bubble" data-csp-click="hide_auto_pop_up_notification_text">\
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
-                        <circle cx="12" cy="12" r="11.5" fill="white" stroke="#' + bot_theme_color + '"></circle>\
-                        <path d="M16.1839 17L12.5029 13.3156L8.82186 17L8 16.1787L11.6868 12.5L8 8.82134L8.82186 8L12.5029 11.6844L16.1839 8.00578L17 8.82134L13.319 12.5L17 16.1787L16.1839 17Z" fill="#' + bot_theme_color + '"></path>\
-                    </svg></div>\
-                <div class="notification-message-intent-bubble" data-csp-click="open_up_bot_by_greeting" style="border: 1px solid #' + bot_theme_color + ';">\
-                <span class="notification-message-intent-bubble-sub-text" style="font-family:' + prompt_text_font_family + '">'+ auto_pop_up_text+'</span></div>\
-                </div>\
-                <div class="notification-intent-message-bubble-container">'
-            for(i=0;i<initial_trigger_intents.length;i++){
-                notification_message_div+= '<div class="notification-intent-message-bubble" style="background:#' + bot_theme_color + ';font-family:' + prompt_text_font_family + ';" data-csp-click="open_greeting_intents" data-csp-args=\'["$this","' + initial_trigger_intents[i][1] + '"]\'>'+initial_trigger_intents[i][0]+'</div>'
-            }
-                notification_message_div += '</div></div>'
-                notification_message_div_element = document.createElement("div");
-                notification_message_div_element.setAttribute("easyassist_avoid_sync", "true")
-                easychat_popup_image_div = document.createElement('div')
-                easychat_popup_image_div.className = class_pop_up_image_wrapper
-
-                if (is_minimization_enabled) {
-
-                    easychat_popup_image_div.innerHTML += easychat_popup_image.outerHTML + easychat_popup_close_button.outerHTML + easychat_popup_min_image.outerHTML +
-                                                           easychat_popup_minimize.outerHTML + easychat_popup_maximize.outerHTML
-
-                     notification_message_div_element.innerHTML += wrapper_html + notification_message_div + '</div>';
-                    document.body.appendChild( notification_message_div_element)
-                    document.getElementById(id_popup_wrapper).appendChild(easychat_popup_image_div)
-
-                    document.getElementById("allincall-minimize-popup").appendChild(easychat_popup_minimize_tooltip)
-                    document.getElementById("allincall-maximize-popup").appendChild(easychat_popup_maximize_tooltip)
-
-                } else {
-                    easychat_popup_image_div.innerHTML += easychat_popup_image.outerHTML + easychat_popup_close_button.outerHTML
-
-                    notification_message_div_element.innerHTML += wrapper_html + notification_message_div + '</div>';
-                    document.body.appendChild( notification_message_div_element)
-                    document.getElementById(id_popup_wrapper).appendChild(easychat_popup_image_div)
-                }
-            }
-            else if(is_form_assist_auto_pop_allowed && form_assist_intent_bubble_type == "1") {
-
-             popup_enabled = true
              wrapper_html = '<div id="' + id_popup_wrapper + '" class="' + class_popup_wrapper + '"><div class="' + class_pop_up_image_wrapper + '"><div class="' + class_greeting_notification_wrapper + '">'  
-
              notification_message_div = '<div class="notification-message-div" style="display:none;" id="notification-message-div">\
-                <div class="notification-message-hide-div" data-csp-click="hide_auto_pop_up_notification_text">\
+                <div class="notification-message-hide-div" data-csp-click=hide_auto_pop_up_notification_text>\
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <circle cx="12" cy="12" r="11.5" fill="white" stroke="#' + bot_theme_color + '"></circle>\
                         <path d="M16.1839 17L12.5029 13.3156L8.82186 17L8 16.1787L11.6868 12.5L8 8.82134L8.82186 8L12.5029 11.6844L16.1839 8.00578L17 8.82134L13.319 12.5L17 16.1787L16.1839 17Z" fill="#' + bot_theme_color + '"></path>\
                     </svg></div>\
-                <div class="allincall-notification-message" data-csp-click="open_up_bot_by_greeting" style="border: 1px solid #' + bot_theme_color + ';">\
+                <div class="allincall-notification-message" data-csp-click=open_up_bot_by_greeting style="border: 1px solid #' + bot_theme_color + ';">\
                 <span> <svg width="28" height="26" viewBox="0 0 28 26" fill="none" xmlns="http://www.w3.org/2000/svg">\
                 <path d="M10.8896 17.2108L6.68998 11.8405C6.68998 11.8405 5.86993 10.2885 8.0351 10.1679C8.0351 10.1679 7.07822 8.44705 9.41351 7.95764C9.41351 7.95764 8.39557 6.90729 9.47268 6.15549C10.5498 5.40368 11.3032 6.66714 11.3032 6.66714C11.3032 6.66714 12.6303 4.65722 13.7123 6.04074C14.7942 7.42426 17.3097 10.5104 17.3097 10.5104C17.3097 10.5104 17.5153 7.53379 18.9477 7.22838C20.0809 6.98676 20.3276 7.73942 20.3276 7.73942C20.3276 7.73942 20.6095 10.3757 20.8806 11.4605C21.2576 12.9685 21.2556 14.5389 20.7254 15.5043L22.647 17.9617L16.7544 21.3638L15.0816 19.0005C15.0818 19.0005 12.7019 19.5282 10.8896 17.2108Z" fill="#FFD3B4"></path>\
                 <path d="M17.8963 6.8808C17.1904 7.08995 16.6113 7.65362 16.4551 8.28353L16.1311 9.59087L12.8952 5.56503C12.6927 5.30703 12.3692 5.1574 11.9843 5.14364C11.5986 5.12984 11.1972 5.2541 10.8542 5.49353C10.6405 5.64271 10.4701 5.82326 10.3474 6.01718C9.8672 5.46932 8.94834 5.4056 8.26151 5.88506C7.90833 6.1316 7.67143 6.47887 7.59459 6.86288C7.52658 7.20259 7.59313 7.53503 7.78187 7.80679C7.54522 7.86184 7.31348 7.96496 7.10368 8.11143C6.76065 8.35084 6.51703 8.67677 6.41767 9.02913C6.3389 9.30844 6.35864 9.57767 6.47085 9.80635C6.22741 9.8605 5.98852 9.96566 5.77264 10.1163C5.43019 10.3553 5.18626 10.6803 5.08584 11.0312C4.98511 11.3833 5.0407 11.7191 5.24235 11.977L9.81505 17.8243C10.6978 18.9532 12.1727 19.5466 13.8853 19.4695L15.3883 21.6038C15.492 21.751 15.727 21.7759 15.9264 21.6608L21.819 18.2587C21.927 18.1964 22.0091 18.1011 22.0449 17.9967C22.0807 17.8923 22.0667 17.7886 22.0065 17.7116L20.1866 15.3844C20.4727 14.6697 21.1083 12.9046 20.2883 11.2934L19.7904 7.80573C19.7361 7.42552 19.5089 7.11981 19.1507 6.9449C18.7926 6.76999 18.3471 6.74725 17.8963 6.8808ZM18.963 8.04675L19.4676 11.5814C19.4722 11.6132 19.4818 11.6433 19.4964 11.6709C20.2728 13.1475 19.5867 14.8345 19.3612 15.3889L19.3361 15.4508C19.2916 15.5612 19.3031 15.6733 19.3673 15.7552L21.0525 17.9103L15.9379 20.8632L14.5197 18.8493C14.456 18.7587 14.339 18.7111 14.2056 18.7214C12.659 18.8402 11.3203 18.3307 10.5326 17.3235L5.95993 11.4762C5.87205 11.3638 5.8479 11.217 5.89201 11.0629C5.93639 10.9078 6.04444 10.764 6.19621 10.6581C6.34818 10.5521 6.52523 10.4968 6.69515 10.5023C6.86398 10.5078 7.00542 10.5727 7.0933 10.685L9.74996 14.0822C9.87267 14.2391 10.1677 14.2621 10.3765 14.1118C10.5672 13.9745 10.6303 13.741 10.5165 13.5955L7.29516 9.47616C7.20586 9.36194 7.18078 9.21345 7.2246 9.05797C7.26844 8.90253 7.37592 8.75874 7.52727 8.65312C7.67849 8.54754 7.85561 8.49268 8.02576 8.49876C8.19591 8.50485 8.33883 8.57109 8.42813 8.68531L11.6495 12.8047C11.7713 12.9604 12.0325 12.9554 12.2327 12.8155C12.4324 12.676 12.513 12.4416 12.3918 12.2865L8.54056 7.36173C8.42201 7.21013 8.37731 7.02382 8.41469 6.83706C8.44799 6.67097 8.54398 6.52524 8.68514 6.42673C8.99728 6.20882 9.4409 6.27335 9.67364 6.5709L13.5249 11.4957C13.6464 11.651 13.9075 11.6466 14.1074 11.5071C14.3075 11.3674 14.3887 11.133 14.2672 10.9776L11.0457 6.85827C10.8613 6.62248 10.9655 6.25327 11.2779 6.03523C11.4293 5.92957 11.6062 5.87477 11.7764 5.88085C11.9465 5.88693 12.0895 5.95318 12.1788 6.0674L12.181 6.07025L15.8671 10.6562L15.7576 11.0978C15.4527 11.3918 14.6874 12.2258 14.5502 13.3047C14.5245 13.5074 14.689 13.6551 14.9176 13.6346C15.1462 13.6141 15.3525 13.4332 15.3783 13.2304C15.5058 12.2274 16.3781 11.4707 16.3855 11.4643C16.4638 11.3983 16.5185 11.3144 16.5401 11.2274L17.2682 8.28957C17.3475 7.96948 17.6418 7.68302 18.0006 7.57674C18.2296 7.50885 18.456 7.52045 18.638 7.60933C18.82 7.69819 18.9354 7.85357 18.963 8.04675Z" fill="black"></path>\
@@ -947,11 +927,13 @@ function load_easychat_bot() {
                 <path d="M15.3205 5.2931C15.1184 5.42546 15.0433 5.65761 15.152 5.81233C15.2608 5.96707 15.5132 5.9857 15.7159 5.85382C15.7358 5.841 17.7198 4.57136 19.9704 4.80634C20.201 4.83039 20.455 4.65935 20.5096 4.44422C20.557 4.25715 20.4367 4.09407 20.2365 4.07319C17.6329 3.80134 15.4137 5.23209 15.3205 5.2931Z" fill="black"></path>\
                 <path d="M5.53285 14.7613C5.66201 14.5728 5.61311 14.3581 5.42338 14.2814C5.23337 14.2046 4.97403 14.2954 4.84429 14.484C4.80817 14.5365 3.95937 15.7869 3.90517 17.3235C3.89866 17.5078 4.05843 17.6399 4.26837 17.6241C4.50946 17.6059 4.73067 17.4008 4.73814 17.1897C4.78459 15.873 5.52539 14.7723 5.53285 14.7613Z" fill="black"></path>\
                 <path d="M5.89352 16.0002C5.87206 16.0523 5.37051 17.2913 5.59341 18.5169C5.62661 18.6995 5.83239 18.7977 6.0518 18.7352C6.28372 18.6691 6.45236 18.4472 6.41726 18.2542C6.22897 17.2189 6.66503 16.1289 6.67124 16.1137C6.75364 15.9126 6.64679 15.7242 6.4323 15.6927C6.21749 15.6613 5.97627 15.7989 5.89352 16.0002Z" fill="black"></path>\
-            </svg></span><span class="notification-message-sub-div-1" id="form-assist-pop-up-text-for-type-1" style="font-family:' + prompt_text_font_family + '"> '+ form_assist_auto_pop_text +'</span></div></div>'
-                notification_counter='<div class="allincall-notification-div" data-csp-click="open_up_bot" style="display:none;" id="allincall-notification-count">1</div>'
+            </svg></span><span style="white-space: break-spaces;position: relative;top: -6px;font-family:' + prompt_text_font_family + '"> '+ auto_pop_up_text+'</span></div></div>'
+                notification_counter='<div class="allincall-notification-div" data-csp-click=open_up_bot style="display:none;" id="allincall-notification-count">1</div>'
+                
                 notification_message_div_element = document.createElement("div");
                 notification_message_div_element.setAttribute("easyassist_avoid_sync", "true")
-                notification_message_div_element.innerHTML += wrapper_html + notification_message_div + '</div></div></div>';            
+                notification_message_div_element.innerHTML += wrapper_html + notification_message_div  + '</div></div></div>';                
+
                 notification_counter_element = document.createElement("div");
                 notification_counter_element.innerHTML += notification_counter;
                 document.body.appendChild( notification_message_div_element)  
@@ -960,41 +942,44 @@ function load_easychat_bot() {
                   if (is_minimization_enabled) 
                 {
 
-                    easychat_popup_image_div += easychat_popup_image.outerHTML + easychat_popup_close_button.outerHTML + easychat_popup_min_image.outerHTML +
+                    easychat_popup_image_div += easychat_popup_image.outerHTML + easychat_popup_minimize_button.outerHTML + easychat_popup_min_image.outerHTML +
                                                           easychat_popup_minimize.outerHTML + easychat_popup_maximize.outerHTML
-
+                
                     document.getElementsByClassName(class_pop_up_image_wrapper)[0].appendChild(notification_counter_element)
                     document.getElementsByClassName(class_pop_up_image_wrapper)[0].innerHTML += easychat_popup_image_div
 
                     document.getElementById("allincall-minimize-popup").appendChild(easychat_popup_minimize_tooltip)
                     document.getElementById("allincall-maximize-popup").appendChild(easychat_popup_maximize_tooltip)
                 } else {
-                    easychat_popup_image_div += easychat_popup_image.outerHTML + easychat_popup_close_button.outerHTML
-
+                    easychat_popup_image_div += easychat_popup_image.outerHTML + easychat_popup_minimize_button.outerHTML
+                    
                     document.getElementsByClassName(class_pop_up_image_wrapper)[0].appendChild(notification_counter_element)
                     document.getElementsByClassName(class_pop_up_image_wrapper)[0].innerHTML += easychat_popup_image_div
 
-                }      
-            }
-            else if(is_form_assist_auto_pop_allowed && form_assist_intent_bubble_type == "2") {
+                }
 
-             popup_enabled = true
+                
+
+
+            }
+            else if(auto_popup_type == "3" && !is_form_assist_auto_pop_allowed){
+
+            popup_enabled = true
              wrapper_html = '<div id="' + id_popup_wrapper + '" class="' + class_popup_wrapper + '">'  
+
              notification_message_div = '<div class="notification-message-div notification-message-div-intent-bubble" style="display:none;" id="notification-message-div">\
-                <div class="notification-message-hide-div notification-message-hide-div-intent-bubble" data-csp-click="hide_auto_pop_up_notification_text">\
+             <div class="intent-bubble-wrapper-div">\
+             <div class="notification-message-hide-div notification-message-hide-div-intent-bubble" data-csp-click=hide_auto_pop_up_notification_text>\
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
                         <circle cx="12" cy="12" r="11.5" fill="white" stroke="#' + bot_theme_color + '"></circle>\
                         <path d="M16.1839 17L12.5029 13.3156L8.82186 17L8 16.1787L11.6868 12.5L8 8.82134L8.82186 8L12.5029 11.6844L16.1839 8.00578L17 8.82134L13.319 12.5L17 16.1787L16.1839 17Z" fill="#' + bot_theme_color + '"></path>\
                     </svg></div>\
-                <div class="notification-message-intent-bubble" id="intent-bubble-greeting-message" data-csp-click="open_up_bot_by_greeting" style="border: 1px solid #' + bot_theme_color + ';">\
-                <span class="notification-message-intent-bubble-sub-text" style="font-family:' + prompt_text_font_family + '">'+ form_assist_auto_pop_text +'</span></div>\
-                <div style="direction: rtl;">'
-            for (var intent_pk in form_assist_intent_bubble) {
-                notification_message_div+= '<div class="notification-intent-message-bubble form-assist-intent-bubble" id="' + intent_pk + '" style="border-radius:4px;background:#' + bot_theme_color + ';font-size: 14px;padding: 4px 14px 5px 14px;margin-bottom:4px;color: #FFF;text-align: center;line-height: 25px;width:max-content;transform-origin: 100% 0;transition: 0.3s ease;font-weight: 600;font-family:' + prompt_text_font_family + ';direction: ltr;" data-csp-click="open_form_assist_greeting_intent" data-csp-args=\'["$this"]\'>' + form_assist_intent_bubble[intent_pk] + '</div>'
-            }
-            for (var intent_pk in form_assist_tag_intents){
-                if(intent_pk in form_assist_intent_bubble) continue;
-                notification_message_div+= '<div class="notification-intent-message-bubble form-assist-intent-bubble" id="' + intent_pk + '" style="border-radius:4px;background:#' + bot_theme_color + ';font-size: 14px;padding: 4px 14px 5px 14px;margin-bottom:4px;color: #FFF;text-align: center;line-height: 25px;width:max-content;transform-origin: 100% 0;transition: 0.3s ease;font-weight: 600;font-family:' + prompt_text_font_family + ';direction: ltr;" data-csp-click="open_form_assist_greeting_intent" data-csp-args=\'["$this"]\'>' + form_assist_tag_intents[intent_pk] + '</div>'
+                <div class="notification-message-intent-bubble" data-csp-click=open_up_bot_by_greeting style="border: 1px solid #' + bot_theme_color + ';">\
+                <span style="white-space: break-spaces;position: relative;top: 4px;width:88%;font-family:' + prompt_text_font_family + '">'+ auto_pop_up_text+'</span></div>\
+                </div>\
+                <div class="notification-intent-message-bubble-container">'
+            for(i=0;i<initial_trigger_intents.length;i++){
+                notification_message_div+= '<div class="notification-intent-message-bubble" style="background:#' + bot_theme_color + ';font-family:' + prompt_text_font_family + ';" data-csp-click=open_greeting_intents data-csp-args="' + btoa(JSON.stringify(['$this', initial_trigger_intents[i][1]])) + '">'+initial_trigger_intents[i][0]+'</div>'
             }
                 notification_message_div += '</div></div>'
                 notification_message_div_element = document.createElement("div");
@@ -1005,7 +990,7 @@ function load_easychat_bot() {
                 if (is_minimization_enabled) 
             {
 
-                easychat_popup_image_div.innerHTML += easychat_popup_image.outerHTML + easychat_popup_close_button.outerHTML + easychat_popup_min_image.outerHTML +
+                easychat_popup_image_div.innerHTML += easychat_popup_image.outerHTML + easychat_popup_minimize_button.outerHTML + easychat_popup_min_image.outerHTML +
                                                        easychat_popup_minimize.outerHTML + easychat_popup_maximize.outerHTML
 
                  notification_message_div_element.innerHTML += wrapper_html + notification_message_div + '</div>';
@@ -1016,16 +1001,126 @@ function load_easychat_bot() {
                     document.getElementById("allincall-maximize-popup").appendChild(easychat_popup_maximize_tooltip)
 
             } else {
-                easychat_popup_image_div.innerHTML += easychat_popup_image.outerHTML + easychat_popup_close_button.outerHTML
+                easychat_popup_image_div.innerHTML += easychat_popup_image.outerHTML + easychat_popup_minimize_button.outerHTML
+
+                notification_message_div_element.innerHTML += wrapper_html + notification_message_div + '</div>';
+                document.body.appendChild( notification_message_div_element)
+                document.getElementById(id_popup_wrapper).appendChild(easychat_popup_image_div)
+            }
+                // easychat_popup_image_div = '<div class="' + class_pop_up_image_wrapper + '">' + easychat_popup_image +'</div>'
+
+               
+            }
+            else if(is_form_assist_auto_pop_allowed && form_assist_intent_bubble_type == "1") {
+             popup_enabled = true
+             wrapper_html = '<div id="' + id_popup_wrapper + '" class="' + class_popup_wrapper + '"><div class="' + class_pop_up_image_wrapper + '"><div class="' + class_greeting_notification_wrapper + '">'  
+
+             notification_message_div = '<div class="notification-message-div" style="display:none;" id="notification-message-div">\
+                <div class="notification-message-hide-div" data-csp-click=hide_auto_pop_up_notification_text>\
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
+                        <circle cx="12" cy="12" r="11.5" fill="white" stroke="#' + bot_theme_color + '"></circle>\
+                        <path d="M16.1839 17L12.5029 13.3156L8.82186 17L8 16.1787L11.6868 12.5L8 8.82134L8.82186 8L12.5029 11.6844L16.1839 8.00578L17 8.82134L13.319 12.5L17 16.1787L16.1839 17Z" fill="#' + bot_theme_color + '"></path>\
+                    </svg></div>\
+                <div class="allincall-notification-message" data-csp-click=open_up_bot_by_greeting style="border: 1px solid #' + bot_theme_color + ';">\
+                <span> <svg width="28" height="26" viewBox="0 0 28 26" fill="none" xmlns="http://www.w3.org/2000/svg">\
+                <path d="M10.8896 17.2108L6.68998 11.8405C6.68998 11.8405 5.86993 10.2885 8.0351 10.1679C8.0351 10.1679 7.07822 8.44705 9.41351 7.95764C9.41351 7.95764 8.39557 6.90729 9.47268 6.15549C10.5498 5.40368 11.3032 6.66714 11.3032 6.66714C11.3032 6.66714 12.6303 4.65722 13.7123 6.04074C14.7942 7.42426 17.3097 10.5104 17.3097 10.5104C17.3097 10.5104 17.5153 7.53379 18.9477 7.22838C20.0809 6.98676 20.3276 7.73942 20.3276 7.73942C20.3276 7.73942 20.6095 10.3757 20.8806 11.4605C21.2576 12.9685 21.2556 14.5389 20.7254 15.5043L22.647 17.9617L16.7544 21.3638L15.0816 19.0005C15.0818 19.0005 12.7019 19.5282 10.8896 17.2108Z" fill="#FFD3B4"></path>\
+                <path d="M17.8963 6.8808C17.1904 7.08995 16.6113 7.65362 16.4551 8.28353L16.1311 9.59087L12.8952 5.56503C12.6927 5.30703 12.3692 5.1574 11.9843 5.14364C11.5986 5.12984 11.1972 5.2541 10.8542 5.49353C10.6405 5.64271 10.4701 5.82326 10.3474 6.01718C9.8672 5.46932 8.94834 5.4056 8.26151 5.88506C7.90833 6.1316 7.67143 6.47887 7.59459 6.86288C7.52658 7.20259 7.59313 7.53503 7.78187 7.80679C7.54522 7.86184 7.31348 7.96496 7.10368 8.11143C6.76065 8.35084 6.51703 8.67677 6.41767 9.02913C6.3389 9.30844 6.35864 9.57767 6.47085 9.80635C6.22741 9.8605 5.98852 9.96566 5.77264 10.1163C5.43019 10.3553 5.18626 10.6803 5.08584 11.0312C4.98511 11.3833 5.0407 11.7191 5.24235 11.977L9.81505 17.8243C10.6978 18.9532 12.1727 19.5466 13.8853 19.4695L15.3883 21.6038C15.492 21.751 15.727 21.7759 15.9264 21.6608L21.819 18.2587C21.927 18.1964 22.0091 18.1011 22.0449 17.9967C22.0807 17.8923 22.0667 17.7886 22.0065 17.7116L20.1866 15.3844C20.4727 14.6697 21.1083 12.9046 20.2883 11.2934L19.7904 7.80573C19.7361 7.42552 19.5089 7.11981 19.1507 6.9449C18.7926 6.76999 18.3471 6.74725 17.8963 6.8808ZM18.963 8.04675L19.4676 11.5814C19.4722 11.6132 19.4818 11.6433 19.4964 11.6709C20.2728 13.1475 19.5867 14.8345 19.3612 15.3889L19.3361 15.4508C19.2916 15.5612 19.3031 15.6733 19.3673 15.7552L21.0525 17.9103L15.9379 20.8632L14.5197 18.8493C14.456 18.7587 14.339 18.7111 14.2056 18.7214C12.659 18.8402 11.3203 18.3307 10.5326 17.3235L5.95993 11.4762C5.87205 11.3638 5.8479 11.217 5.89201 11.0629C5.93639 10.9078 6.04444 10.764 6.19621 10.6581C6.34818 10.5521 6.52523 10.4968 6.69515 10.5023C6.86398 10.5078 7.00542 10.5727 7.0933 10.685L9.74996 14.0822C9.87267 14.2391 10.1677 14.2621 10.3765 14.1118C10.5672 13.9745 10.6303 13.741 10.5165 13.5955L7.29516 9.47616C7.20586 9.36194 7.18078 9.21345 7.2246 9.05797C7.26844 8.90253 7.37592 8.75874 7.52727 8.65312C7.67849 8.54754 7.85561 8.49268 8.02576 8.49876C8.19591 8.50485 8.33883 8.57109 8.42813 8.68531L11.6495 12.8047C11.7713 12.9604 12.0325 12.9554 12.2327 12.8155C12.4324 12.676 12.513 12.4416 12.3918 12.2865L8.54056 7.36173C8.42201 7.21013 8.37731 7.02382 8.41469 6.83706C8.44799 6.67097 8.54398 6.52524 8.68514 6.42673C8.99728 6.20882 9.4409 6.27335 9.67364 6.5709L13.5249 11.4957C13.6464 11.651 13.9075 11.6466 14.1074 11.5071C14.3075 11.3674 14.3887 11.133 14.2672 10.9776L11.0457 6.85827C10.8613 6.62248 10.9655 6.25327 11.2779 6.03523C11.4293 5.92957 11.6062 5.87477 11.7764 5.88085C11.9465 5.88693 12.0895 5.95318 12.1788 6.0674L12.181 6.07025L15.8671 10.6562L15.7576 11.0978C15.4527 11.3918 14.6874 12.2258 14.5502 13.3047C14.5245 13.5074 14.689 13.6551 14.9176 13.6346C15.1462 13.6141 15.3525 13.4332 15.3783 13.2304C15.5058 12.2274 16.3781 11.4707 16.3855 11.4643C16.4638 11.3983 16.5185 11.3144 16.5401 11.2274L17.2682 8.28957C17.3475 7.96948 17.6418 7.68302 18.0006 7.57674C18.2296 7.50885 18.456 7.52045 18.638 7.60933C18.82 7.69819 18.9354 7.85357 18.963 8.04675Z" fill="black"></path>\
+                <path d="M19.842 3.30215C20.0513 3.18129 20.1445 2.95077 20.0501 2.78727C19.9557 2.62378 19.7095 2.58923 19.5002 2.7101C19.2908 2.83097 19.1976 3.06149 19.292 3.22498C19.3864 3.38847 19.6326 3.42302 19.842 3.30215Z" fill="black"></path>\
+                <path d="M14.2341 5.11155C14.2492 5.10001 15.7715 3.95113 17.8577 3.52672C18.0976 3.47788 18.2876 3.25713 18.2646 3.05513C18.244 2.87405 18.0565 2.76504 17.842 2.80864C15.5149 3.28213 13.8422 4.54435 13.7722 4.59783C13.5806 4.74408 13.5288 4.9776 13.6564 5.11947C13.784 5.26134 14.0426 5.25769 14.2341 5.11155Z" fill="black"></path>\
+                <path d="M15.3205 5.2931C15.1184 5.42546 15.0433 5.65761 15.152 5.81233C15.2608 5.96707 15.5132 5.9857 15.7159 5.85382C15.7358 5.841 17.7198 4.57136 19.9704 4.80634C20.201 4.83039 20.455 4.65935 20.5096 4.44422C20.557 4.25715 20.4367 4.09407 20.2365 4.07319C17.6329 3.80134 15.4137 5.23209 15.3205 5.2931Z" fill="black"></path>\
+                <path d="M5.53285 14.7613C5.66201 14.5728 5.61311 14.3581 5.42338 14.2814C5.23337 14.2046 4.97403 14.2954 4.84429 14.484C4.80817 14.5365 3.95937 15.7869 3.90517 17.3235C3.89866 17.5078 4.05843 17.6399 4.26837 17.6241C4.50946 17.6059 4.73067 17.4008 4.73814 17.1897C4.78459 15.873 5.52539 14.7723 5.53285 14.7613Z" fill="black"></path>\
+                <path d="M5.89352 16.0002C5.87206 16.0523 5.37051 17.2913 5.59341 18.5169C5.62661 18.6995 5.83239 18.7977 6.0518 18.7352C6.28372 18.6691 6.45236 18.4472 6.41726 18.2542C6.22897 17.2189 6.66503 16.1289 6.67124 16.1137C6.75364 15.9126 6.64679 15.7242 6.4323 15.6927C6.21749 15.6613 5.97627 15.7989 5.89352 16.0002Z" fill="black"></path>\
+                </svg></span><span  id="form-assist-pop-up-text-for-type-1" style="font-family:' + prompt_text_font_family + '"> '+ form_assist_auto_pop_text +'</span></div></div>'
+                notification_counter='<div class="allincall-notification-div" data-csp-click=open_up_bot style="display:none;" id="allincall-notification-count">1</div>'
+                // form assist chng
+
+                notification_message_div_element = document.createElement("div");
+                notification_message_div_element.setAttribute("easyassist_avoid_sync", "true")
+                notification_message_div_element.innerHTML += wrapper_html + notification_message_div  + '</div></div></div>';                
+                notification_counter_element = document.createElement("div");
+                notification_counter_element.innerHTML += notification_counter;
+                document.body.appendChild( notification_message_div_element)  
+
+                 var easychat_popup_image_div = ''
+                  if (is_minimization_enabled) 
+                {
+
+                    easychat_popup_image_div += easychat_popup_image.outerHTML + easychat_popup_minimize_button.outerHTML + easychat_popup_min_image.outerHTML +
+                                                          easychat_popup_minimize.outerHTML + easychat_popup_maximize.outerHTML
+                
+                    document.getElementsByClassName(class_pop_up_image_wrapper)[0].appendChild(notification_counter_element)
+                    document.getElementsByClassName(class_pop_up_image_wrapper)[0].innerHTML += easychat_popup_image_div
+
+                    document.getElementById("allincall-minimize-popup").appendChild(easychat_popup_minimize_tooltip)
+                    document.getElementById("allincall-maximize-popup").appendChild(easychat_popup_maximize_tooltip)
+                } else {
+                    easychat_popup_image_div += easychat_popup_image.outerHTML + easychat_popup_minimize_button.outerHTML
+                    
+                    document.getElementsByClassName(class_pop_up_image_wrapper)[0].appendChild(notification_counter_element)
+                    document.getElementsByClassName(class_pop_up_image_wrapper)[0].innerHTML += easychat_popup_image_div
+
+                }
+                //  form assist chag end
+
+                // notification_message_div_element = document.createElement("div");
+                // notification_message_div_element.innerHTML += notification_message_div;                
+                // notification_counter_element = document.createElement("div");
+                // notification_counter_element.innerHTML += notification_counter;
+                // document.body.appendChild(notification_counter_element)
+                // document.body.appendChild( notification_message_div_element)        
+            }
+            else if(is_form_assist_auto_pop_allowed && form_assist_intent_bubble_type == "2") {
+            popup_enabled = true
+             wrapper_html = '<div id="' + id_popup_wrapper + '" class="' + class_popup_wrapper + '">'  
+
+             notification_message_div = '<div class="notification-message-div notification-message-div-intent-bubble" style="display:none;" id="notification-message-div">\
+                <div class="notification-message-hide-div notification-message-hide-div-intent-bubble" data-csp-click=hide_auto_pop_up_notification_text>\
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">\
+                        <circle cx="12" cy="12" r="11.5" fill="white" stroke="#' + bot_theme_color + '"></circle>\
+                        <path d="M16.1839 17L12.5029 13.3156L8.82186 17L8 16.1787L11.6868 12.5L8 8.82134L8.82186 8L12.5029 11.6844L16.1839 8.00578L17 8.82134L13.319 12.5L17 16.1787L16.1839 17Z" fill="#' + bot_theme_color + '"></path>\
+                    </svg></div>\
+                <div class="notification-message-intent-bubble" id="intent-bubble-greeting-message" data-csp-click=open_up_bot_by_greeting style="border: 1px solid #' + bot_theme_color + ';">\
+                <span style="white-space: break-spaces;position: relative;top: 4px;width:88%;font-family:' + prompt_text_font_family + '">'+ form_assist_auto_pop_text +'</span></div>\
+                <div style="direction: rtl;">'
+            for (var intent_pk in form_assist_intent_bubble) {
+                notification_message_div+= '<div class="notification-intent-message-bubble form-assist-intent-bubble" id="' + intent_pk + '" style="background:#' + bot_theme_color + ';font-family:' + prompt_text_font_family + ';" data-csp-click=open_form_assist_greeting_intent data-csp-args=WyIkdGhpcyJd>' + form_assist_intent_bubble[intent_pk] + '</div>'
+            }
+            for (var intent_pk in form_assist_tag_intents){
+                if(intent_pk in form_assist_intent_bubble) continue;
+                notification_message_div+= '<div class="notification-intent-message-bubble form-assist-intent-bubble" id="' + intent_pk + '" style="background:#' + bot_theme_color + ';font-family:' + prompt_text_font_family + ';" data-csp-click=open_form_assist_greeting_intent data-csp-args=WyIkdGhpcyJd>' + form_assist_tag_intents[intent_pk] + '</div>'
+            }
+                notification_message_div += '</div></div>'
+                notification_message_div_element = document.createElement("div");
+                notification_message_div_element.setAttribute("easyassist_avoid_sync", "true")
+                // notification_message_div_element.innerHTML += notification_message_div;
+                // document.body.appendChild( notification_message_div_element)  
+
+                easychat_popup_image_div = document.createElement('div')
+                easychat_popup_image_div.className = class_pop_up_image_wrapper
+
+                if (is_minimization_enabled) 
+            {
+
+                easychat_popup_image_div.innerHTML += easychat_popup_image.outerHTML + easychat_popup_minimize_button.outerHTML + easychat_popup_min_image.outerHTML +
+                                                       easychat_popup_minimize.outerHTML + easychat_popup_maximize.outerHTML
+
+                 notification_message_div_element.innerHTML += wrapper_html + notification_message_div + '</div>';
+                document.body.appendChild( notification_message_div_element)
+                document.getElementById(id_popup_wrapper).appendChild(easychat_popup_image_div)
+
+                    document.getElementById("allincall-minimize-popup").appendChild(easychat_popup_minimize_tooltip)
+                    document.getElementById("allincall-maximize-popup").appendChild(easychat_popup_maximize_tooltip)
+
+            } else {
+                easychat_popup_image_div.innerHTML += easychat_popup_image.outerHTML + easychat_popup_minimize_button.outerHTML
 
                 notification_message_div_element.innerHTML += wrapper_html + notification_message_div + '</div>';
                 document.body.appendChild( notification_message_div_element)
                 document.getElementById(id_popup_wrapper).appendChild(easychat_popup_image_div)
             }              
-
-            } 
+            }
                 
-            notification_counter='<div class="new-notification-div" style="display:none;" data-csp-click="open_up_bot" id="new-notification-div">\
+            notification_counter='<div class="new-notification-div" style="display:none;" data-csp-click=open_up_bot id="new-notification-div">\
                                     <svg width="53" height="53" viewBox="0 0 53 53" fill="none" xmlns="http://www.w3.org/2000/svg">\
                                     <path d="M6.23139 48.0527C7.33445 46.1811 8.68728 43.7736 9.91886 41.4867L10.0507 41.2415L9.83274 41.0693C4.78184 37.079 2 31.6803 2 25.8689C2 14.3619 13.1446 5.00013 26.8438 5.00013C40.5429 5.00013 51.6875 14.3619 51.6875 25.8689C51.6875 37.3758 40.5429 46.7376 26.8438 46.7376C23.8691 46.7376 20.9568 46.2984 18.1862 45.4332L18.0782 45.3994L17.9722 45.4391C13.7965 46.9861 9.46571 47.946 6.23139 48.0527Z" fill="#'+bot_theme_color+'"></path>\
                                     <text id="new-notification-count" x="22" y="30" font-family="Silka" font-size="15px" font-weight="700" fill="#fff">1</text>\
@@ -1035,10 +1130,12 @@ function load_easychat_bot() {
             notification_counter_element = document.createElement("div");
             notification_counter_element.innerHTML += notification_counter;
 
+
             // This is to colour the notification pseudo element to theme color
             const root = document.querySelector(":root");
             root.style.setProperty("--pseudo-bordercolor", "#" + bot_theme_color);
 
+            
             if (is_form_assist == "true") {
                 callFormAssist()
             }
@@ -1053,13 +1150,14 @@ function load_easychat_bot() {
                 notification_message_div_element.innerHTML += wrapper_html + '</div></div>';  
                 document.body.appendChild(notification_message_div_element)              
                 document.getElementsByClassName(class_pop_up_image_wrapper)[0].appendChild(easychat_popup_image);
-                document.getElementsByClassName(class_pop_up_image_wrapper)[0].appendChild(easychat_popup_close_button);
+                document.getElementsByClassName(class_pop_up_image_wrapper)[0].appendChild(easychat_popup_minimize_button);
             }
-
+            
             document.getElementsByClassName(class_pop_up_image_wrapper)[0].appendChild(notification_counter_element)
             change_css_on_bot_maximization(BOT_POSITION)
 
             if (is_minimization_enabled) {
+
                 if (popup_enabled == false) {
                     document.getElementsByClassName(class_pop_up_image_wrapper)[0].appendChild(easychat_popup_min_image);
                     document.getElementsByClassName(class_pop_up_image_wrapper)[0].appendChild(easychat_popup_minimize);
@@ -1067,6 +1165,7 @@ function load_easychat_bot() {
                     document.getElementsByClassName(class_pop_up_image_wrapper)[0].appendChild(easychat_popup_maximize);
                     document.getElementById("allincall-maximize-popup").appendChild(easychat_popup_maximize_tooltip);
                 }
+                
 
                 document.getElementById("allincall-minimize-popup").addEventListener("click", function(e) {
                     document.getElementById("allincall-popup").style.display = "none";
@@ -1075,8 +1174,8 @@ function load_easychat_bot() {
                     document.getElementById("allincall-minimize-popup").style.display = "none";
                     document.getElementById("allincall-maximize-popup-tooltip").style.visibility = "hidden";
                     document.getElementById("allincall-minimize-popup-tooltip").style.visibility = "hidden";
-
-                    change_css_on_bot_minimization(BOT_POSITION);   
+                    
+                    change_css_on_bot_minimization(BOT_POSITION)
                     if(window.disable_auto_popup_minimized){
                         let date = new Date();
                         date.setTime(date.getTime()+(24*60*60*1000));
@@ -1085,8 +1184,8 @@ function load_easychat_bot() {
                             document.getElementById("allincall-notification-count").style.display = "none";
                         }
                         document.getElementById("notification-message-div").style.display = "none";
-                    }                 
-                     
+                    }
+    
                 });
 
                 document.getElementById("allincall-minimize-popup").addEventListener("mouseover", function(e) {
@@ -1111,7 +1210,7 @@ function load_easychat_bot() {
                     document.getElementById("allincall-maximize-popup-tooltip").style.visibility = "hidden";
                     document.getElementById("allincall-minimize-popup-tooltip").style.visibility = "hidden";
 
-                    change_css_on_bot_maximization(BOT_POSITION)   
+                    change_css_on_bot_maximization(BOT_POSITION)
                     if(window.disable_auto_popup_minimized){
                         let date = new Date();
                         date.setTime(date.getTime()+(24*60*60*1000));
@@ -1123,8 +1222,7 @@ function load_easychat_bot() {
                             element_id = ''
                             resetTimer(e, true)
                         }
-                    }                  
-                    
+                    }
                 });
 
                 document.getElementById("allincall-maximize-popup").addEventListener("mouseover", function(e) {
@@ -1140,30 +1238,32 @@ function load_easychat_bot() {
                     document.getElementById("allincall-maximize-popup").style.fontColor = "black";
 
                 });
-                check_and_change_state_of_bot();
+
+                if(window.disable_auto_popup_minimized && get_cookie('is_bot_minimized') == 'true'){
+                    document.getElementById("allincall-popup").style.display = "none";
+                    document.getElementById("allincall-min-popup").style.display = "block";
+                    document.getElementById("allincall-maximize-popup").style.display = "flex";
+                    document.getElementById("allincall-minimize-popup").style.display = "none";
+                    document.getElementById("allincall-maximize-popup-tooltip").style.visibility = "hidden";
+                    document.getElementById("allincall-minimize-popup-tooltip").style.visibility = "hidden";
+
+                    change_css_on_bot_minimization(BOT_POSITION)
+                } else {
+                    document.getElementById("allincall-popup").style.display = "block";
+                    document.getElementById("allincall-min-popup").style.display = "none";
+                    document.getElementById("allincall-maximize-popup").style.display = "none";
+                    document.getElementById("allincall-minimize-popup").style.display = "";
+                    document.getElementById("allincall-maximize-popup-tooltip").style.visibility = "hidden";
+                    document.getElementById("allincall-minimize-popup-tooltip").style.visibility = "hidden";
+
+                    change_css_on_bot_maximization(BOT_POSITION)
+                }
             }
 
-            document.getElementById("easychat-bot-close-button").addEventListener("click", function(e) {
-                is_initial_trigger_intent = false;
-                trigger_intent_pk = "";
-                easychat_intent_name = "";
-                document.getElementById("allincall-chat-box").contentWindow.postMessage({
-                                event_id: 'close-chatbot',
-                                data: is_nps_required,
-                                data: is_nps_required,
-                            }, "*")
-                setTimeout(function() {
-                    if(window.disable_auto_popup_minimized  && get_cookie('is_bot_minimized') == 'true'){
-                        document.getElementById("allincall-popup").style.display = "none";
-                        document.getElementById("allincall-min-popup").style.display = "block";
-                        document.getElementById("allincall-maximize-popup").style.display = "flex";
-                        document.getElementById("allincall-minimize-popup").style.display = "none";
-                        document.getElementById("allincall-maximize-popup-tooltip").style.visibility = "hidden";
-                        document.getElementById("allincall-minimize-popup-tooltip").style.visibility = "hidden";
-                            
-                        change_css_on_bot_minimization(BOT_POSITION)
-                    }
-                }, 1030)
+            document.getElementById("easychat-bot-minimize-button").addEventListener("click", function(e) {
+        
+                minimize_chatbot()
+               
             });
             [document.getElementById("allincall-popup"), document.getElementById("allincall-min-popup")].forEach(function(element) {
                 if (element == null) {
@@ -1213,7 +1313,7 @@ function load_easychat_bot() {
                     } catch (err) { console.log(err) }
 
                     document.getElementById("allincall-chat-box").style.display = "block";
-                    document.getElementById("easychat-bot-close-button").style.display = "block";
+                    document.getElementById("easychat-bot-minimize-button").style.display = "block";
                     
                     if (is_minimization_enabled) {
                         document.getElementById("allincall-minimize-popup").style.display = "none";
@@ -1238,7 +1338,6 @@ function load_easychat_bot() {
                             welcome_banner_query_question = "INTENT_NAME";
                             external_trigger_intent_info = "INTENT_INFO";
                             trigger_intent_pk = "";
-                            easychat_intent_name = "";
                             is_initial_trigger_intent = false;
                             is_web_landing_allowed = false;
 
@@ -1254,7 +1353,8 @@ function load_easychat_bot() {
 
                         }
                     } else if (easychat_minimized_chatbot != true) {
-                        document.getElementById("allincall-chat-box").src = SERVER_URL + "/chat/index/?id=" + BOT_ID + '&name=' + BOT_NAME + '&theme=' + BOT_THEME + '&easychat_window_location=' + easychat_window_location + '&form_assist_id=' + easychat_form_assist_id + '&do_not_disturb=' + easychat_do_not_disturb + '&is_lead_generation=' + is_lead_generation + '&lead_generation_intent_id=' + lead_generation_intent_id + '&page_category=' + easychat_page_category.toString() + '&meta_data=' + meta_tags_information + '&is_web_landing_allowed=' + is_web_landing_allowed + '&campaign_link_query_id=' + campaign_link_query_id + '&selected_language=' + selected_language + '&is_initial_trigger_intent=' + is_initial_trigger_intent + '&web_page_source=' + web_page_source+ "&query_question=" + welcome_banner_query_question + "&external_trigger_info=" + external_trigger_intent_info + "&is_voice_based_form_assist_enabled=" + is_voice_based_form_assist_enabled + "&trigger_intent_pk=" + trigger_intent_pk + "&easychat_intent_name=" + easychat_intent_name.replace("&", "%26") + "&is_geolocation_enabled=" + is_geolocation_enabled;
+
+                        document.getElementById("allincall-chat-box").src = SERVER_URL + "/chat/index/?id=" + BOT_ID + '&name=' + BOT_NAME + '&theme=' + BOT_THEME + '&easychat_window_location=' + easychat_window_location + '&form_assist_id=' + easychat_form_assist_id + '&do_not_disturb=' + easychat_do_not_disturb + '&is_lead_generation=' + is_lead_generation + '&lead_generation_intent_id=' + lead_generation_intent_id + '&page_category=' + easychat_page_category.toString() + '&meta_data=' + meta_tags_information + '&is_web_landing_allowed=' + is_web_landing_allowed + '&campaign_link_query_id=' + campaign_link_query_id + '&selected_language=' + selected_language + '&is_initial_trigger_intent=' + is_initial_trigger_intent + '&web_page_source=' + web_page_source + "&query_question=" + welcome_banner_query_question + "&external_trigger_info=" + external_trigger_intent_info + "&is_voice_based_form_assist_enabled=" + is_voice_based_form_assist_enabled + "&trigger_intent_pk=" + trigger_intent_pk + "&easychat_intent_name=" + easychat_intent_name.replace("&", "%26") + "&is_geolocation_enabled=" + is_geolocation_enabled;
                         welcome_banner_query_question = "INTENT_NAME";
                         external_trigger_intent_info = "INTENT_INFO";
                         trigger_intent_pk = "";
@@ -1327,7 +1427,6 @@ function load_easychat_bot() {
                             } catch (err) {}
                             chat_box_window.className += "animate__animated animate__slideInUp";
                             chat_box_window.style.display = "block";
-                            chat_box_window.style.bottom = "1em";
                             chat_box_window.style.right = "2em";
                             //chat_box_window.style.animationName = "bottom-left-right-anime";
                         }
@@ -1346,7 +1445,6 @@ function load_easychat_bot() {
                             chat_box_window.className += "animate__animated animate__slideInUp";
                             chat_box_window.style.display = "block";
                             chat_box_window.style.left = "1em";
-                            chat_box_window.style.bottom = "1em";
                             //chat_box_window.style.animationName = "bottom-left-right-anime";
 
                         }
@@ -1426,7 +1524,7 @@ function load_easychat_bot() {
                 //$('#allincall-chat-box', window.document).hide("slow");
                 //$('#allincall-popup', window.document).show("slow");
                 document.getElementById('allincall-chat-box').style.display="none";
-                document.getElementById("easychat-bot-close-button").style.display = "none";
+                document.getElementById("easychat-bot-minimize-button").style.display = "none";
                 document.getElementById('allincall-popup').style.display = 'block';
                 // document.getElementById("allincall-minimize-popup").style.display = "block";
                 return;
@@ -1466,7 +1564,7 @@ function load_easychat_bot() {
                             }
                         }
                         document.getElementById("allincall-chat-box").style.display = "none";
-                        document.getElementById("easychat-bot-close-button").style.display = "none"
+                        document.getElementById("easychat-bot-minimize-button").style.display = "none";
                     }, 1000);
                     easychat_form_assist_id = "";
                     element_id = ""
@@ -1486,15 +1584,15 @@ function load_easychat_bot() {
                     data: is_bot_minimized
 
                 }, "*")
-                minimize_chatbot_animation();
+                minimize_chatbot()
 
                 MINIMIZE_TEXT = event.data.data.minimize_text;
                 MAXIMIZE_TEXT = event.data.data.maximize_text;
-                
+
                 setTimeout(function() {
                     document.getElementById("allincall-popup").style.display = "block";
                     if (is_minimization_enabled) {
-                        document.getElementById("allincall-minimize-popup").style.display = "flex";
+                        document.getElementById("allincall-minimize-popup").style.display = "";
                         if (window.disable_auto_popup_minimized && get_cookie('is_bot_minimized') == 'true'){
                             document.getElementById("allincall-popup").style.display = "none";
                             document.getElementById("allincall-min-popup").style.display = "block";
@@ -1502,12 +1600,12 @@ function load_easychat_bot() {
                             document.getElementById("allincall-minimize-popup").style.display = "none";
                             document.getElementById("allincall-maximize-popup-tooltip").style.visibility = "hidden";
                             document.getElementById("allincall-minimize-popup-tooltip").style.visibility = "hidden";
+        
                             change_css_on_bot_minimization(BOT_POSITION)
                         }
                     }
                     document.getElementById("allincall-chat-box").style.display = "none";
-                    document.getElementById("easychat-bot-close-button").style.display = "none";
-                    
+                    document.getElementById("easychat-bot-minimize-button").style.display = "none";
                 }, 1000);
                 easychat_minimized_chatbot = true;
                 easychat_page_category = "";
@@ -1520,6 +1618,13 @@ function load_easychat_bot() {
                     timer_is_on = 0
                     check_user_activity_status()
                 }
+            }
+
+            if(event.data.event_id == "update-minimize-maximize-text"){
+
+                MINIMIZE_TEXT = event.data.data.minimize_text;
+                MAXIMIZE_TEXT = event.data.data.maximize_text;
+
             }
            
            
@@ -1564,7 +1669,7 @@ function load_easychat_bot() {
                         }
                     }
                     document.getElementById("allincall-chat-box").style.display = "none";
-                    document.getElementById("easychat-bot-close-button").style.display = "none";
+                    document.getElementById("easychat-bot-minimize-button").style.display = "none";
                     
                 }, 1000);
                 easychat_page_category = "";
@@ -1614,7 +1719,7 @@ function load_easychat_bot() {
                     data: localStorage.getItem("myUnloadEventFlag"),
                 }, "*")  
             }
-
+            
         } else {
             // The data hasn't been sent from your site! 
             // Be careful! Do not use it. 
@@ -1767,23 +1872,24 @@ function change_css_on_bot_maximization(bot_position) {
     
 }
 
+
 function get_popup_id_and_classes(bot_position) {
     var ids_and_classes = []
     ids_and_classes[0] = "allincall-popup-wrapper"
     if(bot_position == "bottom-right"  || bot_position == "right") {
-
+        
         ids_and_classes[1] = "bottom-right-position-wrapper"
-
+        
     } else if(bot_position == "bottom-left" || bot_position == "left") {
-
+        
         ids_and_classes[1] = "bottom-left-position-wrapper"
 
     } else if(bot_position == "top-left") {
-
+        
         ids_and_classes[1] = "top-left-position-wrapper"
 
     } else if(bot_position == "top-right") {
-
+        
         ids_and_classes[1] = "top-right-position-wrapper"
 
     } 
@@ -1794,7 +1900,48 @@ function get_popup_id_and_classes(bot_position) {
 }
 
 
+function minimize_chatbot(){
+    is_bot_minimized = true
+    document.getElementById("allincall-chat-box").contentWindow.postMessage({
+        event_id: 'chatbot_minimized_state',
+        data: is_bot_minimized
+
+    }, "*")
+    minimize_chatbot_animation();
+    
+    setTimeout(function() {
+        document.getElementById("allincall-popup").style.display = "block";
+        if (is_minimization_enabled) {
+            document.getElementById("allincall-minimize-popup").style.display = "flex";
+            if (window.disable_auto_popup_minimized && get_cookie('is_bot_minimized') == 'true'){
+                document.getElementById("allincall-popup").style.display = "none";
+                document.getElementById("allincall-min-popup").style.display = "block";
+                document.getElementById("allincall-maximize-popup").style.display = "flex";
+                document.getElementById("allincall-minimize-popup").style.display = "none";
+                document.getElementById("allincall-maximize-popup-tooltip").style.visibility = "hidden";
+                document.getElementById("allincall-minimize-popup-tooltip").style.visibility = "hidden";
+                change_css_on_bot_minimization(BOT_POSITION)
+            }
+        }
+        document.getElementById("allincall-chat-box").style.display = "none";
+        document.getElementById("easychat-bot-minimize-button").style.display = "none";
+        
+    }, 1000);
+    easychat_minimized_chatbot = true;
+    easychat_page_category = "";
+    easychat_form_assist_id = "";
+    if (is_form_assist == 'true') {
+        element_id = ""
+        window.starting_element = false
+        window.clearTimeout(auto_form_pop_timer)
+        window.clearTimeout(timer);
+        timer_is_on = 0
+        check_user_activity_status()
+    }
+}
+
 function trigger_autopopup_functionality(auto_pop_up_timer, auto_popup_type) {
+
     if (document.getElementById("allincall-chat-box").style.display == "block") {
         return;
     }
@@ -1809,7 +1956,8 @@ function trigger_autopopup_functionality(auto_pop_up_timer, auto_popup_type) {
             document.getElementById("allincall-notification-count").style.display="flex"
             document.getElementById("notification-message-div").style.display="block"
             if(BOT_POSITION.indexOf("top") != -1 && document.getElementById("notification-message-div").parentNode.className.indexOf("greeting") != -1) {
-                document.getElementById("notification-message-div").style.display="flex"
+            document.getElementById("notification-message-div").style.display="flex"
+
             }
         }, auto_pop_up_timer * 1000)
     }
@@ -1901,7 +2049,7 @@ function hide_auto_pop_up_notification_text(){
 }
 
 function set_auto_popup_not_required_cookie() {
-    document.cookie = "is_auto_popup_required" + "=false;path = / ; SameSite=None; Secure ";
+    easychat_set_cookie("is_auto_popup_required", "false", "", "/");
 }
 
 function open_greeting_intents(thiselem, intent_pk){
@@ -1956,6 +2104,7 @@ function correct_path_of_bot_for_autopopup(){
 ///////// Add Save Bubble click count info /////////
 
 function save_bubble_click_info(bubble_name, intent_pk){
+    
     let selected_language = get_easychat_selected_language()
     var json_string = JSON.stringify({
     bot_id: BOT_ID,
@@ -1999,7 +2148,7 @@ function trigger_chatbot_query(intent_info) {
             data: intent_info
         }, "*")
     }
-
+    
 }
 
 ///// End external trigger intent function /////
@@ -2007,7 +2156,6 @@ function trigger_chatbot_query(intent_info) {
 function update_form_assist_intent_bubbels(){
 
     for (var intent_pk in form_assist_intent_bubble) {
-
         let elemens = document.querySelectorAll(".notification-intent-message-bubble.form-assist-intent-bubble")
         for(let i=0; i<elemens.length;i++){
             elem = elemens[i]
@@ -2082,6 +2230,8 @@ function get_language_updated_form_assist_items(bot_id , selected_language){
         }
     }
     xhttp.send(params);
+
+
 }
 
 function connect_with_cobrowse_agent(username, phone, livechat_session_id, cobrowsing_meeting_id, assigned_agent_username) {
