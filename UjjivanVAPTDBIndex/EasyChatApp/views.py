@@ -2697,8 +2697,13 @@ class FetchBotResponseInformationAPI(APIView):
             if not isinstance(data, dict):
                 data = json.loads(data)
 
-            data = DecryptVariable(data["json_string"])
-            data = json.loads(data)
+            from EasyChatApp.utils_custom_encryption import (
+                require_v2_json_string,
+                encrypt_transport_response,
+                UNSUPPORTED_ENVELOPE,
+            )
+
+            data = json.loads(require_v2_json_string(data.get("json_string")))
 
             validation_obj = EasyChatInputValidation()
 
@@ -2831,14 +2836,23 @@ class FetchBotResponseInformationAPI(APIView):
             response["modes"] = modes_dict
             response["modes_param"] = modes_params_dict
             response['status'] = 200
+        except ValueError as e:
+            from EasyChatApp.utils_custom_encryption import UNSUPPORTED_ENVELOPE
+            if UNSUPPORTED_ENVELOPE in str(e):
+                return Response(
+                    data={"status": 400, "error": UNSUPPORTED_ENVELOPE},
+                    status=400,
+                )
+            exc_type, exc_obj, exc_tb = sys.exc_info()
+            logger.error("Error FetchBotResponseInformationAPI %s %s",
+                         str(e), str(exc_tb.tb_lineno), extra={'AppName': 'EasyChat', 'user_id': str(request.user.username), 'source': 'None', 'channel': 'None', 'bot_id': 'None'})
         except Exception as e:  # noqa: F841
             exc_type, exc_obj, exc_tb = sys.exc_info()
             logger.error("Error FetchBotResponseInformationAPI %s %s",
                          str(e), str(exc_tb.tb_lineno), extra={'AppName': 'EasyChat', 'user_id': str(request.user.username), 'source': 'None', 'channel': 'None', 'bot_id': 'None'})
 
-        custom_encrypt_obj = CustomEncrypt()
-        response = custom_encrypt_obj.encrypt(json.dumps(response))
-        return Response(data=response)
+        from EasyChatApp.utils_custom_encryption import encrypt_transport_response
+        return encrypt_transport_response(response)
 
 
 class AutomatedTestAPI(APIView):
@@ -4885,19 +4899,26 @@ class NLPBenchmarkingAPI(APIView):
     def post(self, request, *args, **kwargs):
         response = {}
         response['status'] = 500
+        selected_bot_id = None
         try:
+            from EasyChatApp.utils_custom_encryption import (
+                require_v2_json_string,
+                encrypt_transport_response,
+                UNSUPPORTED_ENVELOPE,
+            )
             logger.info("nlp benchmarking", extra={'AppName': 'EasyChat', 'user_id': str(
                 request.user.username), 'source': 'None', 'channel': 'None', 'bot_id': 'None'})
             username = request.user.username
             user_obj = User.objects.get(username=username)
             data = request.data
 
+            payload = json.loads(require_v2_json_string(data.get("json_string")))
+            selected_bot_id = payload.get("selected_bot_id")
+
             uploaded_file = data['my_file']
 
             if uploaded_file.name.find("<") != -1 or uploaded_file.name.find(">") != -1 or uploaded_file.name.find("=") != -1:
-                custom_encrypt_obj = CustomEncrypt()
-                response = custom_encrypt_obj.encrypt(json.dumps(response))
-                return Response(data=response)
+                return encrypt_transport_response(response)
 
             file_validation_obj = EasyChatFileValidation()
 
@@ -4905,9 +4926,7 @@ class NLPBenchmarkingAPI(APIView):
                 response["status"] = 101
                 response[
                     "message"] = "Kindly upload file in xls or xlsx format. Please do not use .(dot) except in filename for extension."
-                custom_encrypt_obj = CustomEncrypt()
-                response = custom_encrypt_obj.encrypt(json.dumps(response))
-                return Response(data=response)
+                return encrypt_transport_response(response)
 
             file_name = get_dot_replaced_file_name(uploaded_file.name)
             path = default_storage.save(
@@ -4918,13 +4937,10 @@ class NLPBenchmarkingAPI(APIView):
             if file_extension.lower() not in ["xls", "xlsx"]:
                 response["status"] = 101
                 response["message"] = "Kindly upload file in xls or xlsx format."
-                custom_encrypt_obj = CustomEncrypt()
-                response = custom_encrypt_obj.encrypt(json.dumps(response))
-                return Response(data=response)
+                return encrypt_transport_response(response)
 
             validation_obj = EasyChatInputValidation()
 
-            selected_bot_id = data["selected_bot_id"]
             selected_bot_id = validation_obj.remo_html_from_string(
                 selected_bot_id)
 
@@ -4942,14 +4958,23 @@ class NLPBenchmarkingAPI(APIView):
             thread_process.start()
 
             response["status"] = 200
+        except ValueError as e:
+            from EasyChatApp.utils_custom_encryption import UNSUPPORTED_ENVELOPE
+            if UNSUPPORTED_ENVELOPE in str(e):
+                return Response(
+                    data={"status": 400, "error": UNSUPPORTED_ENVELOPE},
+                    status=400,
+                )
+            exc_type, exc_obj, exc_tb = sys.exc_info()
+            logger.error("Error NLPBenchMarkingAPI %s %s",
+                         str(e), str(exc_tb.tb_lineno), extra={'AppName': 'EasyChat', 'user_id': str(request.user.username), 'source': 'None', 'channel': 'None', 'bot_id': str(selected_bot_id)})
         except Exception as e:  # noqa: F841
             exc_type, exc_obj, exc_tb = sys.exc_info()
             logger.error("Error NLPBenchMarkingAPI %s %s",
                          str(e), str(exc_tb.tb_lineno), extra={'AppName': 'EasyChat', 'user_id': str(request.user.username), 'source': 'None', 'channel': 'None', 'bot_id': str(selected_bot_id)})
 
-        custom_encrypt_obj = CustomEncrypt()
-        response = custom_encrypt_obj.encrypt(json.dumps(response))
-        return Response(data=response)
+        from EasyChatApp.utils_custom_encryption import encrypt_transport_response
+        return encrypt_transport_response(response)
 
 
 """
@@ -4967,12 +4992,32 @@ class GetNLPBenchmarkingResultAPI(APIView):
         CsrfExemptSessionAuthentication, BasicAuthentication)
 
     def get(self, request, *args):
+        # Prefer POST with v2 json_string; GET kept for older clients (plaintext ok).
+        return self._benchmark_result(request, request.GET.get("selected_bot_id"), allow_plaintext=True)
+
+    def post(self, request, *args, **kwargs):
+        from EasyChatApp.utils_custom_encryption import (
+            require_v2_json_string,
+            UNSUPPORTED_ENVELOPE,
+        )
+        try:
+            payload = json.loads(require_v2_json_string(request.data.get("json_string")))
+            selected_bot_id = payload.get("selected_bot_id")
+        except ValueError as e:
+            if UNSUPPORTED_ENVELOPE in str(e):
+                return Response(
+                    data={"status": 400, "error": UNSUPPORTED_ENVELOPE},
+                    status=400,
+                )
+            raise
+        return self._benchmark_result(request, selected_bot_id, allow_plaintext=False)
+
+    def _benchmark_result(self, request, selected_bot_id, allow_plaintext=False):
         response = {}
         response["status"] = 500
         try:
 
             username = request.user.username
-            selected_bot_id = request.GET["selected_bot_id"]
             filename = "NLPBenchmarking_" + \
                 str(username).replace('.', '-') + \
                 "_" + selected_bot_id + ".xls"
@@ -5035,9 +5080,8 @@ class GetNLPBenchmarkingResultAPI(APIView):
             logger.error("Error GetNLPBenchmarkingResultAPI %s %s",
                          str(e), str(exc_tb.tb_lineno), extra={'AppName': 'EasyChat', 'user_id': str(request.user.username), 'source': 'None', 'channel': 'None', 'bot_id': 'None'})
 
-        custom_encrypt_obj = CustomEncrypt()
-        response = custom_encrypt_obj.encrypt(json.dumps(response))
-        return Response(data=response)
+        from EasyChatApp.utils_custom_encryption import encrypt_transport_response
+        return encrypt_transport_response(response, allow_plaintext=allow_plaintext)
 
 
 """
@@ -7138,8 +7182,8 @@ class ChatGPTAPI(APIView):
         import json
         import os
 
-        # os.environ["OPENAI_API_KEY"] = "sk-REDACTED-FOR-PUBLIC-DELIVERABLE"
-        # openai.api_key = "sk-REDACTED-FOR-PUBLIC-DELIVERABLE"
+        # os.environ["OPENAI_API_KEY"] = "sk-REDACTED_FOR_PUBLIC_SHARE"
+        # openai.api_key = "sk-REDACTED_FOR_PUBLIC_SHARE"
 
         response = {}
         response['status'] = 500

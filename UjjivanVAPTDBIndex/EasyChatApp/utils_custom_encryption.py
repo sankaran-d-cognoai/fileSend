@@ -1,5 +1,6 @@
 import sys
 import base64
+import json
 import random
 import string
 import logging
@@ -19,6 +20,41 @@ logger = logging.getLogger(__name__)
 extra = {'AppName': 'EasyChat', 'user_id': 'None', 'source': 'None', 'channel': 'None', 'bot_id': 'None'}
 
 UNSUPPORTED_ENVELOPE = "unsupported_envelope"
+
+
+def encrypt_transport_response(response_dict, allow_plaintext=False):
+    """
+    Encrypt a console/API response with hybrid v2 when request AES context exists.
+
+    allow_plaintext=True: empty-body keepalives / GETs that never decrypted a
+    request may return a JSON object body.
+    allow_plaintext=False: refuse plaintext (sensitive intent/console data).
+    """
+    from rest_framework.response import Response
+
+    custom_encrypt_obj = CustomEncrypt()
+    payload = custom_encrypt_obj.encrypt(json.dumps(response_dict))
+    if isinstance(payload, str):
+        stripped = payload.lstrip()
+        if stripped[:1] in "{[":
+            if not allow_plaintext:
+                logger.error(
+                    "transport encrypt: refusing plaintext response (no v2 context)",
+                    extra=extra,
+                )
+                return Response(
+                    data={"status": 500, "error": "encryption_context_missing"},
+                    status=500,
+                )
+            return Response(data=json.loads(payload))
+    return Response(data=payload)
+
+
+def require_v2_json_string(raw):
+    """Reject non-string / already-parsed plain JSON request fields."""
+    if not isinstance(raw, str):
+        raise ValueError("%s: plaintext not accepted" % UNSUPPORTED_ENVELOPE)
+    return DecryptVariable(raw)
 
 
 def pad(data, block_size):
@@ -95,20 +131,21 @@ def DecryptVariable(data):
     if data is None or not isinstance(data, str):
         return data
 
-    stripped = data.lstrip()
+    # Form/urlencoded clients can leave incidental surrounding whitespace.
+    stripped = data.strip()
     if stripped.startswith("{") or stripped.startswith("["):
         raise ValueError("%s: plaintext not accepted" % UNSUPPORTED_ENVELOPE)
 
-    if is_v2_payload(data):
-        return CustomEncrypt().decrypt(data)
+    if is_v2_payload(stripped):
+        return CustomEncrypt().decrypt(stripped)
 
-    if _is_legacy_wire_format(data):
+    if _is_legacy_wire_format(stripped):
         raise ValueError(
             "%s: legacy key envelope not accepted" % UNSUPPORTED_ENVELOPE
         )
 
     # Already-decrypted nested scalar (not an encrypted envelope).
-    return data
+    return stripped
 
 
 class CustomEncrypt:

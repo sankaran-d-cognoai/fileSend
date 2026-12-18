@@ -44,7 +44,8 @@ function hx4open(on_ready) {
         hx4ok = false;
         return;
     }
-    var openRequest = window.indexedDB.open(hx4n, 1);
+    // Version 2: create store if missing (v1 could be opened empty by theme3/worker).
+    var openRequest = window.indexedDB.open(hx4n, 2);
 
     openRequest.onerror = function () {
         hx4ok = false        
@@ -59,13 +60,9 @@ function hx4open(on_ready) {
     };
     openRequest.onupgradeneeded = function (event) {
         hx4 = event.target.result;
-        switch (event.oldVersion) {
-            case 0:
-                //when user has no database
-                // for debugging
-                console.log("new suggestion index store is cretaed now ")
-                suggestion_list_store = hx4.createObjectStore(hx4s, { autoIncrement: true });
-                suggestion_list_store.createIndex('p1', 'p1', { unique: false });
+        if (!hx4.objectStoreNames.contains(hx4s)) {
+            var suggestion_list_store = hx4.createObjectStore(hx4s, { autoIncrement: true });
+            suggestion_list_store.createIndex('p1', 'p1', { unique: false });
         }
     };
 

@@ -35,11 +35,15 @@ function initialize_fuzzy_search(suggestion_list) {
 }
 
 function search_for_suggestion(val) {
-    if(!fuzzyhound.source){
-        get_messages_from_local() 
+    if (!fuzzyhound || typeof fuzzyhound.search !== "function" || !fuzzyhound.source) {
+        get_messages_from_local();
+        return [];
     }
     fuzzyhound.search(val)
-    results_fuzzy = fuzzyhound.results
+    var results_fuzzy = fuzzyhound.results
+    if (!results_fuzzy || typeof results_fuzzy.sort !== "function") {
+        return [];
+    }
     results_fuzzy.sort(function (first, second) {
         return second["_item"]["count"] - first["_item"]["count"];
     });
@@ -60,7 +64,8 @@ function hx4open() {
         return;
     }
 
-    var openRequest = self.indexedDB.open(hx4n, 1);
+    // Version 2: create store if missing (v1 could be opened empty without onupgradeneeded).
+    var openRequest = self.indexedDB.open(hx4n, 2);
 
     openRequest.onerror = function () {
         hx4ok = false
@@ -71,10 +76,21 @@ function hx4open() {
         hx4 = event.target.result;
         get_messages_from_local()
     };
+
+    openRequest.onupgradeneeded = function (event) {
+        hx4 = event.target.result;
+        if (!hx4.objectStoreNames.contains(hx4s)) {
+            var suggestion_list_store = hx4.createObjectStore(hx4s, { autoIncrement: true });
+            suggestion_list_store.createIndex('p1', 'p1', { unique: false });
+        }
+    };
 }
 
 function hx4os(store_name, mode) {
     try {
+        if (!hx4) {
+            return -1;
+        }
         var tx = hx4.transaction(store_name, mode);
         return tx.objectStore(store_name);
     } catch (err) {
@@ -97,6 +113,10 @@ function update_suggestion_list(){
 function get_messages_from_local() {
     try {
         var suggestion_list_store = hx4os(hx4s, 'readwrite');
+        if (suggestion_list_store === -1 || !suggestion_list_store) {
+            update_suggestion_list();
+            return;
+        }
         var index = suggestion_list_store.index('p1');
         var hx4r = IDBKeyRange.only(hx4k);
         var data = []
